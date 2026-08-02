@@ -1,0 +1,181 @@
+/* ================================================================
+   Enterprise RAG Assistant — 全局样式
+   飞书企业后台设计规范：低饱和、信息优先、克制动效
+   ================================================================ */
+
+:root {
+  --color-primary: #3370FF;
+  --color-primary-light: #E1EAFF;
+  --color-primary-hover: #1F5FE6;
+  --color-bg: #F5F6F8;
+  --color-bg-white: #FFFFFF;
+  --color-border: #E5E6EB;
+  --color-border-light: #F2F3F5;
+  --color-text-primary: #1F2329;
+  --color-text-secondary: #646A73;
+  --color-text-tertiary: #8F959E;
+  --color-success: #00B578;
+  --color-warning: #FF8F1F;
+  --color-danger: #F54A45;
+  --spacing-sm: 12px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --shadow-card: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+  font-size: 14px;
+  color: var(--color-text-primary);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---- 布局 ---- */
+.app-layout { display: flex; min-height: 100vh; }
+
+.app-sidebar {
+  width: 220px; background: var(--color-bg-white);
+  border-right: 1px solid var(--color-border);
+  display: flex; flex-direction: column;
+  position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
+  transition: width 0.2s ease;
+}
+.app-sidebar.collapsed { width: 64px; }
+
+.app-main {
+  margin-left: 220px; flex: 1; display: flex;
+  flex-direction: column; min-width: 0;
+  transition: margin-left 0.2s ease;
+}
+.app-main.full { margin-left: 64px; }
+
+.app-topbar {
+  height: 56px; background: var(--color-bg-white);
+  border-bottom: 1px solid var(--color-border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 var(--spacing-lg); position: sticky; top: 0; z-index: 90;
+}
+
+.app-content { padding: var(--spacing-lg); flex: 1; }
+
+/* ---- 侧栏菜单 ---- */
+.sidebar-logo {
+  height: 56px; display: flex; align-items: center;
+  padding: 0 var(--spacing-md);
+  border-bottom: 1px solid var(--color-border);
+  font-size: 16px; font-weight: 600;
+  color: var(--color-text-primary); gap: 10px;
+  white-space: nowrap; overflow: hidden;
+}
+.sidebar-logo .logo-icon {
+  width: 28px; height: 28px; background: var(--color-primary);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 16px; flex-shrink: 0;
+}
+
+.sidebar-menu { flex: 1; padding: var(--spacing-sm) 0; overflow-y: auto; }
+
+.menu-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px var(--spacing-md); margin: 2px var(--spacing-sm);
+  border-radius: var(--radius-sm); color: var(--color-text-secondary);
+  cursor: pointer; font-size: 14px;
+  transition: background 0.15s, color 0.15s;
+  white-space: nowrap; overflow: hidden; text-decoration: none;
+}
+.menu-item:hover { background: var(--color-bg); color: var(--color-text-primary); }
+.menu-item.active { background: var(--color-primary-light); color: var(--color-primary); font-weight: 500; }
+.menu-item .menu-icon { font-size: 18px; width: 20px; text-align: center; flex-shrink: 0; }
+.menu-divider { height: 1px; background: var(--color-border-light); margin: var(--spacing-sm) var(--spacing-md); }
+.menu-label { padding: var(--spacing-sm) var(--spacing-md) 4px; font-size: 12px; color: var(--color-text-tertiary); }
+
+/* ---- 卡片 ---- */
+.page-card {
+  background: var(--color-bg-white); border-radius: var(--radius-md);
+  border: 1px solid var(--color-border); box-shadow: var(--shadow-card);
+}
+.page-card-header {
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-bottom: 1px solid var(--color-border-light);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.page-card-body { padding: var(--spacing-lg); }
+
+/* ---- 表格 hover ---- */
+.el-table tbody tr:hover > td { background: #F7F8FA !important; }
+
+/* ---- 按钮 hover ---- */
+.el-button--primary:hover { background: var(--color-primary-hover) !important; }
+
+/* ---- 骨架屏 ---- */
+.skeleton-row {
+  height: 14px; border-radius: 4px; margin-bottom: 12px;
+  background: linear-gradient(90deg, #F2F3F5 25%, #E5E6EB 50%, #F2F3F5 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.8s ease-in-out infinite;
+}
+.skeleton-row.w-60 { width: 60%; }
+.skeleton-row.w-80 { width: 80%; }
+.skeleton-row.w-40 { width: 40%; }
+
+@keyframes skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ---- 指标卡片 ---- */
+.stat-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--spacing-md);
+}
+.stat-card {
+  background: var(--color-bg-white); border-radius: var(--radius-md);
+  border: 1px solid var(--color-border); padding: var(--spacing-lg);
+}
+.stat-card .stat-value { font-size: 32px; font-weight: 600; line-height: 1.2; }
+.stat-card .stat-label { font-size: 14px; color: var(--color-text-tertiary); margin-top: 4px; }
+.stat-card .stat-delta { font-size: 12px; margin-top: 8px; }
+.stat-card .stat-delta.up { color: var(--color-success); }
+.stat-card .stat-delta.down { color: var(--color-danger); }
+
+/* ---- 空状态 ---- */
+.empty-state {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 60px 20px;
+  color: var(--color-text-tertiary);
+}
+.empty-state .empty-icon { font-size: 48px; margin-bottom: var(--spacing-md); opacity: 0.4; }
+.empty-state .empty-title { font-size: 16px; color: var(--color-text-secondary); margin-bottom: 8px; }
+.empty-state .empty-desc { font-size: 13px; }
+
+/* ---- 面包屑 ---- */
+.breadcrumb {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--color-text-tertiary);
+  margin-bottom: var(--spacing-md);
+}
+.breadcrumb a {
+  color: var(--color-text-secondary); text-decoration: none;
+  transition: color 0.15s;
+}
+.breadcrumb a:hover { color: var(--color-primary); }
+.breadcrumb-sep { user-select: none; }
+
+/* ---- 幻觉分数条 ---- */
+.faithfulness-bar { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--color-text-secondary); }
+.faithfulness-bar .bar-track {
+  flex: 1; max-width: 200px; height: 8px;
+  background: var(--color-border-light); border-radius: 4px; overflow: hidden;
+}
+.faithfulness-bar .bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+.faithfulness-bar .bar-fill.high { background: var(--color-success); }
+.faithfulness-bar .bar-fill.medium { background: var(--color-warning); }
+.faithfulness-bar .bar-fill.low { background: var(--color-danger); }
