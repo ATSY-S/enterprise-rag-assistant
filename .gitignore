@@ -1,0 +1,14 @@
+venv/
+__pycache__/
+*.pyc
+.env
+rag_data/
+kb_data/
+eval_data/
+test_kb_data/
+minirag.log
+*.bak_*
+.DS_Store
+.idea/
+test_doc.txt
+test_report.docx

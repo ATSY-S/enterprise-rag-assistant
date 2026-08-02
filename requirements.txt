@@ -1,0 +1,37 @@
+# ============================================================
+# 开源依赖声明
+# 本项目不是以下任何仓库的 Fork 或修改版
+# ============================================================
+
+# RAG 底座框架（MIT 协议，香港大学）
+# 用途：文档解析、图索引构建、语义检索
+# 说明：pip install 作为依赖使用，不修改其源码
+minirag-hku
+
+# Agent 编排框架（MIT 协议）
+langgraph
+langchain
+langchain-openai
+
+# 向量数据库（Apache 2.0 协议）
+chromadb
+
+# BM25 关键词检索
+rank-bm25
+
+# Web 框架
+fastapi
+uvicorn
+
+# 文档处理
+python-docx
+PyPDF2
+python-pptx
+
+# 评测指标计算
+nltk
+numpy
+scikit-learn
+
+# 前端构建工具（仅开发环境）
+# Vue 3 + Vite + Element Plus（通过 npm 管理，见 frontend/ 目录）
