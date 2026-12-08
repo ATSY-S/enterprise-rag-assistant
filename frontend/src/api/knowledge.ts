@@ -1,4 +1,5 @@
 import http from './request'
+import { useAuthStore } from '@/stores/auth'
 
 // ---------- 类型 ----------
 
@@ -28,12 +29,59 @@ export interface DocItem {
   modified: string
 }
 
+/**
+ * 答案状态，对应后端 pipeline 的四条出口：
+ *   ok                  → 校验通过
+ *   low_confidence      → 重检索后仍低于阈值
+ *   refusal_exhausted   → 重检索后仍无支撑内容（拒答）
+ *   error               → 管道异常 / 无结果
+ */
+export type QueryStatus = 'ok' | 'low_confidence' | 'refusal_exhausted' | 'error'
+
+/** 单次检索尝试（重检索轨迹） */
+export interface QueryAttempt {
+  attempt: number
+  faithfulness: number | null
+  is_refusal: boolean
+  passed: boolean
+  retrieval: {
+    mode?: string
+    top_k?: number
+    graph_hits?: number
+    bm25_hits?: number
+    reranked?: boolean
+  }
+}
+
+/** 单条断言的 NLI 判定 */
+export interface ClaimVerdict {
+  claim: string
+  verdict: 'supported' | 'partial' | 'unsupported' | 'contradicted' | string
+}
+
 export interface QueryResult {
   answer: string
   mode: string
   faithfulness: number | null
+  /** false 表示「不适用」（拒答/无可校验断言），此时 faithfulness 恒为 null */
+  faithfulness_applicable?: boolean
+  /** 本次是否请求了高精度重排 */
+  high_precision?: boolean
+  /** 实际是否走了重排（模型不可用会被降级） */
+  reranked?: boolean
+  reranker?: string
+  rerank_ms?: number
+  /** 非空表示想做重排但被跳过：not_allowed / load_failed / runtime_error */
+  rerank_degrade?: string | null
+  grounding_method?: string
+  status: QueryStatus
+  is_refusal: boolean
+  refusal_reason?: string
   retries: number
+  attempts: QueryAttempt[]
   chunks: QueryChunk[]
+  claim_verdicts: ClaimVerdict[]
+  hallucinations: { claim: string; reason: string; verdict: string }[]
   warning: string | null
   query_time_ms: number
 }
@@ -41,8 +89,11 @@ export interface QueryResult {
 export interface QueryChunk {
   text: string
   source: string
-  score: number
+  /** null = 该通道不提供相似度（RRF 只排名次），不再兜底成 0 */
+  score: number | null
   from: string
+  /** 哪几路召回到这条：graph / bm25 / vector，双路命中是强信号 */
+  matched_by?: string[]
 }
 
 export interface KBStats {
@@ -86,12 +137,26 @@ export function getDocList(kbId: string): Promise<{ code: number; data: DocItem[
   return http.get(`/api/kb/${kbId}/documents`)
 }
 
-/** 上传文档 */
-export function uploadDocs(kbId: string, filePaths: string[]): Promise<{
-  code: number
-  data: { success: number; failed: number; errors: string[] }
-}> {
-  return http.post(`/api/kb/${kbId}/documents`, { file_paths: filePaths })
+/**
+ * 上传文档（multipart，浏览器直接传文件）。
+ *
+ * 注：原实现上传的是 `file_paths`（服务端本地路径），浏览器选的文件根本没上服务器，
+ * 上传必失败。页面已改用本函数走 `/api/kb/{id}/upload-file`。
+ */
+export function uploadDoc(
+  kbId: string,
+  file: File,
+  onProgress?: (percent: number) => void,
+): Promise<{ code: number; data: { filename: string; indexed: boolean; chunk_count?: number } }> {
+  const form = new FormData()
+  form.append('file', file)
+  return http.post(`/api/kb/${kbId}/upload-file`, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    timeout: 180000,
+    onUploadProgress: (e) => {
+      if (onProgress && e.total) onProgress(Math.round((e.loaded / e.total) * 100))
+    },
+  })
 }
 
 /** 删除文档 */
@@ -100,8 +165,41 @@ export function deleteDoc(kbId: string, docName: string): Promise<{ code: number
 }
 
 /** 查询（带幻觉校验） */
-export function queryKB(kbId: string, question: string, topK = 5): Promise<{ code: number; data: QueryResult }> {
-  return http.post(`/api/kb/${kbId}/query`, { question, top_k: topK })
+export function queryKB(
+  kbId: string,
+  question: string,
+  topK = 5,
+  highPrecision = false,
+  signal?: AbortSignal,
+): Promise<{ code: number; data: QueryResult }> {
+  return http.post(
+    `/api/kb/${kbId}/query`,
+    {
+      question,
+      top_k: topK,
+      high_precision: highPrecision,
+    },
+    { signal },
+  )
+}
+
+export interface RerankWarmup {
+  allowed: boolean
+  ready: boolean
+  reranker?: string
+  load_ms?: number
+  reason?: string | null
+  detail?: string
+}
+
+/**
+ * 预热重排模型。
+ *
+ * 加载 bge-reranker-base 约 10 秒。把这 10 秒挪到「用户还在打字」的时候，
+ * 而不是让第一次高精度提问静默等待 15 秒。
+ */
+export function warmupRerank(): Promise<{ code: number; data: RerankWarmup }> {
+  return http.post('/api/rerank/warmup', {})
 }
 
 /** 简单查询 */
@@ -110,6 +208,119 @@ export function querySimple(kbId: string, question: string): Promise<{
   data: { answer: string; mode: string; query_time_ms: number; status: string }
 }> {
   return http.post(`/api/kb/${kbId}/query-simple`, { question })
+}
+
+// ---------- 流式查询（SSE over fetch）----------
+
+/** 服务端推送的一个阶段状态 */
+export interface StreamStep {
+  key: string
+  title: string
+  status: 'pending' | 'running' | 'success' | 'error' | 'skipped'
+  detail?: string
+  elapsedMs?: number
+}
+
+export class QueryStreamError extends Error {
+  status: number
+  constructor(message: string, status = 0) {
+    super(message)
+    this.name = 'QueryStreamError'
+    this.status = status
+  }
+}
+
+/**
+ * 流式查询。
+ *
+ * 为什么不用原生 EventSource：
+ *   EventSource 只能 GET，且不能带自定义 Header——而本项目的鉴权是
+ *   `Authorization: Bearer`，走 EventSource 就等于把 token 塞进 URL，
+ *   既会进日志、也会被反代记录。这里用 fetch + ReadableStream 手工解析 SSE，
+ *   代价是几十行解析代码，换的是「和 REST 完全一样的鉴权路径」。
+ *
+ * 事件协议（与后端 /api/kb/{id}/query/stream 对齐）：
+ *   event: step   → 阶段进度，转发给 onStep
+ *   event: final  → 最终结果，返回给调用方
+ *   event: error  → 服务端异常，抛错
+ */
+export async function queryKBStream(
+  kbId: string,
+  question: string,
+  opts: {
+    topK?: number
+    highPrecision?: boolean
+    signal?: AbortSignal
+    onStep?: (step: StreamStep) => void
+  } = {},
+): Promise<QueryResult> {
+  const { topK = 5, highPrecision = false, signal, onStep } = opts
+  const auth = useAuthStore()
+
+  const res = await fetch(`/api/kb/${kbId}/query/stream`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(auth.token ? { Authorization: `Bearer ${auth.token}` } : {}),
+    },
+    body: JSON.stringify({ question, top_k: topK, high_precision: highPrecision }),
+    signal,
+  })
+
+  if (!res.ok) {
+    let detail = `查询失败（HTTP ${res.status}）`
+    try {
+      const body = await res.json()
+      if (body?.detail) detail = String(body.detail)
+    } catch { /* 非 JSON 响应，用默认文案 */ }
+    throw new QueryStreamError(detail, res.status)
+  }
+  if (!res.body) throw new QueryStreamError('当前浏览器不支持流式响应')
+
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  let final: QueryResult | null = null
+
+  const handle = (rawEvent: string): void => {
+    // 一行一个字段：event: xxx / data: {...}；以 : 开头的是心跳注释，直接忽略
+    let event = 'message'
+    let data = ''
+    for (const line of rawEvent.split('\n')) {
+      if (line.startsWith(':')) continue
+      if (line.startsWith('event:')) event = line.slice(6).trim()
+      else if (line.startsWith('data:')) data += line.slice(5).trim()
+    }
+    if (!data) return
+
+    const payload = JSON.parse(data)
+    if (event === 'step') onStep?.(payload as StreamStep)
+    else if (event === 'final') final = payload.data as QueryResult
+    else if (event === 'error') {
+      throw new QueryStreamError(payload.message || '服务端处理失败')
+    }
+  }
+
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+    buffer += decoder.decode(value, { stream: true })
+
+    let sep = buffer.indexOf('\n\n')
+    while (sep >= 0) {
+      const chunk = buffer.slice(0, sep)
+      buffer = buffer.slice(sep + 2)
+      // 空块（心跳之间的连续换行）不用处理
+      if (chunk.trim()) handle(chunk)
+      sep = buffer.indexOf('\n\n')
+    }
+  }
+
+  if (!final) {
+    // 流结束了却没有 final：连接被中途掐断，不能假装成功返回空答案
+    throw new QueryStreamError('连接中断，未收到完整结果')
+  }
+  return final
 }
 
 /** 获取统计 */

@@ -59,7 +59,7 @@ class EvalResult:
     question: str
     answer: str
     expected_answer: str
-    metrics: Dict[str, float]     # faithfulness, relevancy, precision, recall
+    metrics: Dict[str, Optional[float]]  # faithfulness, relevancy, precision, recall
     passed: bool
     query_time_ms: int
 
@@ -265,7 +265,8 @@ class EvalPlatform:
             try:
                 pipe_result = pipeline.query(q.question)
                 answer = pipe_result.get("answer", "")
-                faithfulness = pipe_result.get("faithfulness", 0.0)
+                # None = 不适用（拒答 / 无可校验断言），不是 0 分（ADR-024）
+                faithfulness = pipe_result.get("faithfulness")
                 chunks = pipe_result.get("chunks", [])
                 query_time = pipe_result.get("query_time_ms", 0)
 
@@ -283,7 +284,13 @@ class EvalPlatform:
                     answer=answer,
                     expected_answer=q.expected_answer,
                     metrics=metrics,
-                    passed=faithfulness >= 0.6,
+                    # 拒答不算通过（评测集有参考答案，没答出来就是没答出来），
+                    # 但它的 faithfulness 是 None，不会把均值拉低
+                    passed=bool(
+                        not pipe_result.get("is_refusal")
+                        and faithfulness is not None
+                        and faithfulness >= 0.6
+                    ),
                     query_time_ms=query_time,
                 )
                 results.append(result)
@@ -294,7 +301,8 @@ class EvalPlatform:
                     question=q.question,
                     answer=f"[ERROR] {str(e)}",
                     expected_answer=q.expected_answer,
-                    metrics={"faithfulness": 0.0, "relevancy": 0.0,
+                    # 异常同样不该以「可信度 0」的名义进均值，它压根没跑完
+                    metrics={"faithfulness": None, "relevancy": 0.0,
                              "precision": 0.0, "recall": 0.0},
                     passed=False,
                     query_time_ms=0,
@@ -343,21 +351,36 @@ class EvalPlatform:
 
         return report
 
-    def list_reports(self) -> List[Dict[str, Any]]:
-        """列出历史实验报告"""
-        reports = []
-        for f in sorted(self._reports_dir.glob("*.json"), reverse=True):
+    def _load_reports(self) -> List[Dict[str, Any]]:
+        """
+        读取全部报告，按 created_at 升序返回（带 _path 便于回溯文件名）。
+
+        不能按文件名排序：文件名是 `{实验名}_{时间戳}.json`，前缀优先，
+        于是 `baseline_xxx` 永远排在 `rerank_xxx` 前面——看板上的「历史报告」
+        第一行不一定是最近一次，用户会拿老数据当新结论。
+        实测踩过：rerank_retry(14:04) 排在 rerank_on(13:59) 之上。
+        """
+        out: List[Dict[str, Any]] = []
+        for f in self._reports_dir.glob("*.json"):
             try:
                 with open(f, "r", encoding="utf-8") as fh:
                     data = json.load(fh)
-                reports.append({
-                    "name": data.get("experiment_name", f.stem),
-                    "created_at": data.get("created_at", ""),
-                    "summary": data.get("summary", {}),
-                    "kb_id": data.get("config", {}).get("kb_id", ""),
-                })
+                out.append({"_path": f, **data})
             except Exception:
-                pass
+                continue
+        out.sort(key=lambda d: d.get("created_at", ""))
+        return out
+
+    def list_reports(self) -> List[Dict[str, Any]]:
+        """列出历史实验报告（最新在前）"""
+        reports = []
+        for data in reversed(self._load_reports()):
+            reports.append({
+                "name": data.get("experiment_name", data["_path"].stem),
+                "created_at": data.get("created_at", ""),
+                "summary": data.get("summary", {}),
+                "kb_id": data.get("config", {}).get("kb_id", ""),
+            })
         return reports
 
     def get_report(self, report_name: str) -> Optional[Dict]:
@@ -378,19 +401,20 @@ class EvalPlatform:
         self,
         question: EvalQuestion,
         answer: str,
-        faithfulness: float,
+        faithfulness: Optional[float],
         chunks: List[Dict],
-    ) -> Dict[str, float]:
+    ) -> Dict[str, Optional[float]]:
         """
         计算 RAG 四项核心指标
 
-        Faithfulness:      来自 VerifiedQueryPipeline（数字锚点）
+        Faithfulness:      来自 VerifiedQueryPipeline（数字锚点）；
+                           None 表示不适用（拒答/无可校验断言），不是 0 分
         Answer Relevancy:  答案和期望答案的关键词重合度
         Context Precision: 召回的 chunk 平均分数
         Context Recall:    召回的文本覆盖了参考答案多少关键词
         """
-        metrics = {
-            "faithfulness": round(faithfulness, 3),
+        metrics: Dict[str, Optional[float]] = {
+            "faithfulness": None if faithfulness is None else round(faithfulness, 3),
             "relevancy": 0.0,
             "precision": 0.0,
             "recall": 0.0,
@@ -435,15 +459,30 @@ class EvalPlatform:
             return {}
 
         n = len(results)
-        avg = lambda key: round(
-            sum(r.metrics.get(key, 0) for r in results) / n, 3
-        )
+
+        def avg(key: str) -> Optional[float]:
+            """
+            只对有值的样本求均值。
+
+            拒答/异常题的 faithfulness 是 None——把它们当 0 计入，
+            等于惩罚「诚实拒答」，均值也就失去了意义（ADR-024）。
+            分母用实际打分的题数，并单独报告拒答率，让读者知道有多少题没被打分。
+            """
+            vals = [r.metrics.get(key) for r in results]
+            nums = [v for v in vals if isinstance(v, (int, float))]
+            return round(sum(nums) / len(nums), 3) if nums else None
+
+        refusal = [r for r in results if r.metrics.get("faithfulness") is None]
 
         return {
             "total_questions": n,
             "passed": sum(1 for r in results if r.passed),
             "pass_rate": round(sum(1 for r in results if r.passed) / n, 3),
             "avg_faithfulness": avg("faithfulness"),
+            # 有多少题没有可信度分数（拒答/异常），以及它们占多少
+            "scored_questions": n - len(refusal),
+            "unscored_questions": len(refusal),
+            "unscored_rate": round(len(refusal) / n, 3),
             "avg_relevancy": avg("relevancy"),
             "avg_precision": avg("precision"),
             "avg_recall": avg("recall"),
@@ -476,34 +515,39 @@ class EvalPlatform:
         current_summary: Dict,
     ) -> Optional[Dict[str, Any]]:
         """与上一次实验报告对比"""
-        reports = sorted(self._reports_dir.glob("*.json"))
-        if len(reports) < 1:
+        # 按时间升序后从尾部往前找「最近一次别的实验」；
+        # 用文件名排序会把实验名当排序键，找出来的「上一次」可能是很久以前的
+        reports = self._load_reports()
+        if not reports:
             return None
 
-        # 找最近一次非当前实验的报告
         prev = None
-        for rp in reversed(reports):
-            try:
-                with open(rp, "r", encoding="utf-8") as f:
-                    data = json.load(f)
-                if data.get("experiment_name") != current_name:
-                    prev = data
-                    break
-            except Exception:
-                pass
+        for data in reversed(reports):
+            if data.get("experiment_name") != current_name:
+                prev = data
+                break
 
+        # 只有当前这一份报告时没有可比对象，必须在这里返回；
+        # 漏掉会走到下面的 prev.get(...) 直接 AttributeError
         if not prev:
             return None
 
         prev_summary = prev.get("summary", {})
         changes = {}
         for metric in ["avg_faithfulness", "avg_relevancy", "avg_precision", "avg_recall"]:
-            prev_val = prev_summary.get(metric, 0)
-            curr_val = current_summary.get(metric, 0)
+            prev_val = prev_summary.get(metric)
+            curr_val = current_summary.get(metric)
+            # 任一侧为 None（该次实验没有可打分样本）就不报 delta——
+            # 把 None 当 0 算差值，会造出「+0.8 大幅提升」这种假信号
+            delta = (
+                round(curr_val - prev_val, 3)
+                if isinstance(prev_val, (int, float)) and isinstance(curr_val, (int, float))
+                else None
+            )
             changes[metric] = {
                 "previous": prev_val,
                 "current": curr_val,
-                "delta": round(curr_val - prev_val, 3),
+                "delta": delta,
             }
 
         return {

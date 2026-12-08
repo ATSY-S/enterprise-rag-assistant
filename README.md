@@ -1,8 +1,20 @@
-# Enterprise RAG Assistant
+# 企业私有知识库智能问答系统 — 基于 MiniRAG 图索引 + Vue 3 全栈 RAG 平台
 
-## 一句话定位
+**Enterprise RAG Assistant** — 面向企业员工的私有知识库智能问答平台。上传 PDF/Word/PPT 文档后自动构建语义索引，支持自然语言问答、幻觉可信度评分、原文溯源、多租户权限隔离，内置 A/B 对比评测平台量化检索效果。
 
-**企业私有文档 RAG 智能知识库助手** —— 解决企业内部文档分散（飞书/本地/共享盘）、员工查找信息耗时的问题。支持自然语言检索 + 答案溯源 + 幻觉自动校验。
+![Python](https://img.shields.io/badge/Python-3.12+-blue) ![FastAPI](https://img.shields.io/badge/FastAPI-0.115-green) ![Vue](https://img.shields.io/badge/Vue-3.5-brightgreen) ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue) ![MiniRAG](https://img.shields.io/badge/MiniRAG-Graph_Index-orange) ![DeepSeek](https://img.shields.io/badge/LLM-DeepSeek-purple) ![License](https://img.shields.io/badge/License-MIT-lightgrey)
+
+| 特性 | 说明 |
+|------|------|
+| 📄 多格式上传 | PDF / Word / PPT / TXT / Markdown 自动解析 |
+| 🔍 混合检索 | MiniRAG 图拓扑检索 + BM25 关键词 + RRF 融合排序 |
+| ✅ 幻觉校验 | 数字锚点策略，可信度 < 60% 自动重检索 |
+| 📎 原文溯源 | 每条答案附引用片段，点击展开查看原文 |
+| 👥 多租户 RBAC | admin / manager / viewer 三级角色，部门级数据隔离 |
+| 📊 A/B 评测 | 多维度指标 + 失败分布饼图 + 历史对比 + 导出 CSV |
+| 🎨 飞书 B 端设计 | 低饱和配色、克制动效、信息层级优先 |
+
+**想快速判断这个项目**：[docs/DECISION_TABLE.md](docs/DECISION_TABLE.md) —— 11 条主线决策 + 8 条用户可见 bug 的修复证据，一页读完；被追问时看 [docs/INTERVIEW_QA.md](docs/INTERVIEW_QA.md)。
 
 ---
 
@@ -33,13 +45,46 @@
 
 ## 架构决策
 
-| 为什么这么做 | 而不是这么做 |
-|-------------|------------|
-| 选 MiniRAG 图索引 | 纯向量检索对命名实体间关系检索效果差 |
-| 叠加 BM25 关键词检索 | 精确匹配（编号、代码名）不能只靠语义 |
-| 做 Faithfulness 校验 | RAG 最大的产品风险是"编造原文没有的内容" |
-| 评测平台做 A/B 对比 | 单次跑分看不出是什么参数带来了提升 |
-| 使用 RRF 融合 | 不需要训练权重，学术界验证过的有效策略 |
+三条最关键的（完整 19 条见 **[docs/DECISION_TABLE.md](docs/DECISION_TABLE.md)**，一页读完）：
+
+| 决策 | 备选 | 决定它的数字 |
+|---|---|---|
+| 中文向量模型换 bge-small-zh-v1.5 | 英文默认 all-MiniLM-L6-v2 | Recall@1 **6.67% → 25.91%**，MRR 0.296 → 0.692 |
+| 重排默认关闭，做成「高精度模式」 | 默认开启 CrossEncoder | Recall@1 +38.9pp，但耗时 **141ms → 4909ms**（35×）——取舍交给用户 |
+| 幻觉校验做应用层且与生成共用片段 | 靠 prompt 自觉 / 两套检索 | 「A 卷答题 B 卷判分」时分数再高也没验证到模型真看到的上下文 |
+
+其余方向性选择：MiniRAG 图索引（而非纯向量）、BM25 叠加精确匹配、RRF 无需训练即融合、
+单镜像单端口（ADR-027）、liveness 与 readiness 分离（ADR-028）、
+演示数据用预建索引快照（ADR-029）、平台按 675MB 实测内存选 HF Spaces（ADR-030）。
+
+---
+
+## 质量门禁
+
+**每次提交自动跑**（`.github/workflows/ci.yml`）—— 不依赖 API Key，不联网调模型：
+
+| job | 检查 |
+|---|---|
+| `backend` | `pytest tests/` —— 17 个单测（重依赖全 mock） |
+| `frontend` | `npm ci && npm run build` —— build 内含 `vue-tsc` 类型检查 |
+| `secret-scan` | 断言 `.env` / 私钥 / `kb_data/` 未入库 |
+
+**本地手动跑**（需要真实服务与 LLM Key，故未进 CI）：
+
+```bash
+python -m pytest tests/ -q                      # 17 个单测
+python scripts/verify_stream.py                 # SSE 协议与断连
+python scripts/verify_thought_chain.py          # 思考链耗时
+python scripts/verify_citations.py              # 引用角标联动
+python scripts/verify_eval_trend.py             # 评测趋势与抽屉
+python scripts/verify_qa_states.py              # 问答六态
+python scripts/verify_tokens.py                 # 度量与空态
+python scripts/verify_deploy.py                 # 部署形态 11 项
+python scripts/verify_single_port.py            # 单端口托管 7 项
+```
+
+这 12 个脚本全部通过 CDP 驱动真实浏览器，量 `getBoundingClientRect`
+而不是查类名 —— 类名断言只能证明"代码写了"，尺寸断言才能证明"用户看得对"。
 
 ---
 
@@ -49,18 +94,40 @@
 enterprise-rag-assistant/
 ├── README.md
 ├── requirements.txt
+├── Dockerfile               # 多阶段：node 构建前端 → python 运行（单镜像单端口）
+├── .dockerignore
+├── render.yaml              # Render 备用清单（免费层内存不够，见 docs/DEPLOY.md）
+├── deploy/
+│   └── hf-space-README.md   # HF Spaces 的 frontmatter 模板
 ├── src/
-│   ├── engine.py            # MiniRAG 引擎封装
-│   ├── hybrid_search.py     # 混合检索（图检索 + BM25 + RRF）
-│   ├── faithfulness.py      # 幻觉检测 + 自动重检索
+│   ├── config.py            # 集中式强类型配置（pydantic-settings）
+│   ├── security.py          # JWT / 密码哈希 / 文件名校验
+│   ├── logging_config.py    # loguru 结构化日志 + request_id
+│   ├── preflight.py         # 启动自检（数据目录/密钥/模型/前端产物）+ readiness
+│   ├── bootstrap.py         # 工作目录引导（种子快照恢复 / 后台导入 / 演示密码）
+│   ├── static_site.py       # 前端同域托管（SPA fallback + 分级缓存头）
+│   ├── engine.py            # MiniRAG 引擎封装（检索内核 + LLM 客户端复用）
+│   ├── rag/                 # 检索层
+│   │   ├── chunking.py      #   切片（可复现 chunk_id）+ 中文分词降级
+│   │   ├── bm25_store.py    #   关键词索引（落盘 + 缓存 + 线程安全）
+│   │   ├── fusion.py        #   RRF 融合（跨通道去重）
+│   │   ├── rerank.py        #   交叉编码器精排（可关闭 / 自动降级）
+│   │   └── hybrid.py        #   召回编排：图/语义 + BM25 → 融合 → 精排
+│   ├── generation.py        # 用固定片段生成答案（上下文可控）
+│   ├── grounding.py         # 事实验证（LLM NLI + 规则兜底）
+│   ├── pipeline.py          # 校验管道（真重检索 + 异步 + 降级）
+│   ├── hybrid_search.py     # 兼容层（已废弃，转发到 src/rag）
+│   ├── faithfulness.py      # 兼容层（已废弃，转发到 grounding/pipeline）
 │   ├── knowledge_base.py    # 知识库 CRUD + 文档生命周期
 │   ├── multi_tenant.py      # 多租户权限控制
 │   ├── eval_platform.py     # A/B 对比评测平台
 │   └── api.py               # FastAPI 接口层
 ├── frontend/                 # Vue 3 管理后台
+├── scripts/                  # 评测 / 诊断 / 验收脚本
 ├── tests/
 └── docs/
-    └── DECISIONS.md         # 架构决策记录
+    ├── DECISIONS.md         # 架构决策记录
+    └── DEPLOY.md            # 部署手册（平台选型、故障对照、安全清单）
 ```
 
 ---
@@ -68,25 +135,130 @@ enterprise-rag-assistant/
 ## 快速开始
 
 ```bash
-# 1. 安装 Python 依赖
-pip install -r requirements.txt
+# 0. 前置：Python 3.12
+python -m venv .venv
+.venv\Scripts\activate            # Windows
+# source .venv/bin/activate       # macOS / Linux
 
-# 2. 启动后端服务
-python -m src.api
-# 或者
-python -c "from src.api import run_server; run_server()"
+# 1. 安装依赖
+#    注意 MiniRAG 的两个坑（详见 requirements.txt 注释）：
+#    · PyPI 上的 minirag-hku 0.0.2 是旧快照，缺 llm/hf.py，import 会失败 → 必须走 GitHub 源码
+#    · MiniRAG 自己不声明依赖 → 宿主必须补齐 nano-vectordb / tiktoken / json_repair / rouge 等
+pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 
-# 3. 访问 API 文档
+# 2. 配置
+copy .env.example .env
+# 必填 OPENAI_API_KEY（DeepSeek 兼容接口）
+# 中文向量模型默认 BAAI/bge-small-zh-v1.5；国内下载可先设置：
+# set HF_ENDPOINT=https://hf-mirror.com
+
+# 3. 启动后端
+python main.py server
 # http://localhost:8000/docs
+# 演示账号：admin / zhangsan / lisi
+#   local 模式密码 demo1234；APP_ENV=production 时未设 DEMO_PASSWORD 会生成随机密码并打印到启动日志
+
+# 3.1 启动前端（另开一个终端）
+cd frontend
+npm install
+npm run dev
+# http://127.0.0.1:5173 —— 未登录会自动跳 /login，登录后按角色显示菜单
+# /api 已由 vite proxy 转发到 8000，无需配 CORS
+#
+# 或者不启 vite：先 npm run build，再直接访问后端的 8000 端口。
+# 后端会自动托管 frontend/dist（单服务模式，与线上部署完全一致，见 docs/DEPLOY.md）
+
+# 3.2 前端验收（CDP 驱动无头 Edge 做真操作，非编译检查）
+#     前置：后端 + vite dev 均在跑，Edge 已开 --remote-debugging-port=9222
+python scripts/verify_frontend.py      # 鉴权闭环：拦截 / 登录 / 持久化 / 角色隔离
+python scripts/verify_qa_states.py     # 问答六态：拒答不显示 0%、引用不显示 NaN（会真调 LLM 提 2 问）
+python scripts/verify_precision_ui.py  # 高精度开关：预热提示 / 已重排 / 刷新保留 / 关掉回退（真提 2 问）
+
+# 3.3 高精度重排验收（接口层，不点界面）
+python scripts/verify_high_precision.py
+#   8 项检查：不开不重排、开了真重排、耗时被记录、两次排序确实不同、模型只加载一次
+
+# 4. 真实端到端评测（真调 LLM：建图 → 检索 → 生成 → NLI 校验，含 5 道陷阱题）
+python scripts/run_real_eval.py
+
+# 5. 检索层 A/B（纯检索，不花钱）
+python scripts/compare_embeddings.py          # 向量模型：MiniLM vs bge-small-zh
+python scripts/compare_rerank.py              # 重排开关：纯 RRF vs RRF+CrossEncoder
+#   重排需先把权重放到 models/bge-reranker-base/（1.1GB），否则脚本会明确报错退出
+
+# 6. 回归测试
+python -m pytest tests -q          # 17 个 pytest 用例
+python tests/test_rag_pipeline.py  # 53 条脚本式断言
+python tests/test_kb_metadata.py   # 6 条元数据计数断言
+
+# 7. 部署形态验收（单端口 + 生产模式，不需要 Docker）
+cd frontend && npm run build && cd ..
+WORKING_DIR=/tmp/demo_kb DEMO_SEED_DIR=./kb_data DEMO_PASSWORD=demo1234 \
+PORT=8099 APP_ENV=production python main.py server
+python scripts/verify_deploy.py --with-query   # 接口层 13 项
+python scripts/verify_single_port.py           # 浏览器层 7 项（需 Edge 开 9222）
+python scripts/measure_memory.py               # 内存预算实测，选平台用
 ```
+
+> 部署完整步骤、平台选型（为什么不用 Render 免费层）、故障对照表见
+> **[docs/DEPLOY.md](docs/DEPLOY.md)**。一句话版本：单镜像单端口，
+> 推 HF Spaces（Docker SDK，免费 16GB）；本地实测常驻 675MB。
+>
+> **只想马上发个链接给人看**：本机起生产模式 + `scripts/expose_public.bat`
+> （Cloudflare Quick Tunnel，零账号，5 分钟），见 DEPLOY.md 第零节。
+> 代价是电脑必须开着、域名每次变——长期展示仍应走 HF Spaces。
 
 ---
 
-## 可量化迭代指标
+## 实测指标（2026-12-05，真实语料 + 真实 LLM）
 
-| 指标 | 基线（纯 MiniRAG） | 目标（叠加自研模块） | 提升手段 |
-|------|---------------------|----------------------|---------|
-| 检索命中率（Context Precision） | ~62% | ~87% | 混合检索 + 重排序 |
-| 幻觉率（Faithfulness） | ~25% | ~7% | Faithfulness 校验 + 重检索 |
-| 答案相关度 | ~68% | ~89% | 调切片策略 + 图检索多跳优化 |
-| 未命中查询占比 | ~35% | ~8% | 知识库覆盖率分析 + 自动补录提示 |
+**评测口径**：3 篇企业文档（约 7,000 字）+ 10 道题
+（5 道业务题 + 5 道陷阱题：缺信息 / 称谓差异 / 易混淆部门 / 易混淆金额 / 反事实）。
+
+| 指标 | 修复前 | 修复后 | 说明 |
+|------|--------|--------|------|
+| 召回覆盖率 | 66.7% | **100%** | 期望关键串是否出现在召回片段里 |
+| 平均 faithfulness | 0.70 | **0.85** | LLM NLI 逐条断言判定；**分母只含真正打分的题** |
+| 平均查询耗时 | 2006 ms | **1212 ms** | 少掉一次关键词抽取 LLM 调用 |
+| 建库耗时（3 篇） | 119 s | **42 s** | 切片粒度从 1200tok 调到 400tok |
+| 陷阱题判断正确 | 3/5 | **4/5** | 唯一遗漏是「CEO 称谓差异」偏保守 |
+
+> faithfulness 的口径（ADR-024）：拒答 / 抽不出断言 → `null`（不适用），不是 0 分。
+> 把"拒答"记成"可信度 0%"会诱导调参往"更爱编"的方向走，均值也会被稀释。
+
+**检索层 embedding A/B**（控制变量：同 29 个片段、同 10 个问题，只换向量模型；
+原始输出与复现命令见 **[eval_runs/RETRIEVAL_AB.md](eval_runs/RETRIEVAL_AB.md)**）：
+
+| embedding | Recall@1 | Recall@3 | Recall@6 | MRR |
+|-----------|----------|----------|----------|-----|
+| all-MiniLM-L6-v2（英文） | 6.67% | 7.58% | 12.58% | 0.296 |
+| **bge-small-zh-v1.5（中文）** | **25.91%** | **50.15%** | **75.30%** | **0.692** |
+
+> 英文向量模型下正确片段平均排在第 12~17 名，向量召回实质失效，线上质量全靠 BM25 兜底。
+
+**检索层重排 A/B**（控制变量：同知识库、同问题、同一份融合候选，只比重排开关；
+指标按「事实名次」算，分母恒定——`scripts/compare_rerank.py`）：
+
+| 指标 | 纯 RRF | RRF + CrossEncoder | 差值 |
+|------|--------|--------------------|------|
+| Recall@1 | 35.19% | **74.07%** | +38.9pp |
+| Recall@3 | 88.89% | **100.00%** | +11.1pp |
+| Recall@6 | 100.00% | 100.00% | — |
+| MRR | 0.6759 | **0.9444** | +0.269 |
+| 候选池含金标 | 9/9 | 9/9 | — |
+| 平均检索耗时 | **141 ms** | 4909 ms | +4768 ms |
+
+> 结论：召回不是瓶颈（候选池 9/9、top-6 已 100%），瓶颈是「第一条对不对」。
+> 重排把 9 题里 8 题的首条事实挪到第 1 位，代价是 35 倍延迟，
+> 所以默认关闭、作为「高精度模式」保留（ADR-013 / ADR-025）。
+>
+> **怎么用这个能力**：问答页右上角有「高精度重排」开关（状态记在 localStorage）。
+> 打开时前端先调 `POST /api/rerank/warmup` 预热模型（约 10 秒，趁用户还在打字），
+> 提问后答案区显示「已重排 +5375ms」；模型装不下或加载失败时明确显示
+> 「已退回融合排序」，不会假装生效。实测一次高精度查询总耗时 6.3s（重排占 5.4s）。
+>
+> 完整四轮对比见 `eval_runs/COMPARISON.md`，检索层原始输出见 `eval_runs/RETRIEVAL_AB.md`，
+> 决策依据见 `docs/DECISIONS.md` ADR-008~014 与 `docs/DECISION_TABLE.md`。
+>
+> 不列「单轮通过率」作为指标：LLM 采样有随机性（temperature=0.2 下同一题两次答案就不同），
+> 单轮通过数不稳定，只适合看趋势不适合当 SLA。

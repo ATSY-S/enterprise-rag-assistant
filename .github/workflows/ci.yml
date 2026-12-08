@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 后端：17 个单元测试全部 mock 掉了 minirag / transformers 的重依赖，
+  # 不需要任何 API Key、不联网调模型 —— 但 minirag 本身要被导入，
+  # 所以仍要装依赖（见下方「预装 CPU 版 torch」的原因）。
+  # ---------------------------------------------------------------------------
+  backend:
+    name: 后端单测
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      # Linux 上 pip 默认拉 CUDA 版 torch（约 2.5GB，还把 CI 拖到十几分钟）。
+      # CI 没有 GPU，先装 CPU 版占位，后续 requirements 解析时不再重装。
+      - name: 预装 CPU 版 torch
+        run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 单元测试
+        run: python -m pytest tests/ -q
+
+  # ---------------------------------------------------------------------------
+  # 前端：build 脚本自带 vue-tsc -b，所以类型错误会让构建失败，
+  # 不需要单独再跑一次 tsc（省一轮 node 启动）。
+  # ---------------------------------------------------------------------------
+  frontend:
+    name: 前端类型检查与构建
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 类型检查 + 构建
+        run: npm run build
+
+  # ---------------------------------------------------------------------------
+  # 密钥门禁：.env 里是 admin 密码与 LLM Key。
+  # .gitignore 已经排除，但 git add -f 能绕过 —— 这里做最后一道断言。
+  # ---------------------------------------------------------------------------
+  secret-scan:
+    name: 密钥泄漏门禁
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 断言 .env 与私钥未入库
+        run: |
+          fail=0
+          # 只认真正的配置文件：.env、.env.local、.env.production
+          # 不能写成 (^|/)\.env(\.|$)，那样会误伤应当入库的 .env.example
+          leaked=$(git ls-files \
+            | grep -E '(^|/)\.env$|(^|/)\.env\.(local|production|development|test|staging)$' \
+            || true)
+          if [ -n "$leaked" ]; then
+            echo "::error::检测到配置文件入库（含密钥）：$leaked"
+            fail=1
+          fi
+          if git ls-files | grep -qE '\.(pem|key|p12|pfx)$'; then
+            echo "::error::发现私钥文件入库"
+            fail=1
+          fi
+          if git ls-files | grep -qE '^kb_data/'; then
+            echo "::error::kb_data/ 是本地索引快照，不应入库（发布走 upload_folder）"
+            fail=1
+          fi
+          if [ "$fail" = "0" ]; then
+            echo "通过：无 .env / 私钥 / 索引快照入库（.env.example 作为模板保留）"
+          else
+            exit 1
+          fi

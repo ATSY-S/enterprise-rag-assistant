@@ -1,0 +1,43 @@
+# ============================================================================
+# Render 部署清单（可选路径）
+#
+# 先看这段再决定用不用 Render：
+#   实测内存（scripts/measure_memory.py）：
+#     空进程 23MB → import torch 201MB → 加载 embedding 414MB → 含索引与框架 675MB
+#   Render 免费 web 实例上限 512MB，会在加载模型那一步被 OOM kill，
+#   表现为"部署成功但访问一直 502 / 反复重启"。
+#   所以这里写的是 starter（512MB 以上）方案；只想白嫖请走 HF Spaces，
+#   见 docs/DEPLOY.md。
+#
+# 单服务：Dockerfile 已把前端打包进后端镜像，同域托管，
+# 不再需要单独的前端 static site，也不用维护 CORS 白名单。
+# （旧版本这里是 web + static 两个服务 + VITE_API_BASE 写死后端域名，
+#   前端一改相对路径就会全站 404，这类问题同域之后就不存在了。）
+# ============================================================================
+
+services:
+  - type: web
+    name: rag-assistant
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter                # 免费 plan（512MB）跑不动，原因见文件头
+    region: singapore
+    healthCheckPath: /api/health # 用 liveness，不用 ready：degraded 不该被反复重启
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true      # Render 自动生成 32+ 位随机串
+      - key: OPENAI_API_KEY
+        sync: false              # 在控制台填，不进仓库
+      - key: OPENAI_API_BASE
+        value: https://api.deepseek.com/v1
+      - key: LLM_MODEL
+        value: deepseek-chat
+      - key: CORS_ORIGINS
+        value: https://rag-assistant.onrender.com   # 改成你的实际域名
+      - key: BOOTSTRAP_DEMO
+        value: "true"            # 空目录时恢复预建索引快照，重启也有内容可问
+      - key: RERANK_ALLOWED
+        value: "false"           # 1.1GB 重排模型，容器内不放

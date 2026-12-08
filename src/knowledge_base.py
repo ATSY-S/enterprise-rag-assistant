@@ -12,6 +12,7 @@
 
 import os
 import shutil
+import threading
 from typing import List, Dict, Any, Optional
 from pathlib import Path
 from datetime import datetime
@@ -48,6 +49,11 @@ class KnowledgeBaseManager:
         self._engines: Dict[str, RAGEngine] = {}
         self._metas: Dict[str, Dict] = self._load_metadata()
 
+        # 查询管道缓存（BM25 在 engine 内，管道本身很轻）
+        self._pipelines: Dict[str, Any] = {}
+        # 元数据读写锁：并发上传/删除时裸写 JSON 会损坏文件
+        self._meta_lock = threading.RLock()
+
     def _get_kb_dir(self, kb_id: str) -> Path:
         """获取知识库的数据目录"""
         return self.data_root / kb_id
@@ -58,16 +64,28 @@ class KnowledgeBaseManager:
         self,
         name: str,
         description: str = "",
-        chunk_size: int = 512,
-        chunk_overlap: int = 50,
+        chunk_size: Optional[int] = None,
+        chunk_overlap: Optional[int] = None,
     ) -> Dict[str, Any]:
         """
         创建新知识库
 
-        返回:
-            {"id": "kb_xxx", "name": "...", "status": "created"}
+        切片参数单位是 token，会真正传给 MiniRAG 构造函数。
+        留空则使用全局配置（CHUNK_TOKEN_SIZE / CHUNK_OVERLAP_TOKEN_SIZE）。
         """
         import uuid
+
+        from .config import get_settings
+
+        settings = get_settings()
+        chunk_size = chunk_size if chunk_size is not None else settings.chunk_token_size
+        chunk_overlap = (
+            chunk_overlap
+            if chunk_overlap is not None
+            else settings.chunk_overlap_token_size
+        )
+        if chunk_overlap >= chunk_size:
+            raise ValueError("chunk_overlap 必须小于 chunk_size，否则切片会无法前进")
 
         kb_id = f"kb_{uuid.uuid4().hex[:8]}"
         kb_dir = self.data_root / kb_id
@@ -140,6 +158,9 @@ class KnowledgeBaseManager:
         if engine:
             engine.clear()
 
+        # 清除管道缓存（否则会持有已删库的引擎引用）
+        self._pipelines.pop(kb_id, None)
+
         # 删除元数据
         self._metas.pop(kb_id, None)
         self._save_metadata()
@@ -206,7 +227,7 @@ class KnowledgeBaseManager:
 
         # 更新元数据
         meta = self._metas[kb_id]
-        meta["doc_count"] = meta.get("doc_count", 0) + success
+        self._refresh_counts(meta, engine, docs_dir)
         meta["updated_at"] = datetime.now().isoformat()
         self._save_metadata()
 
@@ -255,11 +276,22 @@ class KnowledgeBaseManager:
 
         doc_path.unlink()
 
+        # 同步移除 BM25 索引（否则被删文档仍会被关键词检索命中）
+        engine = self._engines.get(kb_id)
+        if engine is not None:
+            try:
+                engine.remove_document(doc_name)
+            except Exception:
+                pass
+
         meta = self._metas.get(kb_id)
         if meta:
-            meta["doc_count"] = max(0, meta.get("doc_count", 1) - 1)
             meta["updated_at"] = datetime.now().isoformat()
             self._save_metadata()
+
+        # 计数按磁盘与索引的真实值重算，而不是「减 1」：
+        # 中间可能还有重复上传覆盖、索引失败等情况，减 1 会越走越偏
+        self.refresh_counts(kb_id)
 
         return True
 
@@ -301,34 +333,109 @@ class KnowledgeBaseManager:
         if not engine:
             engine = self._init_engine_from_meta(kb_id)
             self._engines[kb_id] = engine
+            # 引擎刚建好，顺手把历史库里错误的 doc/chunk 计数修正一次
+            # （只在这一刻做，后续读走内存，不引入额外开销）
+            self._refresh_counts(
+                self._metas[kb_id], engine, self.data_root / kb_id / "documents"
+            )
+            self._save_metadata()
         return engine
+
+    def refresh_counts(self, kb_id: str) -> Dict[str, int]:
+        """
+        把 doc_count / chunk_count 校准到真实值并落盘。
+
+        为什么需要公开方法：`upload-file` 走的是 `engine.index_file()` 单文件路径，
+        不经过 `upload_documents()`，于是上传成功但元数据计数不变——
+        前端「已加入知识库」是真的，列表里却还是 0，这种不一致比报错更难查。
+        """
+        meta = self._metas.get(kb_id)
+        empty = {"doc_count": 0, "chunk_count": 0}
+        if not meta:
+            return empty
+        engine = self.get_engine(kb_id)
+        if engine is None:
+            return empty
+        self._refresh_counts(meta, engine, self.data_root / kb_id / "documents")
+        meta["updated_at"] = datetime.now().isoformat()
+        self._save_metadata()
+        return {
+            "doc_count": int(meta.get("doc_count", 0)),
+            "chunk_count": int(meta.get("chunk_count", 0)),
+        }
 
     def get_query_pipeline(self, kb_id: str):
         """
-        获取带幻觉校验的查询管道
+        获取带校验的查询管道（按 kb 缓存）
 
-        返回 VerifiedQueryPipeline 实例，如果 kb_id 不存在返回 None。
+        为什么必须缓存：
+          原实现每次查询都新建 HybridSearch 并 build_from_documents()，
+          等于每次请求都把整个语料重新切一遍、重新 build 一次 BM25。
+          语料稍大就是 O(n) 的纯浪费，并发下直接把 CPU 吃满。
+
+          现在 BM25 由 engine 持有（磁盘持久化 + 内存缓存 + 版本失效），
+          管道本身无状态，构建成本接近零，按 kb 缓存一份即可。
         """
         engine = self.get_engine(kb_id)
         if not engine:
             return None
 
-        from .hybrid_search import HybridSearch
-        from .faithfulness import FaithfulnessChecker, VerifiedQueryPipeline
+        cached = self._pipelines.get(kb_id)
+        if cached is not None:
+            return cached
 
-        # 构建/更新 BM25 索引
-        hs = HybridSearch()
-        hs.build_from_documents(engine.get_documents_for_bm25())
+        from .config import get_settings
+        from .generation import AnswerGenerator
+        from .grounding import GroundingChecker
+        from .pipeline import VerifiedQueryPipeline
+        from .rag.hybrid import HybridRetriever
 
-        checker = FaithfulnessChecker(threshold=0.6)
-        pipeline = VerifiedQueryPipeline(
-            engine=engine,
-            hybrid_search=hs,
-            checker=checker,
+        settings = get_settings()
+
+        retriever = HybridRetriever(engine, engine.bm25, settings=settings)
+        generator = AnswerGenerator(engine.acall_llm, max_context_chars=6000)
+        checker = GroundingChecker(
+            threshold=settings.grounding_threshold,
+            llm_call=engine.acall_llm,
+            use_llm=settings.grounding_use_llm,
+            max_claims=settings.grounding_max_claims,
         )
+        pipeline = VerifiedQueryPipeline(
+            retriever=retriever,
+            generator=generator,
+            checker=checker,
+            llm_call=engine.acall_llm,
+            settings=settings,
+        )
+
+        self._pipelines[kb_id] = pipeline
         return pipeline
 
     # ==================== 内部方法 ====================
+
+    @staticmethod
+    def _refresh_counts(meta: Dict, engine, docs_dir: Path) -> None:
+        """
+        把 doc_count / chunk_count 校准成"磁盘上的真实值"。
+
+        修的是两个旧 bug：
+          1. `doc_count += success`：重复上传同名文件是**覆盖**而不是新增，
+             累加会让计数虚高（传 3 次同一份文档 → doc_count=3）。
+          2. `chunk_count` 建库时写 0 后再没回写过：API 的"索引完整度"评分
+             `min(100, chunk_count*5)` 因此恒为 0，看起来像索引没建成功。
+
+        chunk 数取 BM25 落盘索引的真实片段数——它和检索侧用的是同一份数据，
+        不会出现"元数据说 12 片、实际能检索 0 片"这种自欺。
+        """
+        try:
+            meta["doc_count"] = sum(1 for p in docs_dir.iterdir() if p.is_file())
+        except OSError:
+            meta["doc_count"] = meta.get("doc_count", 0)
+        try:
+            meta["chunk_count"] = int(engine.bm25.chunk_count)
+        except Exception:
+            meta["chunk_count"] = meta.get("chunk_count", 0)
+        return None
 
     def _load_metadata(self) -> Dict[str, Dict]:
         """从磁盘加载知识库元数据"""
@@ -341,9 +448,25 @@ class KnowledgeBaseManager:
         return {}
 
     def _save_metadata(self) -> None:
-        """保存知识库元数据到磁盘"""
-        with open(self._meta_file, "w", encoding="utf-8") as f:
-            json.dump(self._metas, f, ensure_ascii=False, indent=2)
+        """
+        保存知识库元数据。
+
+        加锁 + 原子替换：
+          并发上传时多个请求同时写同一个 JSON，轻则计数丢失，重则文件写坏
+          （原来直接 open(...,"w") 覆盖，进程在中途被杀就会留下半个文件）。
+        """
+        with self._meta_lock:
+            tmp = self._meta_file.with_suffix(".json.tmp")
+            try:
+                with open(tmp, "w", encoding="utf-8") as f:
+                    json.dump(self._metas, f, ensure_ascii=False, indent=2)
+                os.replace(tmp, self._meta_file)
+            finally:
+                if tmp.exists():
+                    try:
+                        tmp.unlink()
+                    except OSError:
+                        pass
 
     def _init_engine_from_meta(self, kb_id: str) -> RAGEngine:
         """从元数据恢复引擎实例"""

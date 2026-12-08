@@ -67,11 +67,20 @@ PERMISSIONS = {
 
 class User:
     """用户模型"""
-    def __init__(self, user_id: str, name: str, role: Role, department: str = ""):
+    def __init__(
+        self,
+        user_id: str,
+        name: str,
+        role: Role,
+        department: str = "",
+        hashed_password: str = "",
+    ):
         self.user_id = user_id
         self.name = name
         self.role = role
         self.department = department
+        # bcrypt 哈希；空字符串表示外部 SSO 用户/匿名，不能用于密码登录
+        self.hashed_password = hashed_password
 
 
 class Tenant:
@@ -243,15 +252,24 @@ class MultiTenantManager:
 
     # ---------- 演示数据 ----------
 
-    def seed_demo_data(self):
-        """初始化演示用户和租户（v1 开发阶段用）"""
-        # 创建演示用户
+    def seed_demo_data(self, password: str = "demo1234"):
+        """
+        初始化演示用户和租户（仅首次、仅开发用途）。
+
+        安全说明：
+          - 密码经 bcrypt 哈希存储，不再明文/空密码
+          - 密码由调用方传入：生产环境应使用随机密码或显式配置的 DEMO_PASSWORD，
+            不能写死 demo1234（公网可见的固定密码等于没有密码）
+        """
+        from .security import hash_password
+
+        demo_pwd = hash_password(password)
         if "admin" not in self._users:
-            self.add_user(User("admin", "管理员", Role.ADMIN, department="技术部"))
+            self.add_user(User("admin", "管理员", Role.ADMIN, department="技术部", hashed_password=demo_pwd))
         if "zhangsan" not in self._users:
-            self.add_user(User("zhangsan", "张三", Role.MANAGER, department="市场部"))
+            self.add_user(User("zhangsan", "张三", Role.MANAGER, department="市场部", hashed_password=demo_pwd))
         if "lisi" not in self._users:
-            self.add_user(User("lisi", "李四", Role.VIEWER, department="研发部"))
+            self.add_user(User("lisi", "李四", Role.VIEWER, department="研发部", hashed_password=demo_pwd))
 
         # 创建演示租户
         if "tenant_marketing" not in self._tenants:

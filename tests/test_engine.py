@@ -23,11 +23,19 @@ from src.multi_tenant import MultiTenantManager, User, Role, Tenant
 
 
 def test_engine_config():
-    """测试引擎配置创建"""
+    """测试引擎配置：切片参数来自集中配置，且可显式覆盖"""
+    from src.config import get_settings
+
+    s = get_settings()
     config = EngineConfig(working_dir="./test_data")
-    assert config.chunk_size == 512
-    assert config.chunk_overlap == 50
+    assert config.chunk_size == s.chunk_token_size
+    assert config.chunk_overlap == s.chunk_overlap_token_size
     assert config.working_dir == "./test_data"
+
+    # 显式传参必须优先于全局配置（阶段2 修复点：切片参数不再失效）
+    over = EngineConfig(working_dir="./x", chunk_size=800, chunk_overlap=80)
+    assert over.chunk_size == 800
+    assert over.chunk_overlap == 80
     print("✓ EngineConfig 创建正常")
 
 

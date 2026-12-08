@@ -1,0 +1,41 @@
+# ============================================================================
+# 构建上下文瘦身
+#
+# 不排除的话，一个 .venv（含 torch 2GB+）和 frontend/node_modules（300MB+）
+# 会被整包送进 docker daemon，构建从 30 秒变成 10 分钟。
+#
+# 注意：不要写 `*.md`。kb_samples/ 里是演示语料，排掉就只剩一个空壳知识库。
+# ============================================================================
+
+# 虚拟环境与缓存 —— 镜像里会重新 pip install
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 前端依赖与产物 —— 阶段 1 会重新 npm ci / build
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# 本地模型权重 —— 1.1GB，绝不进镜像
+models/
+
+# 运行时产物
+logs/
+eval_runs/
+*.log
+
+# 开发与仓库杂项
+.git/
+.gitignore
+.idea/
+.vscode/
+docs/screenshots/
+
+# 本地配置（真实密钥绝不进镜像，运行时用 --env-file 注入）
+.env
+.env.local

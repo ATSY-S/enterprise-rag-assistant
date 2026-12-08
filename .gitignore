@@ -1,19 +1,45 @@
 venv/
+.venv/
 __pycache__/
 *.pyc
+
+# 密钥与本地配置（绝不入库）
 .env
+.env.local
+*.key
+
+# 运行时数据
 rag_data/
 kb_data/
 eval_data/
 test_kb_data/
-minirag.log
+logs/
+*.log
 *.bak_*
 .DS_Store
 .idea/
+.vscode/
 test_doc.txt
 test_report.docx
 
-# Frontend build outputs
+# Frontend build outputs & dependencies
 frontend/node_modules/
 frontend/dist/
 frontend/.vite/
+
+# 模型权重（1GB 级，绝不入库；按 .env 里 RERANK_MODEL 放本地目录）
+models/
+*.safetensors
+*.bin
+
+# CI 用的干净虚拟环境（仅本地验证最小依赖，不入库）
+.venv-ci/
+
+# 测试与覆盖率缓存
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 临时下载的二进制与探测产物（cloudflared.exe 55MB）
+tools/
+.cf_rel.json

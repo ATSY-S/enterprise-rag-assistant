@@ -4,9 +4,49 @@
    ================================================================ */
 
 :root {
+  /* ========== 间距：8px 基准 ==========
+     刻度只有 4 / 8 / 16 / 24 / 32 / 48。
+     4px 是为图标与文字的对齐微调留的半格（antd 也允许 4px margin），
+     除此之外不出现 6 / 10 / 14 这类「手调值」——手调值是版式走形的起点。 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+
+  /* 旧变量名保留，值统一对齐到 8px 基准（原 sm 是 12px，破格） */
+  --spacing-sm: var(--space-2);
+  --spacing-md: var(--space-3);
+  --spacing-lg: var(--space-4);
+
+  /* ========== 控件与表格度量：对齐 antd ========== */
+  --control-height: 32px;      /* 按钮 / 输入框 / 选择器统一 32px */
+  --table-row-height: 56px;    /* 表格行高 56px */
+
+  /* ========== 品牌色（飞书蓝，项目既有识别色，不改） ========== */
   --color-primary: #3370FF;
   --color-primary-light: #E1EAFF;
   --color-primary-hover: #1F5FE6;
+
+  /* ========== 语义色：antd 色板 ==========
+     为什么用 antd 的值而不是飞书自己的：#52C41A / #FAAD14 / #FF4D4F / #1677FF
+     是绝大多数人眼睛里的「成功/警告/错误/信息」，跨系统一致；
+     品牌色保留飞书蓝，语义色跟 antd，两套各司其职不打架。 */
+  --color-success: #52C41A;
+  --color-success-bg: #F6FFED;
+  --color-success-border: #B7EB8F;
+  --color-warning: #FAAD14;
+  --color-warning-bg: #FFFBE6;
+  --color-warning-border: #FFE58F;
+  --color-danger: #FF4D4F;
+  --color-danger-bg: #FFF1F0;
+  --color-danger-border: #FFA39E;
+  --color-info: #1677FF;
+  --color-info-bg: #E6F4FF;
+  --color-info-border: #91CAFF;
+
+  /* ========== 中性色 ========== */
   --color-bg: #F5F6F8;
   --color-bg-white: #FFFFFF;
   --color-border: #E5E6EB;
@@ -14,15 +54,56 @@
   --color-text-primary: #1F2329;
   --color-text-secondary: #646A73;
   --color-text-tertiary: #8F959E;
-  --color-success: #00B578;
-  --color-warning: #FF8F1F;
-  --color-danger: #F54A45;
-  --spacing-sm: 12px;
-  --spacing-md: 16px;
-  --spacing-lg: 24px;
+
+  /* ========== 圆角与阴影 ========== */
   --radius-sm: 6px;
   --radius-md: 8px;
   --shadow-card: 0 1px 4px rgba(0, 0, 0, 0.04);
+
+  /* ========== 覆盖 Element Plus 自带的度量与语义色 ==========
+     EP 的默认语义色是 #67C23A / #E6A23C / #F56C6C，与上面的 antd 值不一致；
+     不改的话会出现「自定义的绿」和「el-tag 的绿」两种绿并排。
+     组件库变量只在这一处覆盖，其余组件样式仍走 token。 */
+  --el-color-primary: var(--color-primary);
+  --el-color-primary-light-3: #6A96FF;
+  --el-color-primary-light-5: #99B8FF;
+  --el-color-primary-light-7: #C2D3FF;
+  --el-color-primary-light-8: #D6E2FF;
+  --el-color-primary-light-9: var(--color-primary-light);
+  --el-color-primary-dark-2: var(--color-primary-hover);
+  --el-color-success: var(--color-success);
+  --el-color-success-light-3: #7AD64A;
+  --el-color-success-light-5: #A8E687;
+  --el-color-success-light-7: #D3F2C1;
+  --el-color-success-light-8: #E5F8DA;
+  --el-color-success-light-9: var(--color-success-bg);
+  --el-color-warning: var(--color-warning);
+  --el-color-warning-light-3: #FCC44D;
+  --el-color-warning-light-5: #FDD685;
+  --el-color-warning-light-7: #FEE7B8;
+  --el-color-warning-light-8: #FFF1D6;
+  --el-color-warning-light-9: var(--color-warning-bg);
+  --el-color-danger: var(--color-danger);
+  --el-color-danger-light-3: #FF827F;
+  --el-color-danger-light-5: #FFA6A4;
+  --el-color-danger-light-7: #FFC9C8;
+  --el-color-danger-light-8: #FFDCDA;
+  --el-color-danger-light-9: var(--color-danger-bg);
+  --el-color-error: var(--color-danger);
+  --el-color-info: var(--color-text-secondary);
+  --el-color-info-light-9: #F2F3F5;
+
+  /* 控件高度：默认 32px；small 也拉到 32px（EP 默认 small 是 24px，
+     放进 56px 的表格行里会显得细小，且不符合「按钮统一 32px」） */
+  --el-component-size: var(--control-height);
+  --el-component-size-small: var(--control-height);
+  --el-component-size-large: 40px;
+  --el-border-radius-base: var(--radius-sm);
+  --el-text-color-primary: var(--color-text-primary);
+  --el-text-color-regular: var(--color-text-secondary);
+  --el-border-color: var(--color-border);
+  --el-border-color-light: var(--color-border-light);
+  --el-fill-color-blank: var(--color-bg-white);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -108,8 +189,27 @@ body {
 }
 .page-card-body { padding: var(--spacing-lg); }
 
-/* ---- 表格 hover ---- */
+/* ---- 表格度量：行高 56px（对齐 antd），表头同高 ---- */
+.el-table .el-table__cell {
+  height: var(--table-row-height);
+  padding: 0 var(--spacing-md);
+}
+.el-table .cell { line-height: 22px; }
+/* 表头不折行：中文表头两三个字被挤成「文/档/数」三行时，
+   表头会比数据行还高，一眼就是没做完的页面 */
+.el-table th .cell { white-space: nowrap; }
 .el-table tbody tr:hover > td { background: #F7F8FA !important; }
+
+/* ---- 控件度量：按钮 / 输入框统一 32px ---- */
+.el-button { font-weight: 400; }
+/* EP 的 size="small" 会自带 24px 高度，在 56px 行里显得细小；
+   这里统一拉到 32px，只保留 small 的字号差异（视觉层级仍可区分）。
+   用 :not(.el-button--large) 是为了不误伤真正需要 40px 的场景。 */
+.el-button:not(.el-button--large) { height: var(--control-height); }
+.el-button--small { padding: 0 var(--space-2); }
+.el-input__wrapper,
+.el-select__wrapper,
+.el-textarea__inner { min-height: var(--control-height); }
 
 /* ---- 按钮 hover ---- */
 .el-button--primary:hover { background: var(--color-primary-hover) !important; }
@@ -149,12 +249,64 @@ body {
 /* ---- 空状态 ---- */
 .empty-state {
   display: flex; flex-direction: column; align-items: center;
-  justify-content: center; padding: 60px 20px;
+  justify-content: center; padding: var(--space-6) var(--space-4);
   color: var(--color-text-tertiary);
 }
 .empty-state .empty-icon { font-size: 48px; margin-bottom: var(--spacing-md); opacity: 0.4; }
-.empty-state .empty-title { font-size: 16px; color: var(--color-text-secondary); margin-bottom: 8px; }
-.empty-state .empty-desc { font-size: 13px; }
+.empty-state .empty-title { font-size: 16px; color: var(--color-text-secondary); margin-bottom: var(--space-2); }
+.empty-state .empty-desc { font-size: 13px; line-height: 1.6; max-width: 420px; text-align: center; }
+/* 主操作与文案之间保持 8px 基数的间距，不让按钮贴着说明文字 */
+.empty-state .empty-actions { margin-top: var(--space-3); display: flex; gap: var(--space-2); }
+
+/* ---- 问答页示例问题（空态引导，替代大片空白）---- */
+.sample-block {
+  margin-top: 28px;
+  width: 100%;
+  max-width: 560px;
+  text-align: center;
+}
+.sample-title {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  margin-bottom: 12px;
+  letter-spacing: 0.3px;
+}
+.sample-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.sample-chip {
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  height: var(--control-height);
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-text-secondary);
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.sample-chip:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+.sample-chip:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.sample-hint {
+  margin-top: 16px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--color-text-tertiary);
+}
 
 /* ---- 面包屑 ---- */
 .breadcrumb {
@@ -179,3 +331,47 @@ body {
 .faithfulness-bar .bar-fill.high { background: var(--color-success); }
 .faithfulness-bar .bar-fill.medium { background: var(--color-warning); }
 .faithfulness-bar .bar-fill.low { background: var(--color-danger); }
+
+/* ---- 拒答 / 异常说明块：中性灰，不制造「出错了」的错觉 ---- */
+.state-note {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 12px 14px; margin-bottom: 16px;
+  background: #f7f8fa; border: 1px solid var(--color-border-light);
+  border-left: 3px solid var(--color-text-tertiary);
+  border-radius: var(--radius-sm);
+  font-size: 13px; line-height: 1.6; color: var(--color-text-secondary);
+}
+.state-note .el-icon { color: var(--color-text-tertiary); margin-top: 2px; flex-shrink: 0; }
+
+/* ---- 高精度重排开关 + 进度 ---- */
+.precision-toggle {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12.5px; cursor: default; user-select: none;
+}
+.ask-progress {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12.5px; color: var(--color-text-secondary);
+  margin-top: -6px;
+}
+.ask-progress .ask-progress-timer {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--color-text-tertiary);
+}
+.warm-note {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px; border-radius: var(--radius-sm);
+  font-size: 12px; color: var(--color-text-secondary);
+  background: var(--color-primary-light, #eef2ff);
+  margin-top: -6px;
+}
+.warm-note.warn {
+  background: #fff8e6; color: #8a6100;
+}
+
+/* ---- 重检索轨迹 ---- */
+.attempt-row {
+  font-size: 12.5px; line-height: 1.8; padding: 4px 8px;
+  border-radius: 4px; color: var(--color-text-secondary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.attempt-row.passed { background: #eefaf4; color: #0b7a55; }

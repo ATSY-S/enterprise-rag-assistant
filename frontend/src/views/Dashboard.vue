@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, nextTick } from 'vue'
+import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import * as echarts from 'echarts/core'
 import { BarChart, LineChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent, LegendComponent } from 'echarts/components'
@@ -17,11 +17,27 @@ onMounted(async () => {
     const http = (await import('@/api/request')).default
     const res = await http.get('/api/stats/overview')
     overview.value = res.data
-    await nextTick()
-    renderBarChart()
-  } catch { /* */ }
-  finally { loading.value = false }
+  } catch { /* 失败由模板的 EmptyState 兜住 */ }
+  finally {
+    // 必须先撤掉骨架屏，模板才会渲染出图表容器；
+    // 之前 loading=false 写在 renderBarChart 之后，
+    // 那一刻 ref 还不存在，echarts.init 拿到 null 直接静默退出 → 图表永久空白。
+    loading.value = false
+  }
+  await nextTick()
+  renderBarChart()
+  window.addEventListener('resize', resizeChart)
 })
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', resizeChart)
+  barInstance?.dispose()
+  barInstance = null
+})
+
+function resizeChart() {
+  barInstance?.resize()
+}
 
 // KB 文档数柱状图
 const barContainer = ref<HTMLDivElement | null>(null)
@@ -35,18 +51,40 @@ function renderBarChart() {
   barInstance = echarts.init(barContainer.value)
   barInstance.setOption({
     color: ['#3370FF', '#8F959E'],
-    tooltip: { trigger: 'axis' },
-    legend: { bottom: 0, textStyle: { fontSize: 12, color: '#646A73' } },
-    grid: { top: 20, left: 40, right: 20, bottom: 40 },
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+    // 图例放右上：放底部会和单类目的 X 轴标签叠在一起
+    legend: {
+      top: 0, right: 8,
+      itemWidth: 10, itemHeight: 10, itemGap: 16,
+      textStyle: { fontSize: 12, color: '#646A73' },
+    },
+    grid: { top: 44, left: 48, right: 24, bottom: 32 },
     xAxis: {
       type: 'category',
       data: kbs.map((k: any) => k.name),
-      axisLabel: { fontSize: 11, rotate: kbs.length > 4 ? 20 : 0 },
+      axisTick: { show: false },
+      axisLine: { lineStyle: { color: '#E5E6EB' } },
+      axisLabel: { fontSize: 11, color: '#646A73', rotate: kbs.length > 4 ? 20 : 0 },
     },
-    yAxis: { type: 'value', splitLine: { lineStyle: { color: '#F2F3F5' } } },
+    yAxis: {
+      type: 'value',
+      splitLine: { lineStyle: { color: '#F2F3F5' } },
+      axisLabel: { fontSize: 11, color: '#8F959E' },
+    },
     series: [
-      { name: '文档数', type: 'bar', data: kbs.map((k: any) => k.doc_count), barMaxWidth: 32, animationDuration: 600 },
-      { name: '查询次数', type: 'bar', data: kbs.map((k: any) => k.query_count), barMaxWidth: 32, animationDuration: 800 },
+      {
+        name: '文档数', type: 'bar', data: kbs.map((k: any) => k.doc_count),
+        // 只有一两个库时给个上限，避免柱子细成一条线
+        barMaxWidth: 36, barGap: '25%',
+        label: { show: true, position: 'top', fontSize: 11, color: '#646A73' },
+        animationDuration: 600,
+      },
+      {
+        name: '查询次数', type: 'bar', data: kbs.map((k: any) => k.query_count),
+        barMaxWidth: 36,
+        label: { show: true, position: 'top', fontSize: 11, color: '#646A73' },
+        animationDuration: 800,
+      },
     ],
   })
 }
@@ -93,6 +131,13 @@ function renderBarChart() {
         <div class="page-card-body">
           <div ref="barContainer" style="width:100%;height:320px" />
         </div>
+      </div>
+      <div class="page-card" v-else>
+        <div class="page-card-header"><span style="font-weight:600">各知识库对比</span></div>
+        <EmptyState
+          title="暂无可对比的知识库"
+          description="创建知识库后，这里会按文档数与查询次数做对比"
+        />
       </div>
     </template>
 

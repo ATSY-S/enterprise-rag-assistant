@@ -61,9 +61,30 @@ const filteredList = computed(() => {
   )
 })
 
+// ======== 空态文案 ========
+// 「列表为空」有两种完全不同的原因：真的没建，或者没被授权。
+// 后者如果只写「点击新建开始使用」，会让人以为自己把数据搞丢了，
+// 甚至反复刷新。按角色把两种情况说清。
+const ROLE_LABEL: Record<string, string> = { admin: '管理员', manager: '部门经理', viewer: '普通员工' }
+const canCreateKB = computed(() => auth.isAdmin || auth.isManager)
+
+const emptyDescription = computed(() => {
+  if (searchKeyword.value) return '请尝试其他关键词'
+  if (canCreateKB.value) return '点击「新建知识库」开始使用'
+  if (auth.isViewer) {
+    return `你当前是${ROLE_LABEL[auth.role] || '普通员工'}，只能看到被授权的知识库。若确信这里应有数据，请联系管理员为你分配权限。`
+  }
+  return '暂无可访问的知识库'
+})
+
 // ======== 操作 ========
 function goDetail(id: string) {
   router.push(`/knowledge/${id}`)
+}
+
+/** 带库 id 跳到评测看板，落地就选中这个库，不用再手动选一遍 */
+function goEval(id: string) {
+  router.push({ path: '/eval', query: { kb: id } })
 }
 
 async function handleDelete(kb: KBItem) {
@@ -149,14 +170,15 @@ async function handleCreate() {
             </template>
           </el-table-column>
           <el-table-column v-if="isColumnVisible('description')" prop="description" label="描述" min-width="200" show-overflow-tooltip />
-          <el-table-column v-if="isColumnVisible('doc_count')" prop="doc_count" label="文档数" width="80" align="center" />
-          <el-table-column v-if="isColumnVisible('query_count')" prop="query_count" label="查询次数" width="90" align="center" />
+          <el-table-column v-if="isColumnVisible('doc_count')" prop="doc_count" label="文档数" width="104" align="center" />
+          <el-table-column v-if="isColumnVisible('query_count')" prop="query_count" label="查询次数" width="112" align="center" />
           <el-table-column v-if="isColumnVisible('created_at')" label="创建时间" width="170">
             <template #default="{ row }">{{ formatDateTime(row.created_at) }}</template>
           </el-table-column>
-          <el-table-column label="操作" width="160" fixed="right">
+          <el-table-column label="操作" width="215" fixed="right">
             <template #default="{ row }">
               <el-button text type="primary" size="small" @click="goDetail(row.id)">查看</el-button>
+              <el-button text type="primary" size="small" @click="goEval(row.id)">评测</el-button>
               <el-button
                 v-if="auth.isAdmin"
                 text
@@ -171,9 +193,24 @@ async function handleCreate() {
           <template #empty>
             <EmptyState
               v-if="!loading"
+              :icon="!searchKeyword && !canCreateKB ? 'Lock' : 'FolderOpened'"
               :title="searchKeyword ? '未找到匹配的知识库' : '暂无知识库'"
-              :description="searchKeyword ? '请尝试其他关键词' : '点击「新建知识库」开始使用'"
-            />
+              :description="emptyDescription"
+            >
+              <template #action>
+                <!-- 搜索态给「清空搜索」，空库态给主操作——空态必须有一条出路 -->
+                <el-button v-if="searchKeyword" @click="searchKeyword = ''">
+                  清空搜索
+                </el-button>
+                <el-button
+                  v-else-if="canCreateKB"
+                  type="primary"
+                  @click="createVisible = true"
+                >
+                  <el-icon><Plus /></el-icon> 新建知识库
+                </el-button>
+              </template>
+            </EmptyState>
           </template>
         </el-table>
 

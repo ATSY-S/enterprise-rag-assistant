@@ -42,11 +42,21 @@ FastAPI 接口层：对外暴露 REST API（含多租户鉴权）
 ============================================================================
 """
 
-from fastapi import FastAPI, HTTPException, Depends, Header, UploadFile, File
+from fastapi import FastAPI, HTTPException, Depends, UploadFile, File, Request, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from pydantic import BaseModel, Field
 from typing import List, Optional, Dict
+import asyncio
+import json as _json
+import time
+import jwt as _jwt
 
+from .config import get_settings
+from .security import (
+    create_access_token, decode_access_token, verify_password, hash_password,
+)
 from .knowledge_base import KnowledgeBaseManager
 from .multi_tenant import (
     MultiTenantManager, User, Role, Tenant, PERMISSIONS
@@ -60,8 +70,14 @@ from .multi_tenant import (
 class CreateKBRequest(BaseModel):
     name: str = Field(..., description="知识库名称")
     description: str = Field("", description="描述")
-    chunk_size: int = Field(512, description="切片大小")
-    chunk_overlap: int = Field(50, description="切片重叠")
+    # 这两个值现在会真正传给 MiniRAG 构造函数（token 单位）。
+    # 留空表示使用全局配置 CHUNK_TOKEN_SIZE / CHUNK_OVERLAP_TOKEN_SIZE。
+    chunk_size: Optional[int] = Field(
+        None, ge=100, le=8000, description="切片长度(token)，留空用全局默认"
+    )
+    chunk_overlap: Optional[int] = Field(
+        None, ge=0, le=1000, description="切片重叠(token)，留空用全局默认"
+    )
 
 
 class UploadDocsRequest(BaseModel):
@@ -72,6 +88,13 @@ class QueryRequest(BaseModel):
     question: str = Field(..., description="用户问题")
     top_k: int = Field(5, description="返回片段数")
     mode: str = Field("mini", description="检索模式: mini/light/naive")
+    high_precision: bool = Field(
+        False,
+        description=(
+            "高精度模式：对本次查询启用交叉编码器重排。"
+            "排序更准（MRR 0.68→0.94），但 CPU 上单次约 +3~5 秒"
+        ),
+    )
 
 
 class CreateUserRequest(BaseModel):
@@ -79,6 +102,7 @@ class CreateUserRequest(BaseModel):
     name: str = Field(..., description="姓名")
     role: str = Field("viewer", description="角色: admin/manager/viewer")
     department: str = Field("", description="部门")
+    password: str = Field(..., min_length=8, description="初始密码，至少 8 位")
 
 
 class CreateTenantRequest(BaseModel):
@@ -119,32 +143,51 @@ class RunEvalRequest(BaseModel):
 
 # 全局引用，在 create_app() 中设置
 _auth_mgr: Optional[MultiTenantManager] = None
-_anonymous_user = User("anonymous", "匿名用户", Role.VIEWER, department="")
+
+# 进程启动时刻（用于 /api/health 的 uptime，判断是否刚被平台重启过）
+_STARTED_AT: float = time.time()
+
+# OAuth2 密码模式：Swagger UI 也能直接填 token
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login", auto_error=False)
+
+_UNAUTHORIZED = HTTPException(
+    status_code=status.HTTP_401_UNAUTHORIZED,
+    detail="未登录或登录已过期，请重新登录",
+    headers={"WWW-Authenticate": "Bearer"},
+)
 
 
-def _require_auth():
-    """检查鉴权管理器是否可用"""
-    if _auth_mgr is None:
-        # 无鉴权模式：返回匿名管理员
-        return User("admin", "管理员", Role.ADMIN, department="")
-
-
-def get_current_user(x_user_id: str = Header(default="anonymous")):
+def get_current_user(token: Optional[str] = Depends(oauth2_scheme)) -> User:
     """
-    从 HTTP Header 解析当前用户。
+    从 JWT Bearer Token 解析当前用户（唯一可信来源）。
 
-    用法：
-        @app.get("/api/kb")
-        async def list_kbs(user: User = Depends(get_current_user)):
-            ...
+    安全要点：
+      - 不再信任 X-User-ID 等客户端 Header（那是可以随便伪造的）
+      - 无 token / 签名错误 / 过期 → 401，绝不 fail-open 降级为匿名
+      - 用户必须在管理器中真实存在，否则 401
+      - role 以服务端存储为准，不采信 token 里的 role（防提权）
     """
     if _auth_mgr is None:
-        return _anonymous_user
+        # 未启用鉴权管理器的场景（理论上生产不会发生）——仍要求 token 存在并解析
+        # 但无法查用户表，直接拒绝，避免任何静默放行
+        raise _UNAUTHORIZED
 
-    user = _auth_mgr.get_user(x_user_id)
+    if not token:
+        raise _UNAUTHORIZED
+
+    try:
+        payload = decode_access_token(token)
+    except _jwt.PyJWTError:
+        raise _UNAUTHORIZED
+
+    user_id: Optional[str] = payload.get("sub")
+    if not user_id:
+        raise _UNAUTHORIZED
+
+    user = _auth_mgr.get_user(user_id)
     if user is None:
-        # 未知用户 → viewer 角色（只能看公开内容）
-        user = User(x_user_id, f"访客_{x_user_id}", Role.VIEWER, department="")
+        # 用户已被删除 → 拒绝（不再自动创建 viewer）
+        raise _UNAUTHORIZED
     return user
 
 
@@ -168,9 +211,9 @@ def require_role(*roles: Role):
 
 
 def check_kb_access(kb_id: str, user: User, action: str = "query"):
-    """检查用户是否能访问指定知识库"""
+    """检查用户是否能访问指定知识库（无鉴权管理器时拒绝，不放行）"""
     if _auth_mgr is None:
-        return  # 无鉴权模式，放行
+        raise HTTPException(status_code=503, detail="鉴权服务不可用")
 
     if not _auth_mgr.check_permission(user, action, kb_id):
         raise HTTPException(
@@ -198,10 +241,23 @@ def create_app(
     """
     global _auth_mgr
     _auth_mgr = auth_mgr
+    _settings = get_settings()
 
-    # 有鉴权管理器时，初始化演示数据
+    # 有鉴权管理器时，初始化演示数据。
+    # 密码不能写死 demo1234：这项目是要挂公网给面试官看的，
+    # 一个公开链接 + 固定密码 = 谁都能登进 admin（用户表在内存里，删了库重启就回来，
+    # 但"我不认识的人能进管理后台"这件事本身就是事故）。
     if auth_mgr is not None:
-        auth_mgr.seed_demo_data()
+        from .bootstrap import resolve_demo_password
+
+        pwd, generated = resolve_demo_password(_settings)
+        auth_mgr.seed_demo_data(password=pwd)
+        if generated:
+            print("\n" + "!" * 68)
+            print(" 本次启动生成了随机演示密码（生产环境未设置 DEMO_PASSWORD）")
+            print(f"   admin / zhangsan / lisi  密码：{pwd}")
+            print("   该密码每次重启都会变。要固定下来：设置环境变量 DEMO_PASSWORD")
+            print("!" * 68 + "\n")
 
     app = FastAPI(
         title="Enterprise RAG Assistant",
@@ -209,20 +265,187 @@ def create_app(
         version="0.2.0",
     )
 
-    # CORS
+    # CORS：配置化白名单，禁止 *
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=_settings.cors_origin_list,
         allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type"],
     )
+
+    # ==================== 日志 ====================
+    from .logging_config import configure_logging, setup_request_logging
+    configure_logging()
+    setup_request_logging(app)
+
+    # ==================== 全局异常处理 ====================
+
+    from fastapi.exceptions import RequestValidationError
+    from fastapi.encoders import jsonable_encoder
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_exception_handler(request, exc: RequestValidationError):
+        """参数校验失败：统一 422 格式，不回显内部对象。"""
+        return JSONResponse(
+            status_code=422,
+            content={
+                "code": 422,
+                "detail": "请求参数不合法",
+                "errors": [
+                    {"field": ".".join(str(x) for x in e.get("loc", [])[1:]), "msg": e.get("msg", "")}
+                    for e in exc.errors()
+                ],
+            },
+        )
+
+    @app.exception_handler(Exception)
+    async def unhandled_exception_handler(request, exc: Exception):
+        """
+        兜底异常：记录完整堆栈到日志，但只返回通用信息给客户端，
+        防止内部路径/堆栈/SQL 泄露。
+        """
+        try:
+            from .logging_config import get_logger
+            get_logger().exception(f"未处理异常: {request.method} {request.url.path}")
+        except Exception:
+            pass
+        return JSONResponse(
+            status_code=500,
+            content={"code": 500, "detail": "服务器内部错误，请稍后重试"},
+        )
+
+    # ==================== 认证 ====================
+
+    @app.post("/api/auth/login", tags=["认证"])
+    async def login(form: OAuth2PasswordRequestForm = Depends()):
+        """
+        密码登录，返回 JWT Bearer Token。
+
+        前端调用方式：
+          POST /api/auth/login
+          Content-Type: application/x-www-form-urlencoded
+          username=admin&password=demo1234
+        """
+        if _auth_mgr is None:
+            raise HTTPException(status_code=503, detail="鉴权服务不可用")
+
+        user = _auth_mgr.get_user(form.username)
+        # 恒定时间语义：用户不存在也走一次 verify，避免用户名枚举时序差异
+        stored_hash = user.hashed_password if user else ""
+        if not verify_password(form.password, stored_hash) or user is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="用户名或密码错误",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+
+        token = create_access_token(user.user_id, user.role.value)
+        return {
+            "access_token": token,
+            "token_type": "bearer",
+            "user": {
+                "user_id": user.user_id,
+                "name": user.name,
+                "role": user.role.value,
+                "department": user.department,
+            },
+        }
+
+    @app.get("/api/auth/me", tags=["认证"])
+    async def get_me(user: User = Depends(get_current_user)):
+        """获取当前登录用户信息（前端校验 token 有效性用）。"""
+        return {
+            "code": 200,
+            "data": {
+                "user_id": user.user_id,
+                "name": user.name,
+                "role": user.role.value,
+                "department": user.department,
+            },
+        }
 
     # ==================== 健康检查 ====================
 
     @app.get("/api/health")
     async def health():
-        return {"status": "ok", "auth_enabled": _auth_mgr is not None}
+        """
+        liveness：只要进程活着就 200。
+
+        刻意不检查 LLM / 模型 / 磁盘——依赖挂了不该被平台判定为
+        「进程死了」然后无限重启，一个写错的 Key 重启一万次也不会变好。
+        外部依赖看 /api/ready。
+        """
+        return {
+            "status": "ok",
+            "auth_enabled": _auth_mgr is not None,
+            "env": _settings.app_env,
+            "uptime_s": int(time.time() - _STARTED_AT),
+        }
+
+    @app.get("/api/ready")
+    async def ready():
+        """
+        readiness：核心依赖可用才 200，硬故障返回 503。
+
+        返回逐项结果而不是布尔值——部署出问题时，运维（或者我自己）
+        打开这个接口就能知道到底哪一项没配好，不用去翻容器日志。
+        """
+        from .preflight import run_preflight
+
+        report = run_preflight(_settings)
+        code = 200 if report["ok"] else 503
+        return JSONResponse(status_code=code, content={"code": code, **report})
+
+    # ==================== 重排模型预热 ====================
+
+    @app.post("/api/rerank/warmup")
+    async def warmup_reranker(user: User = Depends(get_current_user)):
+        """
+        预热重排模型。
+
+        为什么需要这个接口：
+          加载 bge-reranker-base 要 ~10 秒（本机实测 9.9s，sentence-transformers 路径）。
+          如果等用户提问时才加载，第一次「高精度」查询会有 15 秒的沉默——
+          用户只会觉得系统坏了，然后重复点击。
+          前端在开关打开时先调这里，把这 10 秒挪到「用户还在打字」的时间里。
+
+        代价说清楚：模型常驻约 1~2GB 内存。RERANK_ALLOWED=false 的部署
+        （如 512MB 免费实例）会直接返回 allowed=false，前端应禁用开关。
+        """
+        import asyncio
+        import time as _t
+
+        if not _settings.rerank_allowed:
+            return {
+                "code": 200,
+                "data": {
+                    "allowed": False,
+                    "ready": False,
+                    "reason": "not_allowed",
+                    "detail": "本部署未启用重排模型（RERANK_ALLOWED=false）",
+                },
+            }
+
+        def _load():
+            from .rag.rerank import get_reranker
+
+            t0 = _t.perf_counter()
+            r = get_reranker(True, _settings.rerank_model)
+            return r, int((_t.perf_counter() - t0) * 1000)
+
+        reranker, load_ms = await asyncio.to_thread(_load)
+        ready = reranker.name != "none"
+        return {
+            "code": 200,
+            "data": {
+                "allowed": True,
+                "ready": ready,
+                "reranker": reranker.name,
+                "load_ms": load_ms,
+                "reason": None if ready else getattr(reranker, "reason", "load_failed"),
+            },
+        }
 
     # ==================== 知识库接口（带鉴权） ====================
 
@@ -235,12 +458,15 @@ def create_app(
         if _auth_mgr and not _auth_mgr.check_permission(user, "create_kb"):
             raise HTTPException(status_code=403, detail="无权创建知识库")
 
-        result = kb_manager.create_kb(
-            name=req.name,
-            description=req.description,
-            chunk_size=req.chunk_size,
-            chunk_overlap=req.chunk_overlap,
-        )
+        try:
+            result = kb_manager.create_kb(
+                name=req.name,
+                description=req.description,
+                chunk_size=req.chunk_size,
+                chunk_overlap=req.chunk_overlap,
+            )
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
         return {"code": 200, "data": result}
 
     @app.get("/api/kb")
@@ -305,36 +531,71 @@ def create_app(
         if not file or not file.filename:
             raise HTTPException(status_code=400, detail="未选择文件")
 
-        # 保存到知识库目录
+        # 1) 文件名安全：防御路径穿越 + 扩展名白名单
+        from .security import sanitize_filename, validate_extension
+        try:
+            safe_name = sanitize_filename(file.filename)
+            validate_extension(safe_name, _settings.allowed_extension_set)
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+
+        # 2) 大小限制：流式读取并计数，超限即中断（不落完整文件）
         import shutil
+        max_bytes = _settings.max_upload_mb * 1024 * 1024
         kb = kb_manager.get_kb(kb_id)
         if not kb:
             raise HTTPException(status_code=404, detail="知识库不存在")
 
-        kb_dir = kb_manager._get_kb_dir(kb_id)
-        docs_dir = kb_dir / "documents"
+        kb_dir = kb_manager._get_kb_dir(kb_id).resolve()
+        docs_dir = (kb_dir / "documents")
         docs_dir.mkdir(parents=True, exist_ok=True)
+        # 最终路径必须在 docs_dir 内（纵深防御）
+        file_path = (docs_dir / safe_name).resolve()
+        if docs_dir.resolve() not in file_path.parents:
+            raise HTTPException(status_code=400, detail="非法文件路径")
 
-        file_path = docs_dir / file.filename
+        written = 0
         try:
             with open(file_path, "wb") as f:
-                shutil.copyfileobj(file.file, f)
+                while True:
+                    chunk = await file.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    written += len(chunk)
+                    if written > max_bytes:
+                        f.close()
+                        file_path.unlink(missing_ok=True)
+                        raise HTTPException(
+                            status_code=413,
+                            detail=f"文件超过 {_settings.max_upload_mb}MB 上限",
+                        )
+                    f.write(chunk)
+        except HTTPException:
+            raise
         except Exception as e:
+            file_path.unlink(missing_ok=True)
             raise HTTPException(status_code=500, detail=f"文件保存失败: {str(e)}")
 
         # 索引文档
         engine = kb_manager.get_engine(kb_id)
         if engine is None:
+            file_path.unlink(missing_ok=True)
             raise HTTPException(status_code=500, detail="引擎未初始化")
 
         result = engine.index_file(str(file_path))
         if not result.get("success"):
             raise HTTPException(status_code=500, detail=result.get("error", "索引失败"))
 
+        # 索引成功但元数据还是旧值是最容易漏的一步：
+        # 不刷新的话，列表页文档数不变，看起来像没传上去
+        counts = kb_manager.refresh_counts(kb_id)
+
         return {"code": 200, "data": {
-            "filename": file.filename,
+            "filename": safe_name,
             "size_kb": round(file_path.stat().st_size / 1024, 1),
-            "indexed": result.get("success", False),
+            "indexed": True,
+            "doc_count": counts["doc_count"],
+            "chunk_count": counts["chunk_count"],
         }}
 
     @app.get("/api/kb/{kb_id}/documents")
@@ -388,6 +649,56 @@ def create_app(
 
     # ==================== 查询接口 ====================
 
+    def _shape_query_payload(result: dict, req: QueryRequest, high_precision: bool) -> dict:
+        """
+        把管道结果整理成前端契约。
+
+        REST 与 SSE 两条通道必须返回完全一样的字段——否则前端会出现
+        「普通提问有可信度、流式提问没有」这种只在某条路径上复现的 bug。
+        所以只有这一份整形代码。
+        """
+        return {
+            "answer": result.get("answer", ""),
+            "mode": req.mode,
+            "faithfulness": result.get("faithfulness", None),
+            "faithfulness_applicable": result.get("faithfulness_applicable", True),
+            "high_precision": high_precision,
+            "reranked": result.get("reranked", False),
+            "reranker": result.get("reranker", "none"),
+            "rerank_ms": result.get("rerank_ms", 0),
+            "rerank_degrade": result.get("rerank_degrade"),
+            "grounding_method": result.get("grounding_method"),
+            "status": result.get("status"),
+            "retries": result.get("retries", 0),
+            "attempts": result.get("attempts", []),
+            "chunks": [
+                {
+                    "text": c.get("text", "")[:200],
+                    "source": c.get("source", ""),
+                    # 原为 c.get("score", 0)：key 存在但值为 None 时照样返回 None，
+                    # 前端 (null * 100) = NaN → 显示 "NaN%"。改为显式 null，语义透明
+                    "score": c.get("score"),
+                    "from": c.get("from", ""),
+                    "matched_by": c.get("matched_by", []),
+                }
+                for c in result.get("chunks", [])
+            ],
+            "warning": result.get("warning"),
+            "is_refusal": result.get("is_refusal", False),
+            "refusal_reason": result.get("refusal_reason", ""),
+            # 逐条断言的判定：前端据此区分「部分覆盖（有依据+有推测）」
+            # 与「低可信（整体都不牢）」——只看一个 0.5 的数字分不出来
+            "claim_verdicts": [
+                {"claim": v.get("claim", ""), "verdict": v.get("verdict", "")}
+                for v in result.get("verdicts", [])
+            ],
+            "hallucinations": [
+                {"claim": h.get("claim", ""), "reason": h.get("reason", ""), "verdict": h.get("verdict", "")}
+                for h in result.get("hallucinations", [])
+            ],
+            "query_time_ms": result.get("query_time_ms", 0),
+        }
+
     @app.post("/api/kb/{kb_id}/query")
     async def query_kb(
         kb_id: str,
@@ -405,27 +716,132 @@ def create_app(
                 detail="知识库引擎未初始化，请先上传文档"
             )
 
-        result = pipeline.query(req.question, top_k=req.top_k)
-        return {
-            "code": 200,
-            "data": {
-                "answer": result.get("answer", ""),
-                "mode": req.mode,
-                "faithfulness": result.get("faithfulness", None),
-                "retries": result.get("retries", 0),
-                "chunks": [
+        # 用异步管道：MiniRAG 检索是同步阻塞的，管道内部已丢进线程池，
+        # 不会像原实现那样把整个事件循环卡住
+        result = await pipeline.aquery(
+            req.question, top_k=req.top_k, use_rerank=req.high_precision
+        )
+        return {"code": 200, "data": _shape_query_payload(result, req, req.high_precision)}
+
+    @app.post("/api/kb/{kb_id}/query/stream")
+    async def query_kb_stream(
+        kb_id: str,
+        req: QueryRequest,
+        request: Request,
+        user: User = Depends(get_current_user),
+    ):
+        """
+        流式查询（SSE）。
+
+        设计取舍——为什么推「步骤」而不是「token」：
+          前半段（检索/重排/校验）本来就是离散阶段，天然适合进度事件；
+          而后半段答案必须在**校验完成后**才能展示，否则用户会先看到
+          一段可能被判定为幻觉的文字、再被「可信度 40%」打脸。
+          所以服务端只推步骤，答案整块随 final 事件下发，由前端做打字机。
+
+        事件格式：
+          event: step   data: {key,title,status,detail,elapsedMs}
+          event: final  data: <与 /query 完全一致的 data>
+          event: error  data: {message}
+        """
+        check_kb_access(kb_id, user, "query")
+        kb_manager.record_query(kb_id)
+
+        pipeline = kb_manager.get_query_pipeline(kb_id)
+        if pipeline is None:
+            raise HTTPException(
+                status_code=404,
+                detail="知识库引擎未初始化，请先上传文档"
+            )
+
+        # 步骤回调与 HTTP 响应解耦：管道只管 put，读端按自己的节奏 yield。
+        # 这样即使前端读得慢，也不会阻塞检索线程。
+        queue: asyncio.Queue = asyncio.Queue()
+
+        def on_step(step: dict) -> None:
+            queue.put_nowait({"type": "step", **step})
+
+        async def run_pipeline() -> None:
+            try:
+                result = await pipeline.aquery(
+                    req.question,
+                    top_k=req.top_k,
+                    use_rerank=req.high_precision,
+                    on_step=on_step,
+                )
+                queue.put_nowait(
                     {
-                        "text": c.get("text", "")[:200],
-                        "source": c.get("source", ""),
-                        "score": c.get("score", 0),
-                        "from": c.get("from", ""),
+                        "type": "final",
+                        "data": _shape_query_payload(result, req, req.high_precision),
                     }
-                    for c in result.get("chunks", [])
-                ],
-                "warning": result.get("warning"),
-                "query_time_ms": result.get("query_time_ms", 0),
+                )
+            except asyncio.CancelledError:
+                raise
+            except Exception as e:  # noqa: BLE001
+                # 异常必须在流里说清楚：HTTP 200 的 SSE 流里抛 500 是做不到的
+                queue.put_nowait({"type": "error", "message": f"{type(e).__name__}: {e}"})
+            finally:
+                queue.put_nowait(None)  # 结束哨兵
+
+        task = asyncio.create_task(run_pipeline())
+
+        async def event_gen():
+            # 首字节立刻下发：让浏览器尽快把响应头交出来，避免看起来「没反应」
+            yield ": connected\n\n"
+            from .logging_config import get_logger
+
+            log = get_logger()
+            t0 = time.monotonic()
+            steps = 0
+            reason = "completed"
+            try:
+                while True:
+                    if await request.is_disconnected():
+                        reason = "client_disconnect"
+                        break
+                    try:
+                        item = await asyncio.wait_for(queue.get(), timeout=15)
+                    except asyncio.TimeoutError:
+                        yield ": ping\n\n"  # 心跳：防反代 60s 空闲断开
+                        continue
+                    if item is None:
+                        break
+                    if item.get("type") == "step":
+                        steps += 1
+                    yield (
+                        f"event: {item['type']}\n"
+                        f"data: {_json.dumps(item, ensure_ascii=False)}\n\n"
+                    )
+            finally:
+                # 前端点了「停止」→ 连接断开 → 这里取消管道，
+                # 而不是让它在后台把整条链路跑完再把结果丢掉
+                task.cancel()
+                try:
+                    await task
+                except asyncio.CancelledError:
+                    pass
+                except Exception:  # noqa: BLE001 — 管道异常已通过 error 事件送出
+                    pass
+                # 注意：访问日志里 /query/stream 的耗时是**首字节时间**（响应头一发出就记），
+                # 不是整条链路耗时。真实总耗时只看这一行，两者不要混着比。
+                log.info(
+                    "[stream] {} 结束：{} 步骤 {} 个 总耗时 {}ms",
+                    kb_id,
+                    reason,
+                    steps,
+                    int((time.monotonic() - t0) * 1000),
+                )
+
+        return StreamingResponse(
+            event_gen(),
+            media_type="text/event-stream",
+            headers={
+                "Cache-Control": "no-cache, no-transform",
+                "Connection": "keep-alive",
+                # nginx / 某些反代会攒满缓冲区才发，SSE 会变成「最后一起到达」
+                "X-Accel-Buffering": "no",
             },
-        }
+        )
 
     @app.post("/api/kb/{kb_id}/query-simple")
     async def query_kb_simple(
@@ -444,7 +860,7 @@ def create_app(
                 detail="知识库引擎未初始化，请先上传文档"
             )
 
-        result = engine.query(req.question, mode=req.mode)
+        result = await engine.aquery(req.question, mode=req.mode)
         return {
             "code": 200,
             "data": {
@@ -519,7 +935,15 @@ def create_app(
                 detail=f"无效角色: {req.role}，可选: admin/manager/viewer"
             )
 
-        new_user = User(req.user_id, req.name, role, department=req.department)
+        # 检查重复用户
+        if _auth_mgr.get_user(req.user_id) is not None:
+            raise HTTPException(status_code=409, detail="用户 ID 已存在")
+
+        new_user = User(
+            req.user_id, req.name, role,
+            department=req.department,
+            hashed_password=hash_password(req.password),
+        )
         _auth_mgr.add_user(new_user)
         return {"code": 200, "data": {"user_id": req.user_id, "name": req.name, "role": req.role}}
 
@@ -613,8 +1037,17 @@ def create_app(
 
     if eval_platform:
 
+        def _eval_write_guard(user: User) -> None:
+            """评测写操作需要 admin/manager。"""
+            if user.role not in (Role.ADMIN, Role.MANAGER):
+                raise HTTPException(status_code=403, detail="需要 admin 或 manager 角色")
+
         @app.post("/api/eval/questions")
-        async def add_eval_question(req: EvalQuestionRequest):
+        async def add_eval_question(
+            req: EvalQuestionRequest,
+            user: User = Depends(get_current_user),
+        ):
+            _eval_write_guard(user)
             qid = eval_platform.add_question(
                 question=req.question,
                 expected_answer=req.expected_answer,
@@ -628,24 +1061,34 @@ def create_app(
         async def list_eval_questions(
             category: Optional[str] = None,
             difficulty: Optional[str] = None,
+            user: User = Depends(get_current_user),
         ):
             questions = eval_platform.list_questions(category, difficulty)
             return {"code": 200, "data": questions}
 
         @app.get("/api/eval/questions/stats")
-        async def get_eval_stats():
+        async def get_eval_stats(user: User = Depends(get_current_user)):
             stats = eval_platform.get_question_count()
             return {"code": 200, "data": stats}
 
         @app.delete("/api/eval/questions/{qid}")
-        async def delete_eval_question(qid: str):
+        async def delete_eval_question(
+            qid: str,
+            user: User = Depends(get_current_user),
+        ):
+            _eval_write_guard(user)
             ok = eval_platform.remove_question(qid)
             if not ok:
                 raise HTTPException(status_code=404, detail="题目不存在")
             return {"code": 200, "message": "已删除"}
 
         @app.post("/api/eval/run")
-        async def run_eval(req: RunEvalRequest):
+        async def run_eval(
+            req: RunEvalRequest,
+            user: User = Depends(get_current_user),
+        ):
+            # 评测会大量调用 LLM，必须限权，防止任意用户刷爆账单
+            _eval_write_guard(user)
             report = eval_platform.run_eval(
                 experiment_name=req.experiment_name,
                 kb_id=req.kb_id,
@@ -656,12 +1099,15 @@ def create_app(
             return {"code": 200, "data": report}
 
         @app.get("/api/eval/reports")
-        async def list_reports():
+        async def list_reports(user: User = Depends(get_current_user)):
             reports = eval_platform.list_reports()
             return {"code": 200, "data": reports}
 
         @app.get("/api/eval/reports/{report_name}")
-        async def get_report(report_name: str):
+        async def get_report(
+            report_name: str,
+            user: User = Depends(get_current_user),
+        ):
             report = eval_platform.get_report(report_name)
             if report is None:
                 raise HTTPException(status_code=404, detail="报告不存在")
@@ -792,10 +1238,20 @@ def create_app(
 
         stats = kb_manager.get_usage_stats(kb_id) or {}
         engine = kb_manager.get_engine(kb_id)
+        # get_engine 首次调用会校准 doc_count/chunk_count（历史库里那些 0 就是
+        # 因为从没回写过），所以要在它之后重新读一次元数据，否则拿到的是校准前的旧值。
+        kb = kb_manager.get_kb(kb_id) or kb
+        stats = kb_manager.get_usage_stats(kb_id) or stats
 
         doc_count = kb.get("doc_count", 0)
         query_count = stats.get("query_count", 0)
+        # 优先取 BM25 实际片段数：它和检索侧同源，不会出现"元数据说有片、实际检索不到"
         chunk_count = kb.get("chunk_count", 0)
+        if engine is not None:
+            try:
+                chunk_count = engine.bm25.chunk_count or chunk_count
+            except Exception:
+                pass
 
         # 评分逻辑
         scores = {}
@@ -838,6 +1294,14 @@ def create_app(
         return _orig_delete_kb(kb_id)
     kb_manager.delete_kb = _logged_delete_kb
 
+    # ==================== 前端托管（必须最后注册）====================
+    # 兜底路由 `/{path}` 会吃掉所有未被 API 命中的路径，
+    # 因此必须在全部 API 路由注册完之后再挂，否则接口会被 index.html 覆盖。
+    if _settings.serve_frontend:
+        from .static_site import mount_spa
+
+        mount_spa(app, _settings.frontend_dist)
+
     return app
 
 
@@ -845,16 +1309,47 @@ def create_app(
 # 快捷启动
 # ============================================================================
 
-def run_server(host: str = "0.0.0.0", port: int = 8000):
-    """一键启动开发服务器（含多租户鉴权 + 评测平台）"""
+def run_server(host: str = "0.0.0.0", port: int = None):
+    """一键启动服务器（含 JWT 鉴权 + 评测平台）"""
     import uvicorn
     import os
     import asyncio
 
+    _settings = get_settings()
+    if port is None:
+        port = _settings.port
+    host = host or _settings.host
+
     project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     os.chdir(project_root)
 
-    kb_mgr = KnowledgeBaseManager("./kb_data")
+    # ---------- 启动自检：把"静默失败"变成启动日志里的红字 ----------
+    from .preflight import run_preflight, format_report
+
+    report = run_preflight(_settings)
+    print(format_report(report))
+    if report["state"] == "not_ready":
+        print("  [警告] 存在硬故障，服务仍会启动但不应对外提供流量\n")
+
+    # ---------- 工作目录引导（第一步：落种子快照，必须在加载数据之前）----------
+    from .bootstrap import bootstrap_workspace
+
+    boot = bootstrap_workspace(_settings)
+    if boot["action"] != "skip":
+        print(f"  数据引导: {boot['action']} — {boot['detail']}")
+
+    kb_mgr = KnowledgeBaseManager(_settings.working_dir)
+
+    # 第二步：没有快照时才现场导入（此时 kb_mgr 才存在）
+    boot = bootstrap_workspace(_settings, kb_mgr)
+    if boot["action"] == "import_started":
+        print(f"  数据引导: 后台导入样例文档 — {boot['detail']}")
+
+    # 后台预热引擎：把 embedding 加载挪出首个请求（否则首次提问会卡住事件循环）
+    from .bootstrap import warm_engines
+
+    warm_engines(kb_mgr)
+
     auth_mgr = MultiTenantManager()
 
     from .eval_platform import EvalPlatform
@@ -864,10 +1359,12 @@ def run_server(host: str = "0.0.0.0", port: int = 8000):
         eval_platform.seed_demo_questions()
 
     app = create_app(kb_manager=kb_mgr, auth_mgr=auth_mgr, eval_platform=eval_platform)
-    print(f"  鉴权模式: X-User-ID Header")
-    print(f"  演示用户: admin / zhangsan / lisi")
+    print(f"  运行环境: {_settings.app_env}")
+    print(f"  鉴权模式: JWT Bearer Token")
+    print(f"  演示账号: admin / zhangsan / lisi  (密码 = DEMO_PASSWORD；未设置则见上方随机密码)")
     print(f"  评测题目: {eval_platform.get_question_count()['total']} 题")
     print(f"  API 文档: http://localhost:{port}/docs")
+    print(f"  登录接口: POST /api/auth/login")
     print(f"  健康检查: http://localhost:{port}/api/health")
 
     # nest_asyncio 打过补丁的 asyncio.run() 不支持 uvicorn 传入的 loop_factory
@@ -877,4 +1374,16 @@ def run_server(host: str = "0.0.0.0", port: int = 8000):
     server = uvicorn.Server(config)
     loop = asyncio.new_event_loop()
     asyncio.set_event_loop(loop)
+
+    # 启动预热 LLM 客户端：AsyncOpenAI 冷构造约 1.1s（首次导入子模块 + 建传输层），
+    # 拖到第一次提问就变成「检索转圈 1.9s、耗时写 743ms」的假账。
+    # 必须在 serve() 用的同一个循环里建，否则缓存落不到这个循环上。
+    try:
+        from .engine import awarm_llm_client
+
+        loop.run_until_complete(asyncio.wait_for(awarm_llm_client(), timeout=10))
+        print("  LLM 客户端预热完成")
+    except Exception as e:  # noqa: BLE001 — 没配 Key / 网络不通都不该拦启动
+        print(f"  [警告] LLM 客户端预热失败（不影响启动，首次提问会补建）：{e}")
+
     loop.run_until_complete(server.serve())

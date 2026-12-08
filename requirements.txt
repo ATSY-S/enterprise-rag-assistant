@@ -1,37 +1,69 @@
 # ============================================================
-# 开源依赖声明
-# 本项目不是以下任何仓库的 Fork 或修改版
+# 依赖锁定（企业级生产标准）
+# 所有依赖固定精确版本或兼容范围，保证本地与云端行为一致
+# 生成时间：2026-12-05
 # ============================================================
 
-# RAG 底座框架（MIT 协议，香港大学）
-# 用途：文档解析、图索引构建、语义检索
-# 说明：pip install 作为依赖使用，不修改其源码
-minirag-hku
+# ---------- Web 框架 ----------
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20          # multipart 文件上传必需
 
-# Agent 编排框架（MIT 协议）
-langgraph
-langchain
-langchain-openai
+# ---------- 配置与安全 ----------
+pydantic==2.10.4
+pydantic-settings==2.7.0
+PyJWT==2.10.1                     # JWT 签发/校验（RFC 7519）
+bcrypt==4.2.1                     # 密码哈希（直接 API，避开 passlib 兼容坑）
 
-# 向量数据库（Apache 2.0 协议）
-chromadb
+# ---------- 日志 ----------
+loguru==0.7.3
 
-# BM25 关键词检索
-rank-bm25
+# ---------- RAG 底座（MIT，香港大学 HKUDS）----------
+# 坑一：PyPI 上的 minirag-hku 只发布过 0.0.2，且该 wheel 是旧快照，
+#       没有 minirag/llm/hf.py 子模块，import 会直接失败。
+#       所以必须从 GitHub 源码安装，并锁定到验证过的 commit。
+# 坑二：MiniRAG 的 pyproject.toml 没有声明任何依赖（requires_dist 为空），
+#       它 import 的三方包必须由宿主显式补齐，否则运行时报 ModuleNotFoundError。
+minirag-hku @ git+https://github.com/HKUDS/MiniRAG.git@e204d239421f45004852953679927fdf6733f236
 
-# Web 框架
-fastapi
-uvicorn
+# MiniRAG 运行时依赖（宿主补齐，否则 import minirag 即失败）
+nano-vectordb>=0.0.4
+tiktoken>=0.7
+json_repair>=0.30
+graspologic>=3.4
+networkx>=3.2
+tenacity>=8.2
+aiohttp>=3.9
+aiofiles>=23.2
+ascii_colors>=0.9
+pipmaster>=1.0
+xlsxwriter>=3.1
+rouge>=1.0.1                     # minirag.utils 顶层 import，缺了直接 ModuleNotFoundError
 
-# 文档处理
-python-docx
-PyPDF2
-python-pptx
+# ---------- LLM / Embedding ----------
+openai==1.58.1                    # AsyncOpenAI（deepseek 兼容接口）
+python-dotenv==1.0.1              # 兜底（主配置走 pydantic-settings）
+nest-asyncio==1.6.0               # 历史兼容（后续并发阶段将移除）
+transformers>=4.40,<5
+sentence-transformers>=3.0,<4
 
-# 评测指标计算
-nltk
-numpy
-scikit-learn
+# ---------- 混合检索 ----------
+rank-bm25==0.2.2
+jieba==0.42.1                     # 中文分词（原代码 import 但未声明！）
+numpy>=1.26,<3
+scikit-learn>=1.4,<2
+# 可选：交叉编码器重排（RERANK_ENABLED=true 时使用其一即可）
+# FlagEmbedding>=1.3.0            # bge-reranker-v2-m3 / bge-reranker-base
+# （另有 sentence-transformers 已在上方声明，可作为 CrossEncoder 兜底实现）
 
-# 前端构建工具（仅开发环境）
-# Vue 3 + Vite + Element Plus（通过 npm 管理，见 frontend/ 目录）
+# ---------- 文档解析 ----------
+python-docx==1.1.2
+PyPDF2==3.0.1
+python-pptx==1.0.2
+
+# ---------- 评测指标 ----------
+nltk==3.9.1
+
+# ---------- 测试 ----------
+httpx==0.28.1                     # FastAPI TestClient 依赖
+pytest==8.3.4
