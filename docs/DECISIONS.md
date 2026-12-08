@@ -1237,3 +1237,115 @@ gitattributes 是后者优先。
 把密钥塞进 CI 会让门禁依赖"境外 runner 能连上 DeepSeek"，
 失败时无法区分是代码坏了还是网络抖了——**这种门禁比没有更糟**。
 它们仍在本地手动跑，README 里列了完整清单。
+
+---
+
+## ADR-044：统一启停脚本——把「门禁假失败」从流程里删掉
+
+**日期**：2026-12-08
+**状态**：已采纳
+
+**背景**：`verify_deploy` / `verify_single_port` / `verify_tokens` 三个门禁都默认打
+`http://127.0.0.1:8099`。实例没起时它们抛的是 `httpx.ConnectError`，
+而这个报错**长得像代码坏了**——实际只是没开机。这种事一天里发生了两次，
+第二次浪费的时间比写这个脚本还多。
+
+**决策**：新增 `dev.ps1`（+ `dev.bat` 包装），`start` / `stop` / `status` / `restart` / `logs`
+五个子命令，`start` 会轮询 `/api/ready` 直到就绪才返回。
+
+**为什么一定要 `.bat` 包装**：Windows 默认执行策略是 `Restricted`，
+直接敲 `.\dev.ps1` 会被拒（`UnauthorizedAccess`）。`.bat` 里只对本次调用加
+`-ExecutionPolicy Bypass`，不改系统设置。另外 `.bat` 必须**纯 ASCII**：
+cmd 按当前代码页（cp936）逐行解析批处理，UTF-8 中文会让它的字节偏移错位，
+把后面的行整个吞掉。中文说明留在带 BOM 的 `.ps1` 里——PS 5.1 读无 BOM 的
+UTF-8 脚本会按 ANSI 解析，同样乱码。
+
+**三个踩进去就不容易出来的坑**：
+
+1. **不能用 `-RedirectStandardOutput`**。PS 5.1 在重定向路径上会把 `$env:`
+   重建成大小写敏感的字典；本机代理软件同时设了 `HTTPS_PROXY` 和 `https_proxy`，
+   直接抛 `Item has already been added`。不带重定向的路径不受影响（实测）。
+   更麻烦的是重定向走匿名管道：父脚本一退出读端就没了，服务下次往 stdout 写
+   会拿到 `ERROR_BROKEN_PIPE` 然后静默死掉——比起不起来，这种死法更难查。
+
+2. **所以默认开真实控制台窗口**。不只是为了看日志：启动横幅里的
+   **随机演示密码**是 `print()` 到 stdout 的，不进 loguru 的文件 sink。
+   藏了窗口就等于藏了密码，登录直接卡住。`-Hidden` 保留，但会提示这个后果。
+
+3. **venv 的 `python.exe` 是个重定向器**，它把真正的解释器
+   （`Programs\Python\Python312\python.exe`）当子进程拉起。
+   于是「我起的 PID」和「占端口的 PID」是两个进程：`start` 报 39600、
+   netstat 说 32292。只杀外层会留孤儿继续占端口。修法是把两个 PID 都写进
+   文件，`stop` 再叠加「按端口查占用者」作为兜底。
+
+**代价**：冷启动 26s、热启动 14s 才返回（等 embedding 模型加载）。
+这是刻意的——返回即代表「门禁现在跑不会假失败」。
+
+**验证**：`dev.bat start` → 14s ready → `verify_deploy` 11 通过 / 0 警告 / 0 失败；
+`dev.bat stop` 一次清掉父子两个进程、端口释放；重复 `start` 走「复用已有实例」分支，不重起。
+
+---
+
+## ADR-045：指标对比逻辑抽成纯函数再测，而不是测组件内部
+
+**日期**：2026-12-08
+**状态**：已采纳
+
+**背景**：`EvalDashboard.vue` 里「与上一份报告对比」被写了两份——指标卡片一份
+（`metricCards`）、详情抽屉一份（`detailCompare`），逐字重复。改一处忘另一处，
+就是「卡片说 +5.0pp、抽屉说 +4.9pp」这类对不上账的来源。
+
+**决策**：把这套口径抽到 `src/utils/evalMetrics.ts`（纯函数），组件只负责取值和渲染；
+再配 vitest 单测（40 个，jsdom 环境，`npm test`）。
+
+**为什么不直接测组件**：这三个函数的价值全在**语义**上，不在渲染上。
+要断言的是「耗时从 5076ms 降到 157ms 算变好（cls=up）」，
+而不是「那个 span 有没有 background-color」。测组件要挂载、要 mock 路由和 store，
+测一个 `compareWithPrevious(ms, 157, 5076)` 只要一行——**测的粒度跟风险对齐**。
+
+**三条被钉住的语义**（都是真实踩过的坑）：
+1. `cls` 表达的是「变好/变差」，不是「变大/变小」。统一按 `diff > 0` 上色，
+   会把「耗时涨了」显示成绿色。
+2. 任一侧 `null` 就返回 `null`（不给对比）。没打分 ≠ 0 分（ADR-024），
+   画一排「--」会被读成 0。
+3. 持平单独一档，阈值 `1e-9`。否则浮点噪声会画出「+0.0pp ↑」。
+
+**顺手修掉的小 bug**：`fmtDelta` 的耗时分支直接 `formatMs(a)` 再拼字符串，
+而 `formatMs` 对 1000 以下就是拼 `${ms}ms`——传 123.456 会得到「123.456ms」。
+改成先取整。
+
+**为什么 test 文件放在 `src/` 里**：`tsconfig.app.json` 的 include 是 `src/**/*.ts`，
+放进去就自动被 `vue-tsc` 一起做类型检查（免费多一层）。vitest 用单独的
+`vitest.config.ts`，不往 `vite.config.ts` 里塞 `test` 字段（`vue-tsc -b` 不认它）。
+
+---
+
+## ADR-046：镜像用「离线审计」进 CI，而不是真跑 build
+
+**日期**：2026-12-08
+**状态**：已采纳
+
+**背景**：本机没有 Docker Desktop，WSL 被安全策略拦着，`docker build` 真跑不起来。
+但「没验证过」和「验证过了」在交付上完全是两回事。
+
+**决策**：写 `scripts/verify_dockerfile.py`，纯标准库、不到 1 秒，
+断言 `docker build` **构建前就能算出来**的那几类失败：
+
+- COPY/ADD 的源在构建上下文里是否存在（改了目录名忘改 Dockerfile）
+- 源存在但被 `.dockerignore` 排除（上下文里根本没有它）
+- `COPY --from=` 指向未定义的阶段
+- `ENV` 的键是否是 `src/config.py` 里真实存在的字段——**这条最阴**：
+  拼错的开关不会让构建失败，容器照样起来，只是那个配置从没生效
+- `requirements` 有 `git+` 依赖却没装 git；有 `sentence-transformers`
+  却没预装 CPU 版 torch（不失败，但会拉 2.5GB CUDA，构建从 30 秒变成十几分钟）
+- 种子快照里是否混进 `.log` / `.write_probe_*`
+
+**为什么不在 CI 里真 build**：一轮要装 torch、预下载 95MB 模型，
+十几分钟起步，塞进每次 push 的门禁不划算。真 build 留给发版前手动跑一次。
+
+**反向验证**（和密钥扫描一样，必须双向）：把 `COPY seed_kb_data` 改回
+历史错误的 `COPY kb_data`，脚本以 exit 1 报出
+「COPY kb_data：被 .dockerignore 排除，构建时会报 'not found'」——精准命中当初那个 bug。
+
+**明确说清它不能替代什么**：不解析 apt/pip 可用性、不校验基础镜像标签是否存在、
+不验证 `COPY --from` 产物的实际内容、不验证容器起来的运行时行为。

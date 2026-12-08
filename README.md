@@ -68,8 +68,9 @@
 | job | 检查 |
 |---|---|
 | `backend` | `pytest tests/` —— 17 个单测（重依赖全 mock） |
-| `frontend` | `npm ci && npm run build` —— build 内含 `vue-tsc` 类型检查 |
+| `frontend` | `npm test`（40 个纯函数单测）→ `npm ci && npm run build`（build 内含 `vue-tsc` 类型检查） |
 | `e2e` | 用 `seed_kb_data/` 起真实服务 → `verify_deploy`（部署形态 11 项）+ `verify_tokens`（度量与空态，无头 Chrome 提供 CDP） |
+| `dockerfile` | `verify_dockerfile` —— 镜像构建上下文离线审计（COPY 源/忽略规则/ENV 键/git+ 依赖） |
 | `secret-scan` | 断言 `.env` / 私钥 / `kb_data/` 未入库 |
 
 **演示数据随仓库走**：`seed_kb_data/` 是预建索引的只读快照（2.1MB / 15 文件），
@@ -80,7 +81,17 @@ clone 后无需任何 LLM 调用即可拉起一个有内容的库；`kb_data/` �
 「境外 runner 能否连上 DeepSeek」的话，失败时分不清是代码坏了还是网络抖了）：
 
 ```bash
+# 先起服务并等到就绪，再跑门禁。
+# 不起实例直接跑 verify_* 会抛 httpx.ConnectError —— 那个报错长得像代码坏了，
+# 实际只是没开机。dev.ps1 就是为了消掉这一类假失败。
+./dev.bat start              # 默认 8099（对齐下面所有脚本），等到 /api/ready 才返回
+./dev.bat start -WithEdge    # 顺带拉起无头 Edge 的 9222（CDP 脚本要用）
+./dev.bat status             # pid / 端口 / ready / 该跑哪几个门禁
+./dev.bat logs               # loguru 日志末 40 行
+./dev.bat stop               # pid 文件 + 端口兜底两路清理
+
 python -m pytest tests/ -q                      # 17 个单测
+python scripts/verify_deploy.py                 # 部署形态 11 项（不需要 LLM）
 python scripts/verify_stream.py                 # SSE 协议与断连
 python scripts/verify_thought_chain.py          # 思考链耗时
 python scripts/verify_citations.py              # 引用角标联动
@@ -93,8 +104,13 @@ python scripts/verify_high_precision.py         # 重排生效验证
 python scripts/probe_sse_timing.py              # SSE 逐字节到达时序
 ```
 
-这 12 个脚本全部通过 CDP 驱动真实浏览器，量 `getBoundingClientRect`
+这 10 个脚本多数通过 CDP 驱动真实浏览器，量 `getBoundingClientRect`
 而不是查类名 —— 类名断言只能证明"代码写了"，尺寸断言才能证明"用户看得对"。
+（`probe_sse_timing` 例外：它直接逐字节读 SSE 流，量的是到达时刻。）
+
+`dev.ps1` 与 `dev.bat` 是同一份逻辑：`.ps1` 带 BOM、可被 PowerShell 正确解析；
+`.bat` 只是加了 `-ExecutionPolicy Bypass` 的包装（Windows 默认 Restricted，
+直接敲 `.ps1` 会被拒），所以**用 `.bat` 那一份**。
 
 ---
 

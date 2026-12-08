@@ -107,13 +107,16 @@ PORT=8000 APP_ENV=production DEMO_PASSWORD='换成你的强密码' SERVE_FRONTEN
 ```bash
 # 1) 构建前端（后端要托管它）
 cd frontend && npm ci && npm run build && cd ..
+```
 
-# 2) 用生产模式 + 空数据目录 + 种子快照，起在 8099
-WORKING_DIR=/tmp/demo_kb \
-DEMO_SEED_DIR=./kb_data \
-DEMO_PASSWORD=demo1234 \
-PORT=8099 APP_ENV=production \
-python main.py server
+```bat
+rem 2) 先设好环境变量（dev.bat 起的子进程会继承当前 shell 的环境）
+set APP_ENV=production
+set WORKING_DIR=%TEMP%\demo_kb
+set DEMO_PASSWORD=demo1234
+
+rem 3) 起服务：等到 /api/ready 才返回，不用自己盯日志
+dev.bat start
 ```
 
 启动日志会先打印自检表：
@@ -132,8 +135,12 @@ python main.py server
  结论：degraded（pass 5 / warn 0 / fail 1）
  可以对外服务，但存在降级项
 ====================================================================
-  数据引导: seed_copy — ./kb_data -> /tmp/demo_kb
+  数据引导: seed_copy — ./seed_kb_data -> /tmp/demo_kb
 ```
+
+> 启动横幅（自检表、演示账号密码）是 `print()` 到 stdout 的，不进 loguru 文件。
+> 所以 `dev.bat start` 默认会开一个真实控制台窗口；用 `-Hidden` 藏掉窗口，
+> 随机演示密码就看不到了，登录会卡住。
 
 然后验证：
 
@@ -156,18 +163,33 @@ python scripts/verify_single_port.py             # 浏览器层 7 项（需 Edge
 3. 硬件 **CPU basic · 2 vCPU · 16GB · 免费**
 4. Visibility：**Public**（免费额度只给公开 Space；私有要付费）
 
-### 4.2 推代码
+### 4.2 推代码（推荐用脚本）
+
+`scripts/publish_hf_space.py` 把「建仓 + 上传 + 配 Secrets + 等构建」四件事一次做完，
+比手工 git push 少一堆出错点（尤其是漏配 Secret 导致线上起来但一问答就 401）。
 
 ```bash
-git clone https://huggingface.co/spaces/<你的用户名>/<space 名>
-# 把项目文件拷进去（.venv / node_modules / models / kb_data 的坑见 .dockerignore）
-cp -r enterprise-rag-assistant/* <space 目录>/
-cd <space 目录> && git add -A && git commit -m "init" && git push
+# 0) 先离线看会传什么，不联网
+./.venv/Scripts/python.exe scripts/publish_hf_space.py --dry-run
+#    实测：178 个文件 / 6.1MB，kb_data / eval_data / tools / logs 已排除
+
+# 1) 建 write token（只需一次）：https://huggingface.co/settings/tokens
+
+# 2) 真发（--wait 会一直等到 RUNNING，卡在 BUILD_ERROR 会立刻报出来）
+HF_TOKEN=hf_xxx ./.venv/Scripts/python.exe scripts/publish_hf_space.py \
+    --space enterprise-rag-assistant --wait
 ```
 
-### 4.3 README 顶部加 frontmatter
+脚本会自己：建 Space（`exist_ok=True`，可重入）、临时把 frontmatter 拼到 README 头部上传、
+传完立刻还原本地 README、写 3 个 secret + 3 个 variable、最后打印演示地址与随机密码。
 
-HF Spaces 靠 README 的 YAML 头识别 SDK 和端口。把下面这段放在 `README.md` 最前面：
+> **别手工 `cp -r 项目/*` 上去。** 那样会把 `kb_data/`（运行时目录，含
+> `minirag.log` 与 `.write_probe_*` 探针）和 `tools/cloudflared.exe`（55MB）
+> 一起推到公开仓库。`.dockerignore` 只管镜像构建上下文，管不了 git push 的内容。
+
+### 4.3 README frontmatter
+
+脚本会自动处理。手工推代码时才需要自己加——放在 `README.md` 最前面：
 
 ```yaml
 ---
@@ -181,12 +203,12 @@ pinned: false
 ---
 ```
 
-> 完整模板见 `deploy/hf-space-README.md`。
-> `app_port` 必须和容器实际监听端口一致，否则 Space 会卡在 "Runtime error"。
+> `app_port` 必须和容器实际监听端口一致（Dockerfile 里 `PORT=8000` + `EXPOSE 8000`），
+> 否则 Space 会卡在 "Runtime error"。
 
 ### 4.4 配 Secrets
 
-Space 页面 → Settings → Variables and secrets：
+脚本会自动写入。手工配置时在 Space 页面 → Settings → Variables and secrets：
 
 | 名称 | 类型 | 值 |
 |------|------|-----|
@@ -201,6 +223,16 @@ Space 页面 → Settings → Variables and secrets：
 
 首次构建 8~15 分钟（装 torch + 预下载 embedding）。构建完访问：
 `https://<用户名>-<space名>.hf.space`
+
+构建能否通过，本机可以提前离线断言——不需要 docker：
+
+```bash
+./.venv/Scripts/python.exe scripts/verify_dockerfile.py
+```
+
+它检查 COPY 源是否存在、是否被 `.dockerignore` 排除、`COPY --from` 阶段名、
+ENV 的键是否都是 `src/config.py` 里真实存在的字段、git+ 依赖有没有装 git、
+torch 会不会被拖成 2.5GB 的 CUDA 版。这几类占 `docker build` 失败原因的绝大多数。
 
 ---
 
