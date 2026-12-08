@@ -69,9 +69,15 @@
 |---|---|
 | `backend` | `pytest tests/` —— 17 个单测（重依赖全 mock） |
 | `frontend` | `npm ci && npm run build` —— build 内含 `vue-tsc` 类型检查 |
+| `e2e` | 用 `seed_kb_data/` 起真实服务 → `verify_deploy`（部署形态 11 项）+ `verify_tokens`（度量与空态，无头 Chrome 提供 CDP） |
 | `secret-scan` | 断言 `.env` / 私钥 / `kb_data/` 未入库 |
 
-**本地手动跑**（需要真实服务与 LLM Key，故未进 CI）：
+**演示数据随仓库走**：`seed_kb_data/` 是预建索引的只读快照（2.1MB / 15 文件），
+clone 后无需任何 LLM 调用即可拉起一个有内容的库；`kb_data/` 是运行时目录，不入库。
+两者分开，否则跑一次查询就会让 `git status` 变脏。
+
+**本地手动跑**（需要真实问答，即 LLM Key 与本地模型缓存，故未进 CI —— 让门禁依赖
+「境外 runner 能否连上 DeepSeek」的话，失败时分不清是代码坏了还是网络抖了）：
 
 ```bash
 python -m pytest tests/ -q                      # 17 个单测
@@ -80,9 +86,11 @@ python scripts/verify_thought_chain.py          # 思考链耗时
 python scripts/verify_citations.py              # 引用角标联动
 python scripts/verify_eval_trend.py             # 评测趋势与抽屉
 python scripts/verify_qa_states.py              # 问答六态
-python scripts/verify_tokens.py                 # 度量与空态
-python scripts/verify_deploy.py                 # 部署形态 11 项
 python scripts/verify_single_port.py            # 单端口托管 7 项
+python scripts/verify_frontend.py               # 页面骨架与路由
+python scripts/verify_precision_ui.py           # 高精度模式开关
+python scripts/verify_high_precision.py         # 重排生效验证
+python scripts/probe_sse_timing.py              # SSE 逐字节到达时序
 ```
 
 这 12 个脚本全部通过 CDP 驱动真实浏览器，量 `getBoundingClientRect`

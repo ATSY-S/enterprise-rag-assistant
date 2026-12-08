@@ -1183,3 +1183,57 @@ ground 629/632。协议层 `verify_stream.py` 仍全通过。
 它们需要真实服务 + 真实 LLM Key + `kb_data` 种子快照，
 而 `kb_data/` 按设计不入库。要进 CI 得先解决"种子数据怎么随仓库走"，
 这是独立议题（也是 HF Spaces 部署的前置条件）。
+
+## ADR-043：种子快照入库，运行时目录不入库——两者必须分开
+
+**状态**：已落地
+
+**背景**：CI 只有 17 个单测，12 个 `verify_*.py` 一个都没进。
+表面原因是"需要真实服务"，往下一查，真正卡住的是数据：
+
+- `bootstrap._copy_seed` 靠 `DEMO_SEED_DIR=./seed_kb_data` 恢复演示数据；
+- `Dockerfile` 里写的是 `COPY kb_data ./seed_kb_data`；
+- 而 `.gitignore` 排除了 `kb_data/`。
+
+三者合起来意味着：**任何人 clone 这个仓库，`docker build` 都会在 COPY 那一步失败**，
+CI 也永远起不来一个"有内容"的服务。这是 P1 议题底下埋着的一个真缺陷，
+和 CI 无关，但被 CI 逼出来了。
+
+**决策**：把"运行时数据"和"只读种子"拆成两个目录。
+
+| 目录 | 用途 | 是否入库 | 理由 |
+|---|---|---|---|
+| `kb_data/` | 运行时工作目录 | 否 | 用户上传/查询会持续改动它，入库后每次运行 `git status` 都是脏的 |
+| `seed_kb_data/` | 只读快照 | **是**（15 文件 2.1MB） | 零 LLM 调用、零等待就能起一个有内容的库 |
+
+生成快照时剔除了三类不该入库的东西：`minirag.log`（74KB 运行日志）、
+`.write_probe_*`（启动探针留下的 0 字节文件）、空的 LLM 缓存。
+`Dockerfile` 的 COPY 源随之改为 `seed_kb_data`，`.dockerignore` 反过来排除 `kb_data/`。
+
+**踩到的坑（这条最值得记）**：
+`.gitattributes` 里原本有 `*.json text eol=lf`，于是种子里的索引 JSON
+在入库时被规范化换行。**索引文件不是源码**——`kv_store_text_chunks.json` 里
+存的是 chunk 原文，字符串内的 `\r\n` 被换成 `\n` 后，切分与向量都没变，
+但用于展示与校验的文本变了。症状会是"本地能答对的题换台机器答不上来"，
+而且几乎不可能靠读 diff 发现（diff 里只显示换行符变化）。
+
+修法：在 `.gitattributes` 末尾加 `seed_kb_data/** -text`，
+让种子整体按二进制处理。**规则写在文件末尾才能覆盖前面的 `*.json`**，
+gitattributes 是后者优先。
+
+**验证**：`git show :seed_kb_data/<file> | sha256sum`（索引内版本）
+与 `sha256sum seed_kb_data/<file>`（工作区）逐字节一致，抽查 3 个关键文件全部相同。
+
+**CI 里的 e2e job**：
+用种子起真实服务（`WORKING_DIR` 指向临时目录，避免污染仓库），
+断言日志出现 `seed_copy`，然后跑两组不依赖 LLM 的验收：
+`verify_deploy`（部署形态 11 项）、`verify_tokens`（度量与空态，靠无头 Chrome 提供 CDP）。
+失败时打印服务日志、始终上传截图。
+
+**明确不进 CI 的 10 个脚本**：`verify_stream` / `verify_thought_chain` /
+`verify_citations` / `verify_qa_states` / `verify_eval_trend` / `verify_single_port` /
+`verify_frontend` / `verify_precision_ui` / `verify_high_precision` / `probe_sse_timing`。
+它们要真实问答，意味着需要 `OPENAI_API_KEY` 与本地模型缓存。
+把密钥塞进 CI 会让门禁依赖"境外 runner 能连上 DeepSeek"，
+失败时无法区分是代码坏了还是网络抖了——**这种门禁比没有更糟**。
+它们仍在本地手动跑，README 里列了完整清单。
