@@ -324,3 +324,82 @@ python scripts/verify_deploy.py --base https://<域名> --with-query
    放在请求级开关里，由用户决定（ADR-013 / ADR-025）。
 4. **评测指标非标准**：faithfulness 走 LLM NLI 判定，不是 RAGAS 那套；
    relevancy/precision/recall 是关键词重合度近似，不能直接和论文数字比。
+
+---
+
+## 十一、把整个项目搬到别的目录/硬盘
+
+看似拖一下文件夹就行，实际有一个坑会把环境搬坏。
+
+### 11.1 先停服务
+
+文件被进程占用时复制会漏。先关掉，别用「先复制再关」的顺序。
+
+```bat
+dev.bat stop
+```
+
+### 11.2 用 robocopy，不要用资源管理器拖
+
+五万多个文件（`node_modules` 一项就三万多），资源管理器拖拽遇到长路径
+或占用文件会**静默跳过**，你事后看不出来。
+
+```bat
+robocopy "旧路径" "新路径" /E /MT:16 /R:2 /W:2 ^
+  /XD .pytest_cache __pycache__ .vite /XF *.pyc /NP
+```
+
+`robocopy` 的退出码 **0~7 都算成功**（1=有文件被复制），8 以上才是失败。
+别被 `exit 1` 吓到。
+
+### 11.3 venv 可以直接搬，但要修 launcher（关键）
+
+搬完之后 `python.exe` 能正常跑——它靠**自身所在位置**推算 `sys.prefix`，
+所以 `sys.prefix` 会自动变成新路径。
+
+但 `Scripts/` 下那 40 个 `.exe`（`pip` / `uvicorn` / `pytest` ...）不行：
+它们是 launcher，**exe 内部嵌了一行绝对路径 shebang** 指向旧 venv。
+更阴的是它们**不会报错**——只要旧 venv 还在，命令照常"成功"，
+只是把包装进了旧环境，新环境一点没变。
+
+```bat
+:: 先预演，看要改哪些
+.venv\Scripts\python.exe scripts\fix_venv_launchers.py
+
+:: 确认无误再写
+.venv\Scripts\python.exe scripts\fix_venv_launchers.py --apply
+```
+
+脚本做三件事：从 exe 尾部定位 `#!<路径>\n`、校验其后紧跟 `PK\x03\x04`
+（zip 头）、替换成新路径并再次校验偏移。原文件自动备份成 `.bak`。
+
+**为什么替换缩短路径是安全的**：launcher 的顺序是
+`exe 本体 → shebang 行 → zip`，读的时候先读 shebang 到换行，剩下全当 zip。
+zip 内部的偏移都是相对 zip 起点的，整体前移不影响。
+
+**中文路径没问题**：实测在 `D:\web课程\…` 下新建 venv，`pip.exe` 正常，
+shebang 按 UTF-8 写入。（控制台里看到 `web璇剧▼` 是 GBK 显示 UTF-8 的乱码，
+不是路径真的错了。）
+
+### 11.4 验证
+
+```bat
+dev.bat start                 :: 等到 /api/ready 才返回
+.venv\Scripts\python.exe -m pytest tests/ -q
+.venv\Scripts\python.exe scripts\verify_deploy.py --base http://127.0.0.1:8099
+cd frontend && npx vitest run && cd ..
+```
+
+四个都过才算搬成功。`pip --version` 输出的路径必须指向**新**位置：
+
+```
+pip 26.3 from D:\<新路径>\.venv\Lib\site-packages\pip
+```
+
+### 11.5 别忘的两处
+
+- `.env` 里 `WORKING_DIR` 必须是**相对路径**（`./kb_data`）。写绝对路径的话搬完就指向旧盘。
+- 确认没有脚本硬编码旧路径：
+  ```bat
+  .venv\Scripts\python.exe -c "import pathlib,re;r=pathlib.Path('.').resolve();p=re.compile(r'[A-Z]:[\\\\/]');[print(f'{f}:{i}') for f in r.rglob('*.py') if '.venv' not in str(f) for i,l in enumerate(f.read_text('utf-8','ignore').splitlines(),1) if 'C:\\\\Users' in l]"
+  ```

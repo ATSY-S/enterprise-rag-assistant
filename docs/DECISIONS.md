@@ -1349,3 +1349,64 @@ UTF-8 脚本会按 ANSI 解析，同样乱码。
 
 **明确说清它不能替代什么**：不解析 apt/pip 可用性、不校验基础镜像标签是否存在、
 不验证 `COPY --from` 产物的实际内容、不验证容器起来的运行时行为。
+
+---
+
+## ADR-047：项目目录迁移——venv 可以搬，但 launcher 必须修
+
+**日期**：2026-12-08
+**状态**：已采纳
+
+**背景**：项目从 `C:\Users\photographer\WorkBuddy\<会话ID>\enterprise-rag-assistant`
+搬到 `D:\web课程\企业私有知识库智能问答系统`（3.1GB / 50986 文件）。
+
+**一个必须说清的事实**：这些路径不是主动选的。`WorkBuddy\<时间戳>\` 是客户端创建
+会话时自动建的默认工作区，项目在里面长起来之后就一直没搬。搬到 D 盘是补课。
+
+**决策**：整目录 robocopy 复制（含 `.venv` / `models` / `node_modules`），
+**不重建环境**——重建要重下 2.5GB torch，而移动 + 修复只要 2 分钟。
+代价是必须做下面这件事，否则环境看着能用、实际是坏的。
+
+### 核心问题：`python.exe` 能跑，40 个 `Scripts/*.exe` 全指旧路径
+
+- `python.exe` 靠**自身所在位置**推算 `sys.prefix`，所以搬完自动正确。
+- 但 `pip.exe` / `uvicorn.exe` / `pytest.exe` 这些是 distlib launcher，
+  exe 内部**嵌了一行绝对路径 shebang**：
+
+  ```
+  exe 本体（108032 字节） + "#!C:\...\python.exe\n" + PK\x03\x04 ...
+  ```
+
+  它**不会报错**。只要旧 venv 还在，`pip --version` 输出
+  `pip 26.3 from C:\...\旧路径\site-packages\pip`，命令 exit 0，
+  于是 `pip install` 把包装进了旧环境，新环境纹丝不动。这类"成功但没生效"
+  比直接报错危险得多。
+
+**修法**：`scripts/fix_venv_launchers.py`，从 exe 尾部 8KB 内定位 shebang，
+校验其后紧跟 `PK\x03\x04`，替换成新路径，再校验一次偏移。
+
+**为什么缩短路径是安全的**：launcher 的解析是顺序的——读到换行即 shebang 结束，
+剩下全部当 zip 加载；zip 内部偏移相对 zip 起点，整体前移不影响。
+实测 104B → 80B，40 个 exe 全部一次通过，`pip/uvicorn/pytest/torchrun` 均正常。
+
+**中文路径不是障碍**：新目录含中文，先单独在 `D:\web课程\_venv_cn_probe`
+新建了一个 venv 做验证——`pip.exe` 正常，shebang 按 UTF-8 写入。
+不先验证就动手，是在赌 launcher 的编码处理，赌输了就是 40 个 exe 全废。
+
+### 顺带修掉的真 bug
+
+`scripts/restore_legacy.py` 里三处硬编码 `C:\Users\...`（SRC / DST / frontend shell）。
+搬盘后直接失效。改成：`shell` 走 `__file__` 相对推导，`SRC`/`DST` 支持
+`LEGACY_SRC`/`LEGACY_DST` 环境变量、默认取项目同级目录。
+
+### 验证（四道，缺一不算搬成功）
+
+| 检查 | 结果 |
+|---|---|
+| 文件双向比对 | 50986 / 50986，0 缺 0 多 0 大小不符；13 个关键文件 sha256 全等 |
+| `pytest tests/` | 17 passed |
+| `npx vitest run`（前端） | 40 passed |
+| `dev.bat start` + `verify_deploy` | 34s ready；11 通过 / 0 警告 / 0 失败；`/api/ready` 里 dataDir、前端托管均显示 D 盘 |
+
+`git fsck` 无实质问题（仅 3 个 dangling blob，是历史 amend 的残留）；
+两个未推送的 commit（`6829df6` / `3463057`）随 `.git` 完整搬过去。

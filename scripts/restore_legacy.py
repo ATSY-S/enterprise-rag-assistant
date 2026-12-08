@@ -7,11 +7,18 @@
 """
 from __future__ import annotations
 
+import os
 import shutil
 from pathlib import Path
 
-SRC = Path(r"C:\Users\photographer\WorkBuddy\2026-11-11-16-02-55\A1_audit")
-DST = Path(r"C:\Users\photographer\WorkBuddy\2026-11-11-16-02-55\A1_legacy")
+# 一次性历史恢复工具：输入是旧版扁平备份目录，不在本仓库里。
+# 早先写死了 C:\Users\...\2026-11-11-16-02-55\A1_audit，项目一旦搬到别的盘就全废。
+# 改成「环境变量优先，默认取项目同级目录」，位置自由。
+_PROJECT_ROOT = Path(__file__).resolve().parents[1]
+_WORKSPACE = _PROJECT_ROOT.parent
+
+SRC = Path(os.environ.get("LEGACY_SRC") or (_WORKSPACE / "A1_audit"))
+DST = Path(os.environ.get("LEGACY_DST") or (_WORKSPACE / "A1_legacy"))
 
 # 需要还原的扁平文件（目录结构直接写死，避免猜错）
 LAYOUT = {
@@ -70,7 +77,7 @@ def main() -> None:
 
     # 旧版前端缺 index.html / tsconfig / public，从新版复制一份最小外壳，
     # 只补「构建脚手架」，不碰任何业务代码
-    shell = Path(r"C:\Users\photographer\WorkBuddy\2026-11-11-16-02-55\enterprise-rag-assistant\frontend")
+    shell = _PROJECT_ROOT / "frontend"
     for name in ("index.html", "tsconfig.json", "tsconfig.app.json", "tsconfig.node.json"):
         s = shell / name
         if s.exists():
