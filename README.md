@@ -1,5 +1,7 @@
 # 企业私有知识库智能问答系统 — 基于 MiniRAG 图索引 + Vue 3 全栈 RAG 平台
 
+![CI](https://github.com/ATSY-S/enterprise-rag-assistant/actions/workflows/ci.yml/badge.svg)
+
 **Enterprise RAG Assistant** — 面向企业员工的私有知识库智能问答平台。上传 PDF/Word/PPT 文档后自动构建语义索引，支持自然语言问答、幻觉可信度评分、原文溯源、多租户权限隔离，内置 A/B 对比评测平台量化检索效果。
 
 ![Python](https://img.shields.io/badge/Python-3.12+-blue) ![FastAPI](https://img.shields.io/badge/FastAPI-0.115-green) ![Vue](https://img.shields.io/badge/Vue-3.5-brightgreen) ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue) ![MiniRAG](https://img.shields.io/badge/MiniRAG-Graph_Index-orange) ![DeepSeek](https://img.shields.io/badge/LLM-DeepSeek-purple) ![License](https://img.shields.io/badge/License-MIT-lightgrey)
