@@ -377,6 +377,18 @@ robocopy "旧路径" "新路径" /E /MT:16 /R:2 /W:2 ^
 `exe 本体 → shebang 行 → zip`，读的时候先读 shebang 到换行，剩下全当 zip。
 zip 内部的偏移都是相对 zip 起点的，整体前移不影响。
 
+**不只是 exe**。`Scripts\activate.bat` 里的 `VIRTUAL_ENV`、`activate`（bash 版）、
+`numba`/`vba_extract.py` 的 shebang、`pyvenv.cfg` 的 `command` 行，也都写死了旧路径。
+其中 `activate.bat` 最坑：激活后 `pip install` 会装进旧环境，等你删了旧目录，
+就变成"激活成功但 python 找不到"。脚本一并处理这三类，可重复运行（幂等）。
+
+改完复扫一遍，必须为 0：
+
+```bat
+.venv\Scripts\python.exe scripts\fix_venv_launchers.py
+:: 输出里「已正确」应等于 exe 数量 + 文本文件数
+```
+
 **中文路径没问题**：实测在 `D:\web课程\…` 下新建 venv，`pip.exe` 正常，
 shebang 按 UTF-8 写入。（控制台里看到 `web璇剧▼` 是 GBK 显示 UTF-8 的乱码，
 不是路径真的错了。）

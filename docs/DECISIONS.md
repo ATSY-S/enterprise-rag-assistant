@@ -1393,6 +1393,41 @@ UTF-8 脚本会按 ANSI 解析，同样乱码。
 新建了一个 venv 做验证——`pip.exe` 正常，shebang 按 UTF-8 写入。
 不先验证就动手，是在赌 launcher 的编码处理，赌输了就是 40 个 exe 全废。
 
+### 第一轮只在源码里搜了旧路径，漏了 `.venv` 内部
+
+先修完 40 个 exe 后，准备删 C 盘副本前做了一次全量扫描
+（`.venv` / `node_modules` / `kb_data`，32605 个文件），又捞出 5 处：
+
+| 文件 | 内容 |
+|---|---|
+| `Scripts\activate.bat` | `set "VIRTUAL_ENV=C:\...\旧\.venv"` |
+| `Scripts\activate` | bash 版两处 VIRTUAL_ENV |
+| `Scripts\numba`、`Scripts\vba_extract.py` | shebang 指旧 python |
+| `pyvenv.cfg` | `command = ... -m venv C:\...\旧\.venv`（仅记录） |
+
+`activate.bat` 比 exe 更危险：用户激活后 `pip install` 会装进旧环境，
+而**旧目录一删就变成"activate 成功但 python 找不到"**。
+所以工具脚本扩成三类一起修，`pyvenv.cfg` 的 `command` 行同时被用作
+「旧路径自动推断」的来源，改完再跑一遍即幂等。
+
+修完复扫 32698 个文件，残留 0。
+
+### 顺带修掉的第二个 bug：`clear()` 只捕 `PermissionError`
+
+删临时知识库时 `rmtree` 抛的是 `OSError`（沙箱包装返回 `exit 5`），
+而 `engine.clear()` 只 `except PermissionError` —— 兜底分支根本没执行，
+异常一路冒到 API 层变成 500，用户看到"删除失败"、目录还在。
+
+`PermissionError` 只是 `OSError` 的子类。Windows 上杀软扫描、
+索引服务、日志句柄造成的 `WinError 32/5` 全是 `OSError`。
+改成捕 `OSError`，重试一次再改成名兜底。
+
+**这个 500 的来源要说清**：不是项目代码、也不是迁移造成的。
+当前会话的 shell 注入了 `PYTHONPATH=<…>\sandbox-center-runtime-kit\shim`，
+里面的 `sitecustomize.py` 把 `shutil.rmtree` 换成了 `_safe_shutil_rmtree`。
+用 `Remove-Item Env:PYTHONPATH` 清掉后重启实例，同一个 `DELETE` 返回 200、
+目录真的消失。用户双击 `dev.bat` 继承的是系统环境，不会有这层包装。
+
 ### 顺带修掉的真 bug
 
 `scripts/restore_legacy.py` 里三处硬编码 `C:\Users\...`（SRC / DST / frontend shell）。

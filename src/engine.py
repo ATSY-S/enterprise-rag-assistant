@@ -914,12 +914,16 @@ class RAGEngine:
                 handler.close()
             try:
                 shutil.rmtree(self.config.working_dir)
-            except PermissionError:
+            except OSError:
+                # PermissionError 只是 OSError 的一种。Windows 上杀软扫描、
+                # 索引服务、日志句柄都可能让 rmtree 抛 WinError 32/5 —— 都是 OSError。
+                # 原先只捕 PermissionError，其余情况直接冒到 API 层变 500，
+                # 用户看到的是"删除失败"而目录还在。这里统一兜住，重试一次再改名。
                 _time.sleep(0.2)
                 try:
                     shutil.rmtree(self.config.working_dir)
-                except PermissionError:
-                    # 删不掉就改名，不影响下次使用
+                except OSError:
+                    # 删不掉就改名，不影响下次使用（旧目录名不进索引）
                     import uuid
                     bak = self.config.working_dir + f".bak_{uuid.uuid4().hex[:6]}"
                     try:
