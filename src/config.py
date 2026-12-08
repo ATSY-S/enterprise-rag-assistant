@@ -97,7 +97,7 @@ class Settings(BaseSettings):
         default="./seed_kb_data",
         description=(
             "预建索引快照目录。存在则直接复制到工作目录（零 LLM 调用、零等待），"
-            "比现场导入快得多；镜像里通过 COPY kb_data /app/seed_kb_data 提供"
+            "比现场导入快得多；镜像里通过 COPY seed_kb_data /app/seed_kb_data 提供"
         ),
     )
     demo_password: str = Field(

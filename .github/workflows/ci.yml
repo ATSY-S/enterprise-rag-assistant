@@ -46,6 +46,10 @@ jobs:
   # ---------------------------------------------------------------------------
   # 前端：build 脚本自带 vue-tsc -b，所以类型错误会让构建失败，
   # 不需要单独再跑一次 tsc（省一轮 node 启动）。
+  #
+  # 纯函数单测（vitest + jsdom，40 个）跑在构建之前：它们是 EvalDashboard 与
+  # markdown 渲染的回归网，比构建快（约 2s），失败时先看到的是「哪条语义错了」
+  # 而不是「第几行类型不对」。
   # ---------------------------------------------------------------------------
   frontend:
     name: 前端类型检查与构建
@@ -65,6 +69,9 @@ jobs:
 
       - name: 安装依赖
         run: npm ci
+
+      - name: 纯函数单测
+        run: npm test
 
       - name: 类型检查 + 构建
         run: npm run build
@@ -165,6 +172,23 @@ jobs:
       - name: 失败时打印服务日志
         if: failure()
         run: tail -80 /tmp/server.log
+
+  # ---------------------------------------------------------------------------
+  # 镜像审计：runner 上有 docker，但完整 build 要拉 torch + 预下载 95MB 模型，
+  # 一轮十几分钟，放进每次 push 的门禁里不划算。这里只跑离线断言——
+  # COPY 源是否存在、是否被 .dockerignore 排除、ENV 键是否是真实配置项、
+  # git+ 依赖有没有装 git、torch 会不会被拖成 CUDA 版。
+  # 这几类占 docker build 失败原因的绝大多数，脚本纯标准库、不到 1 秒。
+  # ---------------------------------------------------------------------------
+  dockerfile:
+    name: 镜像构建上下文审计
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: 审计 Dockerfile 与 .dockerignore
+        run: python3 scripts/verify_dockerfile.py
 
   # ---------------------------------------------------------------------------
   # 密钥门禁：.env 里是 admin 密码与 LLM Key。

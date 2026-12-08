@@ -27,10 +27,16 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # 这些不进 Space 仓库：镜像里会重新装/重新构建，或者根本不该公开
 IGNORE = [
-    ".venv/**", "venv/**", "**/__pycache__/**", "**/*.pyc",
+    ".venv/**", "venv/**", ".venv-ci/**", "**/__pycache__/**", "**/*.pyc",
     "frontend/node_modules/**", "frontend/dist/**", "frontend/.vite/**",
     "models/**", "logs/**", "eval_runs/**", ".git/**", "**/*.log",
-    "kb_data.bak/**", ".pytest_cache/**", "**/.DS_Store",
+    ".pytest_cache/**", "**/.DS_Store", ".dev_server.*", ".dev_edge.pid",
+    # 运行时数据目录：会被用户操作改动、体积随使用增长，而且里面混着
+    # minirag.log 与 .write_probe_* 探针文件 —— 公开 Space 上不该有这些。
+    # 镜像要的是只读快照 seed_kb_data/（入库、无日志），两者必须分开。
+    "kb_data/**", "kb_data.bak/**", "eval_data/**", "test_kb_data/**",
+    # 本地下载的二进制（cloudflared.exe 55MB）与发布清单
+    "tools/**", ".cf_rel.json",
     # 密钥文件绝不上传：Space 是公开仓库，token 只能走 Space secrets
     ".env", ".env.*", "**/.env", "*.pem", "*.key",
 ]
@@ -87,7 +93,11 @@ def collect() -> list[tuple[Path, int]]:
         rel = p.relative_to(ROOT).as_posix()
         if any(p.match(pat) or rel.startswith(pat.rstrip("**").rstrip("/")) for pat in IGNORE):
             continue
-        if rel.startswith((".venv/", "venv/", "models/", "logs/", "eval_runs/", "frontend/node_modules/", "frontend/dist/")):
+        if rel.startswith((
+            ".venv/", "venv/", ".venv-ci/", "models/", "logs/", "eval_runs/",
+            "frontend/node_modules/", "frontend/dist/",
+            "kb_data/", "eval_data/", "test_kb_data/", "tools/",
+        )):
             continue
         out.append((p, p.stat().st_size))
     # 双保险：忽略规则写错时，这里拦住，不让发布流程继续
@@ -108,9 +118,19 @@ def dry_run() -> int:
         print(f"... 其余 {len(files) - 15} 个文件")
     print("-" * 64)
     print(f"合计 {len(files)} 个文件，{total / 1024 / 1024:.1f} MB")
-    must = ["Dockerfile", "requirements.txt", "main.py", "kb_data", "frontend/package.json"]
+    must = ["Dockerfile", "requirements.txt", "main.py", "seed_kb_data", "frontend/package.json"]
     missing = [m for m in must if not (ROOT / m).exists()]
     print("必需项:", "齐全" if not missing else f"缺失 {missing}")
+
+    # 与 IGNORE 无关的独立断言：运行时目录一旦出现在清单里就是规则写漏了
+    leaked_runtime = [
+        p.relative_to(ROOT).as_posix() for p, _ in files
+        if p.relative_to(ROOT).as_posix().split("/")[0] in ("kb_data", "eval_data", "tools", "logs")
+    ]
+    if leaked_runtime:
+        print(f"运行时文件泄漏: {len(leaked_runtime)} 个，例如 {leaked_runtime[:3]}")
+        return 1
+    print("运行时目录:", "已排除（kb_data / eval_data / tools / logs）")
     has_key = bool(_env_value("OPENAI_API_KEY") or os.getenv("OPENAI_API_KEY"))
     print("OPENAI_API_KEY:", "已就绪" if has_key else "缺失（发布后必须设为 Space secret）")
     override = total / 1024 / 1024 > 300
@@ -157,8 +177,14 @@ def publish(space: str, demo_password: str, wait: bool) -> int:
         readme.write_text(original, encoding="utf-8")
     print("代码已上传")
 
-    api.add_space_secret(repo_id=repo_id, key="OPENAI_API_KEY",
-                         value=os.getenv("OPENAI_API_KEY") or _env_value("OPENAI_API_KEY"))
+    # 空值的 secret 会被 HF 拒绝写入，而且给了个空 Key 比没有更糟：
+    # 服务能起来、检索能跑，一到生成就 401，排查时容易往错的方向找。
+    llm_key = os.getenv("OPENAI_API_KEY") or _env_value("OPENAI_API_KEY")
+    if llm_key:
+        api.add_space_secret(repo_id=repo_id, key="OPENAI_API_KEY", value=llm_key)
+    else:
+        print("  [!] 没有 OPENAI_API_KEY：Space 能起来、能检索，但生成会失败。"
+              "请到 Space Settings → Secrets 补上。")
     api.add_space_secret(repo_id=repo_id, key="JWT_SECRET", value=secrets.token_hex(32))
     api.add_space_secret(repo_id=repo_id, key="DEMO_PASSWORD", value=demo_password)
     api.add_space_variable(repo_id=repo_id, key="OPENAI_API_BASE",

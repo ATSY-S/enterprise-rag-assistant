@@ -8,6 +8,7 @@ import { TitleComponent, TooltipComponent, LegendComponent } from 'echarts/compo
 import { CanvasRenderer } from 'echarts/renderers'
 import { getKBList, type KBItem } from '@/api/knowledge'
 import { formatDateTime, formatMs } from '@/utils/format'
+import { METRIC_DEFS, readMetric, fmtMetric, compareWithPrevious, buildCompareRows } from '@/utils/evalMetrics'
 import { useAuthStore } from '@/stores/auth'
 import EmptyState from '@/components/common/EmptyState.vue'
 
@@ -101,54 +102,12 @@ async function openQuestionsDialog() {
 // 卡片上四个数字孤零零地立着，一点对比都没有。
 // 这里改成直接从历史报告自算趋势，首屏就有：当前值 / 上次值 / 变化量 / 最近 8 次走势。
 //
-// 方向语义要分清：通过率、可信度越高越好；耗时越低越好。
-// 统一按「delta > 0 就是好」上色，会让「耗时涨了」显示成绿色——那是骗人（ADR-024 同类问题）。
-type MetricKey = 'total_questions' | 'pass_rate_pct' | 'avg_faithfulness' | 'avg_query_time_ms'
-type MetricKind = 'int' | 'pct' | 'score' | 'ms'
-
-const METRIC_DEFS: { key: MetricKey; label: string; kind: MetricKind }[] = [
-  { key: 'total_questions', label: '题目总数', kind: 'int' },
-  { key: 'pass_rate_pct', label: '通过率', kind: 'pct' },
-  { key: 'avg_faithfulness', label: '平均可信度', kind: 'score' },
-  { key: 'avg_query_time_ms', label: '平均查询耗时', kind: 'ms' },
-]
-
-/** 耗时是唯一「越低越好」的指标 */
-const LOWER_IS_BETTER = new Set<MetricKey>(['avg_query_time_ms'])
-
+// 口径、格式化、方向语义全部在 @/utils/evalMetrics（纯函数，有单测）。
+// 卡片和详情抽屉共用同一份实现——以前各写一份，改一处忘一处就会对不上账。
 const TREND_POINTS = 8
 
 /** 卡片当前展示的是哪份报告（最新一份，或用户点开的历史报告） */
 const currentReport = ref<{ name: string; summary: any; created_at?: string } | null>(null)
-
-function readMetric(s: any, key: MetricKey): number | null {
-  if (!s) return null
-  if (key === 'total_questions') return Number(s.total_questions ?? 0)
-  if (key === 'pass_rate_pct') {
-    const v = s.pass_rate
-    return typeof v === 'number' ? v * 100 : null
-  }
-  const v = s[key]
-  return typeof v === 'number' ? v : null
-}
-
-function fmtMetric(kind: MetricKind, v: number | null): string {
-  if (v === null) return '--'
-  if (kind === 'int') return String(Math.round(v))
-  if (kind === 'pct') return `${v.toFixed(1)}%`
-  if (kind === 'score') return v.toFixed(2)
-  return formatMs(v)
-}
-
-/** 差值要带量纲：百分比用 pp、耗时用 ms/s、分数保留 3 位，否则「+0.05」到底是多少说不清 */
-function fmtDelta(kind: MetricKind, diff: number): string {
-  const sign = diff > 0 ? '+' : '−'
-  const a = Math.abs(diff)
-  if (kind === 'pct') return `${sign}${a.toFixed(1)}pp`
-  if (kind === 'ms') return `${sign}${formatMs(a)}`
-  if (kind === 'score') return `${sign}${a.toFixed(3)}`
-  return `${sign}${Math.round(a)}`
-}
 
 /**
  * 按时间升序排，趋势线才有方向；没 summary 的报告（损坏/空跑）直接跳过。
@@ -192,25 +151,13 @@ const metricCards = computed(() => {
   return METRIC_DEFS.map((d) => {
     const value = readMetric(curSummary, d.key)
     const prevValue = readMetric(prevSummary, d.key)
-    let delta: { text: string; cls: 'up' | 'down' | 'flat' } | null = null
-
-    // 任一侧是 null 就不给 delta：没打分 ≠ 分数为 0（ADR-024）
-    if (value !== null && prevValue !== null) {
-      const diff = value - prevValue
-      if (Math.abs(diff) < 1e-9) {
-        delta = { text: '持平', cls: 'flat' }
-      } else {
-        const better = LOWER_IS_BETTER.has(d.key) ? diff < 0 : diff > 0
-        delta = { text: fmtDelta(d.kind, diff), cls: better ? 'up' : 'down' }
-      }
-    }
 
     return {
       key: d.key,
       label: d.label,
       value: fmtMetric(d.kind, value),
       prev: prevValue === null ? null : fmtMetric(d.kind, prevValue),
-      delta,
+      delta: compareWithPrevious(d, value, prevValue),
       series: list.slice(-TREND_POINTS).map((r) => readMetric(r.summary, d.key)),
     }
   })
@@ -384,6 +331,7 @@ async function openDetail(reportName: string) {
  * 与列表里的 summary 不是同一个引用，不能用对象比对。
  * 找不到（第一份报告 / 名字对不上）就返回 null，由模板说明「没有可对比的上一份」，
  * 而不是画一排「--」让人以为是 0。
+ * 逐指标的格式化与方向判断在 @/utils/evalMetrics 的 buildCompareRows。
  */
 type CompareRow = {
   label: string
@@ -401,21 +349,7 @@ const detailCompare = computed<{ prevName: string; rows: CompareRow[] } | null>(
   if (idx <= 0) return null
   const prev = list[idx - 1]
 
-  const rows: CompareRow[] = METRIC_DEFS.map((d) => {
-    const a = readMetric(cur.summary, d.key)
-    const b = readMetric(prev.summary, d.key)
-    if (a === null || b === null) {
-      return { label: d.label, prev: fmtMetric(d.kind, b), cur: fmtMetric(d.kind, a), delta: null }
-    }
-    const diff = a - b
-    const better = LOWER_IS_BETTER.has(d.key) ? diff < 0 : diff > 0
-    const delta =
-      Math.abs(diff) < 1e-9
-        ? { text: '持平', cls: 'flat' as const }
-        : { text: fmtDelta(d.kind, diff), cls: (better ? 'up' : 'down') as 'up' | 'down' }
-    return { label: d.label, prev: fmtMetric(d.kind, b), cur: fmtMetric(d.kind, a), delta }
-  })
-  return { prevName: prev.name, rows }
+  return { prevName: prev.name, rows: buildCompareRows(cur.summary, prev.summary) }
 })
 
 // ======== 失败分布饼图 ========

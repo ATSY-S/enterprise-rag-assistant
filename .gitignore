@@ -39,7 +39,14 @@ models/
 .pytest_cache/
 .coverage
 htmlcov/
+# 单测临时工作目录：每个用例开始时 shutil.rmtree 重建，内容纯属噪声
+tests/_tmp_rag/
 
 # 临时下载的二进制与探测产物（cloudflared.exe 55MB）
 tools/
 .cf_rel.json
+
+# dev.ps1 / dev.bat 的运行时状态（pid 文件，各机器不同）
+.dev_server.pid
+.dev_server.port
+.dev_edge.pid
