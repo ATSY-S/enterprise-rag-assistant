@@ -77,10 +77,13 @@ COPY src/ ./src/
 COPY main.py ./
 COPY kb_samples/ ./kb_samples/
 
-# 演示种子：把仓库里已建好索引的 kb_data 换个名字放进来。
+# 演示种子：把仓库里已建好索引的种子快照放进来。
 # 容器启动时若 /data 为空，会自动复制过去（零 LLM 调用、零等待），
 # 这样即使平台没有持久磁盘，重启后点开也有内容可问。
-COPY kb_data ./seed_kb_data
+# 注意源目录是 seed_kb_data 而不是 kb_data：
+#   kb_data/ 是运行时目录（会被用户操作改动，已 gitignore），
+#   seed_kb_data/ 是只读快照（入库，去除日志与探针文件），二者必须分开。
+COPY seed_kb_data ./seed_kb_data
 
 # 前端产物来自阶段 1
 COPY --from=frontend /build/dist ./frontend/dist

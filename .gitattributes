@@ -21,3 +21,9 @@
 *.exe    binary
 *.bin    binary
 *.whl    binary
+
+# 种子快照必须逐字节保持原样：它是预建索引，clone 后被重新规范换行
+# 会改变 chunk 文本内容（JSON 字符串里的 \r\n 被换掉），
+# 让「本地能答对的题换台机器答不上来」变得极难排查。
+# 放在文件末尾，覆盖上面的 *.json / *.md text 规则。
+seed_kb_data/** -text

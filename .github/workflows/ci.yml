@@ -70,6 +70,103 @@ jobs:
         run: npm run build
 
   # ---------------------------------------------------------------------------
+  # 端到端：用仓库里入库的只读种子快照（seed_kb_data/，2.1MB）起一个真实服务，
+  # 跑不需要 LLM 的两组验收：
+  #   verify_deploy —— 部署形态 11 项（健康检查 / 静态资源缓存 / 登录 / 种子可用）
+  #   verify_tokens —— 度量与空态（按钮 32px / 行高 56px / 三处空态）
+  #
+  # 为什么只跑这两组：其余 10 个脚本要真实问答，需 OPENAI_API_KEY 与本地模型缓存，
+  # 放进 CI 会让门禁依赖密钥与境外网络。它们仍在本地手动跑（见 README）。
+  #
+  # HF_HUB_OFFLINE=1 的用意：CI 没有模型缓存，在线模式会卡在 HEAD 重试上（ADR-034），
+  # 离线模式下预热直接失败并降级为 warn，服务照样 ready —— 本 job 验证的是骨架不是模型。
+  # ---------------------------------------------------------------------------
+  e2e:
+    name: 端到端（种子数据 / 无 LLM）
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: 预装 CPU 版 torch
+        run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: 构建前端
+        working-directory: frontend
+        run: npm ci && npm run build
+
+      - name: 启动服务（从种子快照恢复）
+        env:
+          WORKING_DIR: /tmp/kb_ci
+          DEMO_SEED_DIR: ./seed_kb_data
+          PORT: "8099"
+          HF_HUB_OFFLINE: "1"
+          TRANSFORMERS_OFFLINE: "1"
+        run: |
+          nohup python main.py server > /tmp/server.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -sf http://127.0.0.1:8099/api/ready > /dev/null; then
+              echo "服务就绪（约 $((i*2))s）"
+              break
+            fi
+            sleep 2
+          done
+          if ! curl -sf http://127.0.0.1:8099/api/ready; then
+            echo "::error::服务未能就绪"
+            tail -60 /tmp/server.log
+            exit 1
+          fi
+          grep -q "seed_copy" /tmp/server.log && echo "种子恢复：seed_copy ✓" || echo "::warning::未观察到 seed_copy 日志"
+
+      - name: 部署形态验收（11 项）
+        run: python scripts/verify_deploy.py --base http://127.0.0.1:8099
+
+      - name: 启动无头 Chrome（提供 CDP 9222）
+        run: |
+          nohup google-chrome --headless=new --no-sandbox --disable-dev-shm-usage \
+            --remote-debugging-port=9222 --user-data-dir=/tmp/chrome-ci about:blank \
+            > /tmp/chrome.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:9222/json/version > /dev/null; then
+              echo "CDP 就绪（${i}s）"
+              break
+            fi
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:9222/json/version > /dev/null || { echo "::error::CDP 未就绪"; cat /tmp/chrome.log; exit 1; }
+
+      - name: 度量与空态验收
+        run: python scripts/verify_tokens.py --base http://127.0.0.1:8099
+
+      - name: 上传验收截图
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: docs/screenshots/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: 失败时打印服务日志
+        if: failure()
+        run: tail -80 /tmp/server.log
+
+  # ---------------------------------------------------------------------------
   # 密钥门禁：.env 里是 admin 密码与 LLM Key。
   # .gitignore 已经排除，但 git add -f 能绕过 —— 这里做最后一道断言。
   # ---------------------------------------------------------------------------

@@ -1,0 +1,14 @@
+{
+  "kb_b83521d4": {
+    "id": "kb_b83521d4",
+    "name": "real-eval-星辰科技",
+    "description": "真实运行验证用知识库",
+    "chunk_size": 400,
+    "chunk_overlap": 60,
+    "created_at": "2026-12-05T12:00:25.149537",
+    "updated_at": "2026-12-05T12:01:07.426800",
+    "doc_count": 3,
+    "chunk_count": 39,
+    "query_count": 46
+  }
+}

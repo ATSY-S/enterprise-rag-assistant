@@ -29,6 +29,14 @@ logs/
 eval_runs/
 *.log
 
+# 运行时数据目录：会被用户操作改动，且体积随使用增长。
+# 镜像要的是只读快照 seed_kb_data/（入库、2.1MB、无日志）
+kb_data/
+
+# 本地 CI 验证环境与下载的二进制
+.venv-ci/
+tools/
+
 # 开发与仓库杂项
 .git/
 .gitignore

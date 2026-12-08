@@ -1,0 +1,2665 @@
+<?xml version='1.0' encoding='utf-8'?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd"><key id="d6" for="edge" attr.name="source_id" attr.type="string"/>
+<key id="d5" for="edge" attr.name="keywords" attr.type="string"/>
+<key id="d4" for="edge" attr.name="description" attr.type="string"/>
+<key id="d3" for="edge" attr.name="weight" attr.type="double"/>
+<key id="d2" for="node" attr.name="source_id" attr.type="string"/>
+<key id="d1" for="node" attr.name="description" attr.type="string"/>
+<key id="d0" for="node" attr.name="entity_type" attr.type="string"/>
+<graph edgedefault="undirected"><node id="&quot;星辰科技股份有限公司&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"星辰科技股份有限公司是一家成立于2016年7月的非上市股份有限公司，注册地为北京市海淀区，注册资本8000万元人民币，主营企业级数据智能与知识管理软件的研发、销售及技术服务，业务覆盖软件服务、硬件集成、技术服务三大板块，2024年实现营业收入1.2亿元。"&lt;SEP&gt;"星辰科技股份有限公司是一家科技公司，产品覆盖数据接入、知识构建到智能问答的完整链路，文档编号为XC-PRD-2024-012，由产品部编制。"</data>
+  <data key="d2">chunk-3236096f3e38e1f586d8983c4c6e466d&lt;SEP&gt;chunk-bb3180e62aff3907db6485df7fca69bc</data>
+</node>
+<node id="&quot;北京市海淀区&quot;">
+  <data key="d0">"LOCATION"</data>
+  <data key="d1">"北京市海淀区是星辰科技股份有限公司的注册地。"</data>
+  <data key="d2">chunk-bb3180e62aff3907db6485df7fca69bc</data>
+</node>
+<node id="&quot;财务管理部&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"财务管理部是星辰科技股份有限公司的编制部门，负责编制2024年度经营情况说明文档。"&lt;SEP&gt;"财务管理部是星辰科技股份有限公司的编制部门，负责编制2024年度经营情况说明文档。"&lt;SEP&gt;"财务管理部是负责编制本说明的部门，数据来源于经审计的2024年度财务报表及人力资源系统导出记录，并提供联系方式（分机8102）。"&lt;SEP&gt;"财务管理部是负责编制本说明的部门，数据来源于经审计的2024年度财务报表及人力资源系统导出记录，并负责解答相关疑问（分机8102）。"</data>
+  <data key="d2">chunk-2a4ceb10e82007978998ab3467e31cfc&lt;SEP&gt;chunk-bb3180e62aff3907db6485df7fca69bc</data>
+</node>
+<node id="&quot;2024年度&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"2024年度是公司财务报告所涵盖的会计期间，公司在该年度实现营业收入12,000.00万元、净利润1,584.00万元，并披露了成本费用与人员结构等信息。"&lt;SEP&gt;"2024年度是公司财务报告的核算年度，涵盖营业收入12,000.00万元、净利润1,584.00万元及成本费用等经营数据。"&lt;SEP&gt;"2024年度是当前报告年度，营业收入12,000.00万元，软件服务收入7,800.00万元，在册员工350人，净利润1,584.00万元，对外提供服务1,860机时。"&lt;SEP&gt;"2024年度是当前报告期，营业收入12,000.00万元，软件服务收入7,800.00万元，在册员工350人，技术人员140人，净利润1,584.00万元，对外提供服务1,860机时。"&lt;SEP&gt;"2024年度是数据所属的会计年度，涉及前五大客户收入、营业收入、应收账款余额及经审计财务报表等财务数据。"&lt;SEP&gt;"2024年度是星辰科技股份有限公司经营情况说明所涵盖的会计期间，公司在该年度实现营业收入1.2亿元，同比增长15.0%。"&lt;SEP&gt;"2024年度是当前报告年度，营业收入12,000.00万元，软件服务收入7,800.00万元，软件服务占比65.0%，在册员工350人，技术人员140人，净利润1,584.00万元，对外提供服务1,860机时。"&lt;SEP&gt;"2024年度是星辰科技股份有限公司经营情况说明所涵盖的会计年度，公司在该年度实现营业收入1.2亿元，同比增长15.0%。"&lt;SEP&gt;"2024年度是本说明数据所属的年度，相关财务数据均来源于经审计的该年度财务报表。"</data>
+  <data key="d2">chunk-2a4ceb10e82007978998ab3467e31cfc&lt;SEP&gt;chunk-7282cba18eadbbc6809cc8914f812963&lt;SEP&gt;chunk-c80c73d69400667827e0eaa145bad5df&lt;SEP&gt;chunk-bb3180e62aff3907db6485df7fca69bc</data>
+</node>
+<node id="&quot;B轮融资&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"B轮融资是星辰科技股份有限公司于2021年完成的融资事件。"</data>
+  <data key="d2">chunk-bb3180e62aff3907db6485df7fca69bc</data>
+</node>
+<node id="&quot;股份制改造&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"股份制改造是星辰科技股份有限公司于2024年启动的公司治理变革事件。"&lt;SEP&gt;"股份制改造是星辰科技股份有限公司于2024年启动的公司治理结构变更事件，目前公司为非上市股份有限公司。"</data>
+  <data key="d2">chunk-bb3180e62aff3907db6485df7fca69bc</data>
+</node>
+<node id="&quot;知识库平台&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"知识库平台是星辰科技股份有限公司软件服务板块下的产品线之一，属于核心收入来源的组成部分。"</data>
+  <data key="d2">chunk-bb3180e62aff3907db6485df7fca69bc</data>
+</node>
+<node id="&quot;检索增强生成（RAG）中间件&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"检索增强生成（RAG）中间件是星辰科技股份有限公司软件服务板块下的产品线之一，属于核心收入来源的组成部分。"</data>
+  <data key="d2">chunk-bb3180e62aff3907db6485df7fca69bc</data>
+</node>
+<node id="&quot;数据治理工具&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"数据治理工具是星辰科技股份有限公司软件服务板块下的产品线之一，属于核心收入来源的组成部分。"</data>
+  <data key="d2">chunk-bb3180e62aff3907db6485df7fca69bc</data>
+</node>
+<node id="&quot;软件服务&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"软件服务是公司核心业务板块，占营业收入65%，毛利率71.4%，较上年提升3.4个百分点，是收入结构优化的主要体现。"&lt;SEP&gt;"软件服务是公司的主要业务收入来源，占营业收入比重65%，毛利率71.4%，收入结构持续优化。"&lt;SEP&gt;"软件服务是星辰科技股份有限公司三大业务板块之一，也是公司的核心收入来源，2024年收入7800万元，占比65.0%，同比增长21.3%。"&lt;SEP&gt;"软件服务是星辰科技股份有限公司三大业务板块之一，也是公司核心收入来源，2024年收入7800万元，占比65.0%，同比增长21.3%。"</data>
+  <data key="d2">chunk-7282cba18eadbbc6809cc8914f812963&lt;SEP&gt;chunk-bb3180e62aff3907db6485df7fca69bc</data>
+</node>
+<node id="&quot;硬件集成&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"硬件集成人员主要分布在深圳，负责硬件集成相关工作。"&lt;SEP&gt;"硬件集成是公司业务板块之一，毛利率为18.9%，收入占比相对较低。"&lt;SEP&gt;"硬件集成是公司的业务之一，毛利率为18.9%，属于公司收入构成部分。"&lt;SEP&gt;"硬件集成是星辰科技股份有限公司三大业务板块之一，2024年收入3100万元，占比25.8%，同比增长6.2%。"&lt;SEP&gt;"硬件集成是星辰科技股份有限公司三大业务板块之一，2024年收入3100万元，占比25.8%，同比增长6.2%。"</data>
+  <data key="d2">chunk-7282cba18eadbbc6809cc8914f812963&lt;SEP&gt;chunk-f2e1554e734879904281a4cf1a0aa7ff&lt;SEP&gt;chunk-bb3180e62aff3907db6485df7fca69bc</data>
+</node>
+<node id="&quot;技术服务&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"技术服务是公司业务板块之一，收入1,100.00万元，占比9.2%，毛利率42.5%。"&lt;SEP&gt;"技术服务是公司的业务之一，收入1,100.00万元，占比9.2%，毛利率42.5%。"&lt;SEP&gt;"技术服务是星辰科技股份有限公司三大业务板块之一，2024年收入1100万元，占比9.2%，同比增长4.8%。"&lt;SEP&gt;"技术服务是星辰科技股份有限公司三大业务板块之一，2024年收入1100万元，占比9.2%，同比增长4.8%。"</data>
+  <data key="d2">chunk-7282cba18eadbbc6809cc8914f812963&lt;SEP&gt;chunk-bb3180e62aff3907db6485df7fca69bc</data>
+</node>
+<node id="&quot;北京总部&quot;">
+  <data key="d0">"LOCATION"</data>
+  <data key="d1">"北京总部是公司所在地，设有企业级智能计算实验室，总面积3,200平方米，划分为算法验证区、性能压测区、可靠性试验区三个功能区域。"&lt;SEP&gt;"北京总部是公司的总部所在地，设有企业级智能计算实验室，总面积3,200平方米，划分为算法验证区、性能压测区、可靠性试验区三个功能区域。"</data>
+  <data key="d2">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</node>
+<node id="&quot;企业级智能计算实验室&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"企业级智能计算实验室位于北京总部，总面积3,200平方米，划分为算法验证区、性能压测区、可靠性试验区三个功能区域，现有高性能计算节点120台。"&lt;SEP&gt;"企业级智能计算实验室位于北京总部，总面积3,200平方米，配备120台高性能计算节点，包括GPU计算节点48台、CPU计算节点56台、存储与网络节点16台，用于模型训练、数据预处理和分布式存储等研发工作。"</data>
+  <data key="d2">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</node>
+<node id="&quot;技术人员&quot;">
+  <data key="d0">"PERSON"</data>
+  <data key="d1">"技术人员共140人，占员工总数40%，其中算法与数据方向38人、后端开发54人、前端与客户端28人、测试与质量20人，是公司人数最多的岗位类别。"&lt;SEP&gt;"技术人员共140人，占员工总数的40%，其中算法与数据方向38人、后端开发54人、前端与客户端28人、测试与质量20人。"&lt;SEP&gt;"技术人员共140人，占员工总数的40%，其中算法与数据方向38人，后端开发54人，前端与客户端28人，测试与质量20人。"&lt;SEP&gt;"技术人员是人力指标，2023年度为119人，2024年度为140人。"&lt;SEP&gt;"技术人员是公司岗位结构中的一类员工，共140人，占比40.0%，体现公司对研发与技术的投入。"&lt;SEP&gt;"技术人员是公司员工岗位结构中的主要类别，共140人，占员工总数的40.0%。"</data>
+  <data key="d2">chunk-7282cba18eadbbc6809cc8914f812963&lt;SEP&gt;chunk-ada9a034e4d9b3d9da6f1b61a02cc733&lt;SEP&gt;chunk-c80c73d69400667827e0eaa145bad5df</data>
+</node>
+<node id="&quot;销售人员&quot;">
+  <data key="d0">"PERSON"</data>
+  <data key="d1">"销售人员共96人，占员工总数27.4%，是公司第二大岗位类别。"&lt;SEP&gt;"销售人员共96人，占员工总数的27.4%。"&lt;SEP&gt;"销售人员是公司岗位结构中的一类员工，共96人，占比27.4%，负责公司销售业务。"&lt;SEP&gt;"销售人员是公司员工岗位结构中的一类，共96人，占员工总数的27.4%。"</data>
+  <data key="d2">chunk-7282cba18eadbbc6809cc8914f812963&lt;SEP&gt;chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</node>
+<node id="&quot;交付与实施人员&quot;">
+  <data key="d0">"PERSON"</data>
+  <data key="d1">"交付与实施人员共62人，占员工总数17.7%。"&lt;SEP&gt;"交付与实施人员共62人，占员工总数的17.7%。"&lt;SEP&gt;"交付与实施人员是公司岗位结构中的一类员工，负责项目交付与实施工作。"&lt;SEP&gt;"交付与实施人员是公司岗位结构中的一类员工，文本中列出该类别但人数与占比信息被截断。"</data>
+  <data key="d2">chunk-7282cba18eadbbc6809cc8914f812963&lt;SEP&gt;chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</node>
+<node id="&quot;职能管理人员&quot;">
+  <data key="d0">"PERSON"</data>
+  <data key="d1">"职能管理人员共52人，占员工总数14.9%。"&lt;SEP&gt;"职能管理人员共52人，占员工总数的14.9%。"</data>
+  <data key="d2">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</node>
+<node id="&quot;2024年主动离职&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"2024年主动离职41人，年度离职率11.7%，较2023年的15.2%有所下降。"&lt;SEP&gt;"2024年主动离职事件涉及41人，年度离职率为11.7%，较2023年的15.2%有所下降。"&lt;SEP&gt;"2024年主动离职41人，年度离职率11.7%，较2023年的15.2%有所下降，反映人员流动状况的改善。"</data>
+  <data key="d2">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</node>
+<node id="&quot;2023年离职率&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"2023年年度离职率为15.2%，高于2024年的11.7%。"</data>
+  <data key="d2">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</node>
+<node id="&quot;算法与数据方向&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"算法与数据方向是技术人员中的一个专业方向，共38人，从事算法与数据相关工作。"&lt;SEP&gt;"算法与数据方向是技术人员中的一个专业方向，共38人，隶属于技术人员队伍。"&lt;SEP&gt;"算法与数据方向是技术人员中的一个细分方向，共38人，主要从事算法与数据相关工作。"</data>
+  <data key="d2">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</node>
+<node id="&quot;后端开发&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"后端开发是技术人员中的一个专业方向，共54人，是技术人员中人数最多的方向。"&lt;SEP&gt;"后端开发是技术人员中的一个细分方向，共54人，是技术人员中人数最多的方向。"&lt;SEP&gt;"后端开发是技术人员中的一个专业方向，共54人，是技术方向中人数最多的。"</data>
+  <data key="d2">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</node>
+<node id="&quot;前端与客户端&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"前端与客户端是技术人员中的一个专业方向，共28人。"&lt;SEP&gt;"前端与客户端是技术人员中的一个专业方向，共28人。"&lt;SEP&gt;"前端与客户端是技术人员中的一个细分方向，共28人。"</data>
+  <data key="d2">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</node>
+<node id="&quot;测试与质量&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"测试与质量是技术人员中的一个专业方向，共20人。"&lt;SEP&gt;"测试与质量是技术人员中的一个专业方向，共20人。"&lt;SEP&gt;"测试与质量是技术人员中的一个细分方向，共20人。"</data>
+  <data key="d2">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</node>
+<node id="&quot;硕士及以上学历员工&quot;">
+  <data key="d0">"PERSON"</data>
+  <data key="d1">"硕士及以上学历员工共118人，占员工总数33.7%。"&lt;SEP&gt;"硕士及以上学历员工共118人，占员工总数的33.7%。"&lt;SEP&gt;"硕士及以上学历员工共118人，占员工总数的33.7%，属于员工学历结构中的高学历群体。"</data>
+  <data key="d2">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</node>
+<node id="&quot;本科学历员工&quot;">
+  <data key="d0">"PERSON"</data>
+  <data key="d1">"本科学历员工共209人，占员工总数59.7%，是员工学历结构中的主体。"&lt;SEP&gt;"本科学历员工共209人，占员工总数的59.7%，是员工学历结构中的主体。"&lt;SEP&gt;"本科学历员工共209人，占员工总数的59.7%，是员工学历结构中的主体部分。"</data>
+  <data key="d2">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</node>
+<node id="&quot;专科及其他学历员工&quot;">
+  <data key="d0">"PERSON"</data>
+  <data key="d1">"专科及其他学历员工共23人，占员工总数6.6%。"&lt;SEP&gt;"专科及其他学历员工共23人，占员工总数的6.6%。"</data>
+  <data key="d2">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</node>
+<node id="&quot;算法验证区&quot;">
+  <data key="d0">"LOCATION"</data>
+  <data key="d1">"算法验证区是企业级智能计算实验室划分的三个功能区域之一，用于算法验证工作。"&lt;SEP&gt;"算法验证区是实验室划分的三个功能区域之一，用于算法相关的验证工作。"&lt;SEP&gt;"算法验证区是企业级智能计算实验室的三个功能区域之一，用于算法验证工作。"</data>
+  <data key="d2">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</node>
+<node id="&quot;性能压测区&quot;">
+  <data key="d0">"LOCATION"</data>
+  <data key="d1">"性能压测区是企业级智能计算实验室划分的三个功能区域之一，用于性能压力测试工作。"&lt;SEP&gt;"性能压测区是实验室划分的三个功能区域之一，用于性能压力测试。"&lt;SEP&gt;"性能压测区是企业级智能计算实验室的三个功能区域之一，用于性能压力测试。"</data>
+  <data key="d2">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</node>
+<node id="&quot;可靠性试验区&quot;">
+  <data key="d0">"LOCATION"</data>
+  <data key="d1">"可靠性试验区是企业级智能计算实验室划分的三个功能区域之一，用于可靠性试验工作。"&lt;SEP&gt;"可靠性试验区是实验室划分的三个功能区域之一，用于可靠性试验。"&lt;SEP&gt;"可靠性试验区是企业级智能计算实验室的三个功能区域之一，用于可靠性试验。"</data>
+  <data key="d2">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</node>
+<node id="&quot;GPU计算节点&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"GPU计算节点共48台，主要用于模型训练、微调、推理压测，合计搭载加速设备。"&lt;SEP&gt;"GPU计算节点共48台，主要用途为模型训练、微调、推理压测，合计搭载GPU。"&lt;SEP&gt;"GPU计算节点是部署于北京实验室的计算设施，合计搭载加速卡640张，单卡显存80GB，用于数据预处理和批处理任务。"&lt;SEP&gt;"GPU计算节点是120台节点中的一类，合计搭载加速卡640张，单卡显存80GB，用于计算任务。"&lt;SEP&gt;"GPU计算节点共48台，主要用于模型训练、微调、推理压测，是实验室高性能计算节点的重要组成部分。"&lt;SEP&gt;"GPU计算节点是北京实验室120台节点中的组成部分，合计搭载加速卡640张，单卡显存80GB，用于提供计算能力。"</data>
+  <data key="d2">chunk-c80c73d69400667827e0eaa145bad5df&lt;SEP&gt;chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</node>
+<node id="&quot;CPU计算节点&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"CPU计算节点共56台，主要用于数据预处理、批处理任务。"&lt;SEP&gt;"CPU计算节点共56台，主要用于数据预处理、批处理任务。"&lt;SEP&gt;"CPU计算节点共56台，主要用途为数据预处理、批处理任务。"</data>
+  <data key="d2">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</node>
+<node id="&quot;存储与网络节点&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"存储与网络节点共16台，主要用于分布式存储、网络仿真。"&lt;SEP&gt;"存储与网络节点共16台，主要用于分布式存储、网络仿真。"&lt;SEP&gt;"存储与网络节点共16台，主要用途为分布式存储、网络仿真。"&lt;SEP&gt;"存储与网络节点是部署于北京实验室的16台节点，用于分布式存储和网络仿真任务。"&lt;SEP&gt;"存储与网络节点共16台，负责分布式存储和网络仿真。"&lt;SEP&gt;"存储与网络节点共16台，是北京实验室120台节点中承担分布式存储和网络仿真任务的节点组。"</data>
+  <data key="d2">chunk-c80c73d69400667827e0eaa145bad5df&lt;SEP&gt;chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</node>
+<node id="&quot;北京实验室&quot;">
+  <data key="d0">"LOCATION"</data>
+  <data key="d1">"北京实验室是主要的计算设施所在地，部署了120台节点，包括GPU计算节点，搭载640张加速卡，2024年对外提供1,860机时服务，内部研发占用12,400机时。"&lt;SEP&gt;"北京实验室是主要的计算设施所在地，部署了120台节点，包括GPU计算节点，搭载640张加速卡，单卡显存80GB，2024年对外提供服务1,860机时，内部研发占用12,400机时。"&lt;SEP&gt;"北京实验室是主要的计算设施所在地，部署了120台节点，包括GPU计算节点，搭载640张加速卡，单卡显存80GB，2024年对外提供1,860机时服务，内部研发占用12,400机时。"</data>
+  <data key="d2">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</node>
+<node id="&quot;上海联合测试机房&quot;">
+  <data key="d0">"LOCATION"</data>
+  <data key="d1">"上海联合测试机房是北京实验室之外的联合测试设施，部署24台计算节点，不计入北京实验室120台的统计口径。"&lt;SEP&gt;"上海联合测试机房是除北京实验室外的联合测试设施，部署24台计算节点，不计入北京实验室的120台统计口径。"&lt;SEP&gt;"上海联合测试机房是除北京实验室外的联合测试设施，部署24台计算节点，不计入北京实验室的120台统计口径。"</data>
+  <data key="d2">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</node>
+<node id="&quot;深圳联合测试机房&quot;">
+  <data key="d0">"LOCATION"</data>
+  <data key="d1">"深圳联合测试机房是北京实验室之外的联合测试设施，部署18台计算节点，不计入北京实验室120台的统计口径。"&lt;SEP&gt;"深圳联合测试机房是除北京实验室外的联合测试设施，部署18台计算节点，不计入北京实验室的120台统计口径。"&lt;SEP&gt;"深圳联合测试机房是除北京实验室外的联合测试设施，部署18台计算节点，不计入北京实验室的120台统计口径。"</data>
+  <data key="d2">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</node>
+<node id="&quot;数据预处理、批处理任务&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"数据预处理和批处理任务是56台节点承担的计算工作负载。"</data>
+  <data key="d2">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</node>
+<node id="&quot;分布式存储、网络仿真&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"分布式存储和网络仿真是存储与网络节点承担的功能任务。"</data>
+  <data key="d2">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</node>
+<node id="&quot;2023年度&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"2023年度是上年同期数据所属年度，营业收入10,435.00万元，软件服务收入6,430.00万元，在册员工312人，净利润1,182.00万元。"&lt;SEP&gt;"2023年度是用于对比的上一财年数据期间，营业收入10,435.00万元，软件服务收入6,430.00万元，在册员工312人，技术人员119人，净利润1,182.00万元。"&lt;SEP&gt;"2023年度是上年同期数据所属的年度，营业收入10,435.00万元，软件服务收入6,430.00万元，软件服务占比61.6%，在册员工312人，技术人员119人，净利润1,182.00万元。"</data>
+  <data key="d2">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</node>
+<node id="&quot;营业收入&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"营业收入是2024年度的财务指标，前五大客户收入占其36.0%，期末应收账款余额占其32.2%。"&lt;SEP&gt;"营业收入是核心财务指标，2023年度为10,435.00万元，2024年度为12,000.00万元。"&lt;SEP&gt;"营业收入是公司2024年度的核心财务指标，合计12,000.00万元，同比增长15.0%，是各项占比计算的基数。"&lt;SEP&gt;"营业收入是公司2024年度的经营收入指标，用于计算前五大客户占比（36.0%）及应收账款占比（32.2%）。"</data>
+  <data key="d2">chunk-2a4ceb10e82007978998ab3467e31cfc&lt;SEP&gt;chunk-7282cba18eadbbc6809cc8914f812963&lt;SEP&gt;chunk-c80c73d69400667827e0eaa145bad5df</data>
+</node>
+<node id="&quot;软件服务收入&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"软件服务收入是财务指标，2023年度为6,430.00万元，2024年度为7,800.00万元，占比分别为61.6%和65.0%。"</data>
+  <data key="d2">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</node>
+<node id="&quot;净利润&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"净利润是公司2024年度的经营成果指标，金额为1,584.00万元，净利率13.2%，报告中特别说明其不应与营业收入混淆。"&lt;SEP&gt;"净利润是财务指标，2023年度为1,182.00万元，2024年度为1,584.00万元。"</data>
+  <data key="d2">chunk-7282cba18eadbbc6809cc8914f812963&lt;SEP&gt;chunk-c80c73d69400667827e0eaa145bad5df</data>
+</node>
+<node id="&quot;在册员工&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"在册员工是人力指标，2023年度为312人，2024年度为350人。"</data>
+  <data key="d2">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</node>
+<node id="&quot;客户集中度风险&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"客户集中度风险是风险提示事项，2024年度前五大客户收入合计4,320.00万元，占营业收入的较大比例。"</data>
+  <data key="d2">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</node>
+<node id="&quot;前五大客户&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"前五大客户是2024年度客户集中度风险的来源，其收入合计4,320.00万元，占营业收入的较大比例。"&lt;SEP&gt;"前五大客户是2024年度收入合计4,320.00万元、占营业收入36.0%的客户群体，构成客户集中度风险。"&lt;SEP&gt;"前五大客户是2024年度收入合计4,320.00万元、占营业收入36.0%的客户群体，构成客户集中度风险。"&lt;SEP&gt;"前五大客户是2024年度收入合计4,320.00万元的客户群体，构成客户集中度风险。"</data>
+  <data key="d2">chunk-2a4ceb10e82007978998ab3467e31cfc&lt;SEP&gt;chunk-c80c73d69400667827e0eaa145bad5df</data>
+</node>
+<node id="&quot;核心技术岗位关键人员&quot;">
+  <data key="d0">"PERSON"</data>
+  <data key="d1">"核心技术岗位关键人员是公司核心技术岗位上的关键人员，其流失将直接影响项目交付，构成人才风险。"&lt;SEP&gt;"核心技术岗位关键人员是可能流失并直接影响项目交付的人才，构成人才风险。"</data>
+  <data key="d2">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</node>
+<node id="&quot;应收账款&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"应收账款是公司期末余额3,860.00万元、占营业收入32.2%的款项，构成应收账款风险。"&lt;SEP&gt;"应收账款是期末余额3,860.00万元、占营业收入32.2%的财务项目，构成应收账款风险。"</data>
+  <data key="d2">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</node>
+<node id="&quot;研发费用率&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"研发费用率是衡量研发投入的指标，若低于18%可能影响产品迭代节奏，构成研发投入风险。"</data>
+  <data key="d2">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</node>
+<node id="&quot;产品迭代&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"产品迭代是受研发费用率影响的产品更新节奏，研发投入不足可能影响其进程。"</data>
+  <data key="d2">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</node>
+<node id="&quot;项目交付&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"项目交付是受核心技术岗位关键人员流失直接影响的工作环节。"</data>
+  <data key="d2">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</node>
+<node id="&quot;人力资源系统&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"人力资源系统是导出记录的数据来源之一，为人才风险相关数据提供支持。"&lt;SEP&gt;"人力资源系统是导出记录的数据来源之一，为财务管理部编制本说明提供人才相关数据。"</data>
+  <data key="d2">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</node>
+<node id="&quot;公司&quot;">
+  <data key="d2">chunk-2a4ceb10e82007978998ab3467e31cfc&lt;SEP&gt;chunk-7282cba18eadbbc6809cc8914f812963&lt;SEP&gt;chunk-cdf9214d22a2312477056d974f479287</data>
+  <data key="d1">"公司是一家在2024年度实现营业收入12,000.00万元、净利润1,584.00万元的企业，收入结构以软件服务为主，员工总数350人，持续优化收入结构并加大研发投入。"&lt;SEP&gt;"公司是一家在2024年度实现营业收入12,000.00万元、净利润1,584.00万元的企业，收入结构以软件服务为主，员工总数350人，注重研发投入。"&lt;SEP&gt;"公司是文档中提及的主体，其年度营业收入与860.00万元的单个项目合同金额被明确区分。"&lt;SEP&gt;"软件服务是公司的主要收入来源，占营业收入65%，是公司收入结构优化的核心业务。"&lt;SEP&gt;"公司是本说明所涉及的主体，2024年度营业收入等财务数据均以其为对象，面临客户集中度、应收账款、研发投入及人才等多方面风险。"</data>
+  <data key="d0">"ORGANIZATION"</data>
+</node>
+<node id="&quot;营业成本&quot;">
+  <data key="d2">chunk-7282cba18eadbbc6809cc8914f812963</data>
+  <data key="d1">"公司2024年度营业成本为5,304.00万元，是综合毛利率计算的重要组成。"&lt;SEP&gt;"营业成本是公司2024年度的成本费用项目，金额为5,304.00万元。"&lt;SEP&gt;"营业成本是公司2024年度的成本费用项目，金额为5,304.00万元。"</data>
+  <data key="d0">"EVENT"</data>
+</node>
+<node id="&quot;销售费用&quot;">
+  <data key="d2">chunk-7282cba18eadbbc6809cc8914f812963</data>
+  <data key="d1">"公司2024年度销售费用为2,160.00万元。"&lt;SEP&gt;"销售费用是公司2024年度的费用项目，金额为2,160.00万元。"&lt;SEP&gt;"销售费用是公司2024年度的成本费用项目，金额为2,160.00万元。"</data>
+  <data key="d0">"EVENT"</data>
+</node>
+<node id="&quot;管理费用&quot;">
+  <data key="d2">chunk-7282cba18eadbbc6809cc8914f812963</data>
+  <data key="d1">"公司2024年度管理费用为1,320.00万元。"&lt;SEP&gt;"管理费用是公司2024年度的费用项目，金额为1,320.00万元。"&lt;SEP&gt;"管理费用是公司2024年度的成本费用项目，金额为1,320.00万元。"</data>
+  <data key="d0">"EVENT"</data>
+</node>
+<node id="&quot;研发费用&quot;">
+  <data key="d2">chunk-2a4ceb10e82007978998ab3467e31cfc&lt;SEP&gt;chunk-7282cba18eadbbc6809cc8914f812963</data>
+  <data key="d1">"公司2024年度研发费用为2,760.00万元，占营业收入23.0%，体现研发投入力度。"&lt;SEP&gt;"研发费用是公司2024年度的费用项目，金额为2,760.00万元，占营业收入的23.0%，体现公司对研发的重视。"&lt;SEP&gt;"研发费用是公司2024年度的重要支出项目，金额2,760.00万元，占营业收入的23.0%，体现公司对研发的持续投入。"&lt;SEP&gt;"研发费用是公司研发投入的衡量指标，若研发费用率低于18%，可能影响产品迭代节奏，构成研发投入风险。"</data>
+  <data key="d0">"EVENT"</data>
+</node>
+<node id="&quot;2023年末&quot;">
+  <data key="d2">chunk-7282cba18eadbbc6809cc8914f812963</data>
+  <data key="d1">"2023年末是人员结构对比的基准时点，公司员工总数为312人，用于与2024年末350人进行对比。"&lt;SEP&gt;"2023年末是员工人数对比的基准时点，当时公司在册员工总数为312人。"&lt;SEP&gt;"两个时点用于对比员工人数变化，从312人增至350人，增加38人。"</data>
+  <data key="d0">"EVENT"</data>
+</node>
+<node id="&quot;2024年12月31日&quot;">
+  <data key="d2">chunk-7282cba18eadbbc6809cc8914f812963</data>
+  <data key="d1">"2024年12月31日是人员结构的统计截止日期，公司在册员工总数350人。"&lt;SEP&gt;"两个时点用于对比员工人数变化，从312人增至350人，增加38人。"&lt;SEP&gt;"2024年12月31日是人员结构的统计截止日期，公司在册员工总数为350人。"</data>
+  <data key="d0">"EVENT"</data>
+</node>
+<node id="&quot;2023年离职情况&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"2023年年度离职率为15.2%，作为对比数据反映人员流动的变化趋势。"</data>
+  <data key="d2">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</node>
+<node id="&quot;数据预处理、批处理任务节点&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"数据预处理、批处理任务节点共56台，是北京实验室120台节点中承担数据预处理和批处理任务的节点组。"&lt;SEP&gt;"数据预处理、批处理任务节点共56台，负责数据预处理和批处理任务。"</data>
+  <data key="d2">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</node>
+<node id="财务管理部">
+  <data key="d0">ORGANIZATION</data>
+  <data key="d1">财务管理部是公司一级部门，负责核算、预算和资金，编制13人，负责人为孙丽。&lt;SEP&gt;财务管理部是负责编制本说明的部门，数据来源于经审计的2024年度财务报表及人力资源系统导出记录，并提供联系方式（分机8102）。</data>
+  <data key="d2">chunk-2a4ceb10e82007978998ab3467e31cfc&lt;SEP&gt;chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="前五大客户">
+  <data key="d0">ORGANIZATION</data>
+  <data key="d1">前五大客户是2024年度收入合计4,320.00万元、占营业收入36.0%的客户群体，体现客户集中度风险。</data>
+  <data key="d2">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</node>
+<node id="核心技术岗位关键人员">
+  <data key="d0">PERSON</data>
+  <data key="d1">核心技术岗位关键人员是公司核心技术人员，其流失将直接影响项目交付，构成人才风险。</data>
+  <data key="d2">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</node>
+<node id="2024年度">
+  <data key="d0">EVENT</data>
+  <data key="d1">2024年度是本说明所引用数据的所属年度，涵盖经审计的财务报表及相关经营数据。</data>
+  <data key="d2">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</node>
+<node id="客户集中度风险">
+  <data key="d0">EVENT</data>
+  <data key="d1">客户集中度风险是指2024年度前五大客户收入合计4,320.00万元、占营业收入36.0%所带来的经营风险。</data>
+  <data key="d2">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</node>
+<node id="应收账款风险">
+  <data key="d0">EVENT</data>
+  <data key="d1">应收账款风险是指期末应收账款余额3,860.00万元、占营业收入32.2%所带来的资金回收风险。</data>
+  <data key="d2">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</node>
+<node id="研发投入风险">
+  <data key="d0">EVENT</data>
+  <data key="d1">研发投入风险是指若研发费用率低于18%，可能影响产品迭代节奏的风险。</data>
+  <data key="d2">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</node>
+<node id="人才风险">
+  <data key="d0">EVENT</data>
+  <data key="d1">人才风险是指核心技术岗位关键人员流失将直接影响项目交付的风险。</data>
+  <data key="d2">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</node>
+<node id="营业收入">
+  <data key="d0">EVENT</data>
+  <data key="d1">营业收入是公司2024年度的经营收入总额，用于计算前五大客户收入占比和应收账款占比。</data>
+  <data key="d2">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</node>
+<node id="应收账款">
+  <data key="d0">EVENT</data>
+  <data key="d1">应收账款是期末余额3,860.00万元、占营业收入32.2%的应收款项。</data>
+  <data key="d2">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</node>
+<node id="研发费用率">
+  <data key="d0">EVENT</data>
+  <data key="d1">研发费用率是衡量研发投入的指标，若低于18%可能影响产品迭代节奏。</data>
+  <data key="d2">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</node>
+<node id="人力资源系统">
+  <data key="d0">ORGANIZATION</data>
+  <data key="d1">人力资源系统是导出人力资源相关记录的数据来源系统。</data>
+  <data key="d2">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</node>
+<node id="&quot;星图 V3.2&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"星图 V3.2 是于 2024 年 9 月发布的软件版本，相较 V3.0 版本检索召回率提升 18%，平均响应时延从 2.4 秒降至 1.3 秒，测试环境为 50 万片段、单卡 A10。"</data>
+  <data key="d2">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</node>
+<node id="&quot;星链数据中台 V2.6&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"星链数据中台 V2.6 是面向数据孤岛场景的数据中台版本，提供 46 种数据源连接器，支持增量同步与字段级血缘追踪，2024 年度新增对国产数据库达梦、人大金仓的适配。"&lt;SEP&gt;"星链数据中台 V2.6是数据治理产品线的代表产品，定位为数据接入、清洗、血缘，交付形态为私有化部署。"</data>
+  <data key="d2">chunk-2bd53eff1826107014dcf9d9390da30b&lt;SEP&gt;chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+</node>
+<node id="&quot;星云边缘盒子 E5&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"星云边缘盒子 E5 是软硬一体设备，整机功耗 45W，可在无外网环境下运行 7B 参数模型，适用于军工、能源等离线场景，单台设备支持并发 8 路问答。"&lt;SEP&gt;"星云边缘盒子 E5是边缘计算产品线的代表产品，定位为离线场景推理，交付形态为软硬一体。"</data>
+  <data key="d2">chunk-2bd53eff1826107014dcf9d9390da30b&lt;SEP&gt;chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+</node>
+<node id="&quot;某省级电网公司&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"某省级电网公司是星图知识中台项目的客户，签约合同金额 860.00 万元，项目整合 12 万份规程、检修手册构建统一知识库，上线后一线班组查询规程平均耗时由 11 分钟降至 40 秒。"</data>
+  <data key="d2">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</node>
+<node id="&quot;某三甲医院&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"某三甲医院是临床知识助手项目的客户，合同金额 320.00 万元。"&lt;SEP&gt;"某三甲医院是临床知识助手项目的客户，基于院内诊疗规范构建问答助手，覆盖1,800条临床路径，要求数据不出院内网并采用私有化部署。"&lt;SEP&gt;"某三甲医院是临床知识助手项目的客户，基于院内诊疗规范构建问答助手，覆盖1,800条临床路径，要求数据不出院内网并采用私有化部署。"</data>
+  <data key="d2">chunk-2bd53eff1826107014dcf9d9390da30b&lt;SEP&gt;chunk-cdf9214d22a2312477056d974f479287</data>
+</node>
+<node id="&quot;达梦&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"达梦是国产数据库厂商，其数据库产品在 2024 年度被星链数据中台 V2.6 新增适配。"</data>
+  <data key="d2">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</node>
+<node id="&quot;人大金仓&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"人大金仓是国产数据库厂商，其数据库产品在 2024 年度被星链数据中台 V2.6 新增适配。"</data>
+  <data key="d2">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</node>
+<node id="&quot;星图&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"星图是一个提供文档检索与问答能力的系统/产品，支持向量检索、关键词检索、幻觉校验、答案溯源、多租户隔离等功能，并提供 Docker Compose 与离线安装包两种本地化部署方式，最低配置为 8 核 16G。"&lt;SEP&gt;"星图是提供知识中台/检索产品的产品线，V3.2 于 2024 年 9 月发布，相较 V3.0 检索召回率提升 18%，平均响应时延从 2.4 秒降至 1.3 秒。"&lt;SEP&gt;"星图是一个提供文档解析、向量检索、关键词检索、幻觉校验、答案溯源、多租户隔离等能力的系统/产品，支持 Docker Compose 与离线安装包两种本地化部署方式，最低配置为 8 核 16G，并规划支持多模态文档与表格问答。"&lt;SEP&gt;"星图是公司的旗舰产品，即星图知识库平台，核心能力包括多格式文档解析、混合检索、答案溯源、幻觉校验和权限隔离。"</data>
+  <data key="d2">chunk-2bd53eff1826107014dcf9d9390da30b&lt;SEP&gt;chunk-3236096f3e38e1f586d8983c4c6e466d&lt;SEP&gt;chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</node>
+<node id="&quot;星链&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"星链是面向数据孤岛场景的数据中台产品线，V2.6 版本提供 46 种数据源连接器，支持增量同步与字段级血缘追踪。"</data>
+  <data key="d2">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</node>
+<node id="&quot;星云&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"星云是提供软硬一体边缘设备的产品线，E5 设备整机功耗 45W，可在无外网环境下运行 7B 参数模型。"</data>
+  <data key="d2">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</node>
+<node id="&quot;知识中台项目&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"知识中台项目是某省级电网公司的建设项目，合同金额 860.00 万元，签约于 2024 年 3 月，建设内容为整合 12 万份规程、检修手册构建统一知识库，项目周期 8 个月（2024 年 3 月至 2024 年 11 月）。"</data>
+  <data key="d2">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</node>
+<node id="&quot;临床知识助手项目&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"临床知识助手项目是2024年6月签约、合同金额320.00万元的项目，基于院内诊疗规范构建问答助手，覆盖1,800条临床路径，采用私有化部署，上线后医生检索用药禁忌时间由平均3分钟降至20秒。"&lt;SEP&gt;"临床知识助手项目是某三甲医院的项目，合同金额 320.00 万元。"&lt;SEP&gt;"临床知识助手项目是2024年6月签约、合同金额320.00万元的项目，基于院内诊疗规范构建问答助手，覆盖1,800条临床路径，采用私有化部署，上线后医生检索用药禁忌的时间由平均3分钟降至20秒。"</data>
+  <data key="d2">chunk-2bd53eff1826107014dcf9d9390da30b&lt;SEP&gt;chunk-cdf9214d22a2312477056d974f479287</data>
+</node>
+<node id="&quot;2024 年 9 月&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"2024 年 9 月是星图 V3.2 的发布时间。"</data>
+  <data key="d2">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</node>
+<node id="&quot;2024 年 3 月&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"2024 年 3 月是某省级电网公司知识中台项目的签约时间及项目起始时间。"</data>
+  <data key="d2">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</node>
+<node id="&quot;2024 年 11 月&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"2024 年 11 月是某省级电网公司知识中台项目的结束时间。"</data>
+  <data key="d2">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</node>
+<node id="&quot;某大型制造集团&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"某大型制造集团是设备运维知识库项目的客户，建设内容涉及设备图纸、故障案例、维修工单的语义检索，上线后设备非计划停机时长同比下降12%。"&lt;SEP&gt;"某大型制造集团是设备运维知识库项目的客户，建设内容涵盖设备图纸、故障案例、维修工单的语义检索，上线后设备非计划停机时长同比下降12%。"</data>
+  <data key="d2">chunk-cdf9214d22a2312477056d974f479287</data>
+</node>
+<node id="&quot;设备运维知识库&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"设备运维知识库是2024年8月签约、合同金额215.00万元的项目，建设内容为设备图纸、故障案例、维修工单的语义检索，上线后设备非计划停机时长同比下降12%。"&lt;SEP&gt;"设备运维知识库是2024年8月签约、合同金额215.00万元的项目，建设设备图纸、故障案例、维修工单的语义检索，上线后设备非计划停机时长同比下降12%。"</data>
+  <data key="d2">chunk-cdf9214d22a2312477056d974f479287</data>
+</node>
+<node id="&quot;V3.0&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"V3.0 是星图于 2023-06 发布的版本，主要变更为引入向量检索并支持 PDF 解析。"&lt;SEP&gt;"V3.0 是星图于 2023-06 发布的版本，主要变更为引入向量检索并支持 PDF 解析。"&lt;SEP&gt;"V3.0是2023-06发布的版本，属于版本演进记录中的一次主要变更。"&lt;SEP&gt;"V3.0是2023-06发布的版本，属于版本演进记录中的一次主要变更。"&lt;SEP&gt;"V3.0是星图知识库平台的早期版本，V3.2相较其检索召回率提升18%。"</data>
+  <data key="d2">chunk-3236096f3e38e1f586d8983c4c6e466d&lt;SEP&gt;chunk-104718f1b5391c5b4a755ef32a079d58&lt;SEP&gt;chunk-cdf9214d22a2312477056d974f479287</data>
+</node>
+<node id="&quot;某三甲医院临床知识助手项目&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"某三甲医院临床知识助手项目合同金额320.00万元，2024年6月签约，基于院内诊疗规范构建问答助手，覆盖1,800条临床路径，要求全部数据不出院内网并采用私有化部署，上线后医生检索用药禁忌的时间由平均3分钟降至20秒。"&lt;SEP&gt;"某三甲医院临床知识助手项目合同金额320.00万元，2024年6月签约，建设内容为基于院内诊疗规范构建问答助手，覆盖1,800条临床路径，合规要求为全部数据不出院内网并采用私有化部署，上线后医生检索用药禁忌的时间由平均3分钟降至20秒。"</data>
+  <data key="d2">chunk-cdf9214d22a2312477056d974f479287</data>
+</node>
+<node id="&quot;某大型制造集团设备运维知识库&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"某大型制造集团设备运维知识库合同金额215.00万元，2024年8月签约，建设内容为设备图纸、故障案例、维修工单的语义检索，上线后设备非计划停机时长同比下降12%。"</data>
+  <data key="d2">chunk-cdf9214d22a2312477056d974f479287</data>
+</node>
+<node id="&quot;某单个项目&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"某单个项目合同金额为860.00万元，文档特别注明该金额为单个项目合同金额，不是公司年度营业收入。"</data>
+  <data key="d2">chunk-cdf9214d22a2312477056d974f479287</data>
+</node>
+<node id="&quot;院内网&quot;">
+  <data key="d0">"LOCATION"</data>
+  <data key="d1">"院内网是某三甲医院临床知识助手项目的合规边界，项目要求全部数据不出院内网。"&lt;SEP&gt;"院内网是某三甲医院临床知识助手项目的部署环境边界，合规要求全部数据不出院内网。"</data>
+  <data key="d2">chunk-cdf9214d22a2312477056d974f479287</data>
+</node>
+<node id="&quot;DOCKER COMPOSE&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"Docker Compose 是星图提供的一种交付/部署方式，用于本地化部署。"</data>
+  <data key="d2">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</node>
+<node id="&quot;V3.1&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"V3.1 是星图于 2023-12 发布的版本，主要变更为增加关键词检索与融合排序。"</data>
+  <data key="d2">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</node>
+<node id="&quot;V3.2&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"V3.2 是星图于 2024-09 发布的版本，主要变更为增加幻觉校验、答案溯源、多租户隔离。"</data>
+  <data key="d2">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</node>
+<node id="&quot;V3.3&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"V3.3 是星图规划于 2025-Q2 发布的版本，计划支持多模态文档与表格问答。"</data>
+  <data key="d2">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</node>
+<node id="&quot;向量检索&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"向量检索是星图 V3.0 引入的核心检索能力，用于支持语义化文档检索。"&lt;SEP&gt;"向量检索是星图 V3.0 引入的核心能力，基于向量化表示进行文档检索。"</data>
+  <data key="d2">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</node>
+<node id="&quot;PDF 解析&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"PDF 解析是星图 V3.0 引入的文档处理能力，用于解析 PDF 格式文档。"&lt;SEP&gt;"PDF 解析是星图 V3.0 引入的能力，用于解析 PDF 文档内容以支持检索。"</data>
+  <data key="d2">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</node>
+<node id="&quot;关键词检索&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"关键词检索是星图 V3.1 增加的能力，与向量检索结合进行融合排序。"</data>
+  <data key="d2">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</node>
+<node id="&quot;融合排序&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"融合排序是星图 V3.1 增加的排序机制，用于融合关键词检索与向量检索结果。"&lt;SEP&gt;"融合排序是星图 V3.1 增加的能力，用于对关键词检索与向量检索结果进行综合排序。"</data>
+  <data key="d2">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</node>
+<node id="&quot;幻觉校验&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"幻觉校验是星图 V3.2 增加的能力，用于判定答案与事实的一致性，在内部 500 条评测集上与人工标注一致率为 87.6%，矛盾类判定召回率为 91.2%。"&lt;SEP&gt;"幻觉校验是星图 V3.2 增加的能力，用于判定答案的事实一致性，内部 500 条评测集上与人工标注一致率为 87.6%，矛盾类判定召回率为 91.2%。"&lt;SEP&gt;"幻觉校验是星图知识库平台的核心能力之一，对生成的每条断言做事实一致性判定，输出可信度分数。"</data>
+  <data key="d2">chunk-3236096f3e38e1f586d8983c4c6e466d&lt;SEP&gt;chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</node>
+<node id="&quot;答案溯源&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"答案溯源是星图 V3.2 增加的能力，用于追溯答案来源。"&lt;SEP&gt;"答案溯源是星图知识库平台的核心能力之一，每条回答标注引用片段与原文位置，支持点击回跳。"</data>
+  <data key="d2">chunk-3236096f3e38e1f586d8983c4c6e466d&lt;SEP&gt;chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</node>
+<node id="&quot;多租户隔离&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"多租户隔离是星图 V3.2 增加的能力，用于隔离不同租户的数据与资源。"</data>
+  <data key="d2">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</node>
+<node id="&quot;多模态文档&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"多模态文档是星图 V3.3 规划支持的能力，用于处理多种模态的文档内容。"</data>
+  <data key="d2">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</node>
+<node id="&quot;表格问答&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"表格问答是星图 V3.3 规划支持的能力，用于针对表格内容进行问答。"&lt;SEP&gt;"表格问答是星图 V3.3 规划支持的能力，用于针对表格数据进行问答。"</data>
+  <data key="d2">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</node>
+<node id="&quot;离线安装包&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"离线安装包是星图提供的一种交付/部署方式，用于本地化部署。"&lt;SEP&gt;"离线安装包是星图提供的一种交付方式，用于无网络环境下的本地化部署。"</data>
+  <data key="d2">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</node>
+<node id="&quot;GPU&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"GPU 是星图的可选硬件，检索与解析不需要 GPU，本地大模型推理建议至少 1 张 24G 显存加速卡。"&lt;SEP&gt;"GPU 是硬件加速资源，检索与解析不需要 GPU，本地大模型推理建议至少 1 张 24G 显存加速卡，仅调用外部 API 时纯 CPU 环境即可运行。"</data>
+  <data key="d2">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</node>
+<node id="&quot;外部 API&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"外部 API 是星图可调用的外部模型接口，仅调用外部 API 时纯 CPU 环境即可运行。"&lt;SEP&gt;"外部 API 是星图可调用的外部模型服务接口，仅调用外部 API 时纯 CPU 环境即可运行。"</data>
+  <data key="d2">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</node>
+<node id="&quot;2025年3月18日&quot;">
+  <data key="d2">chunk-bb3180e62aff3907db6485df7fca69bc</data>
+  <data key="d1">"财务管理部于2025年3月18日编制了2024年度经营情况说明文档。"</data>
+  <data key="d0">"UNKNOWN"</data>
+</node>
+<node id="&quot;产品部&quot;">
+  <data key="d2">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+  <data key="d1">"产品部是星辰科技股份有限公司的编制部门，负责编制产品体系与客户案例汇编文档。"&lt;SEP&gt;"产品部是星辰科技股份有限公司的编制部门，负责编制公司的产品体系与客户案例汇编文档。"</data>
+  <data key="d0">"ORGANIZATION"</data>
+</node>
+<node id="&quot;星图知识库平台 V3.2&quot;">
+  <data key="d2">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+  <data key="d1">"星图知识库平台 V3.2是公司的旗舰产品，于2024年9月发布，核心能力包括多格式文档解析、混合检索、答案溯源、幻觉校验和权限隔离，相较V3.0版本检索召回率提升18%。"&lt;SEP&gt;"星图知识库平台 V3.2是星辰科技股份有限公司知识智能产品线的旗舰产品。"</data>
+  <data key="d0">"EVENT"</data>
+</node>
+<node id="&quot;多格式文档解析&quot;">
+  <data key="d2">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+  <data key="d1">"多格式文档解析是星图知识库平台 V3.2的核心能力之一。"&lt;SEP&gt;"多格式文档解析是星图知识库平台的核心能力之一，支持PDF、Word、PPT、Excel、Markdown、HTML等12种格式。"</data>
+  <data key="d0">"EVENT"</data>
+</node>
+<node id="&quot;混合检索&quot;">
+  <data key="d2">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+  <data key="d1">"混合检索是星图知识库平台 V3.2的核心能力之一。"&lt;SEP&gt;"混合检索是星图知识库平台的核心能力之一，采用向量检索加关键词检索，并使用RRF（倒数排名融合）合并两路结果。"</data>
+  <data key="d0">"EVENT"</data>
+</node>
+<node id="&quot;权限隔离&quot;">
+  <data key="d2">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+  <data key="d1">"权限隔离是星图知识库平台 V3.2的核心能力之一。"&lt;SEP&gt;"权限隔离是星图知识库平台的核心能力之一，支持多租户、知识库级、文档级三层权限。"</data>
+  <data key="d0">"EVENT"</data>
+</node>
+<node id="&quot;RRF（倒数排名融合）&quot;">
+  <data key="d2">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+  <data key="d1">"RRF（倒数排名融合）是星图知识库平台混合检索中用于合并向量检索与关键词检索两路结果的方法。"&lt;SEP&gt;"混合检索采用RRF（倒数排名融合）来合并向量检索与关键词检索两路结果。"</data>
+  <data key="d0">"EVENT"</data>
+</node>
+<node id="&quot;V3.0 版本&quot;">
+  <data key="d2">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+  <data key="d1">"星图知识库平台 V3.2是V3.0版本的升级版本，检索召回率提升18%。"</data>
+  <data key="d0">"UNKNOWN"</data>
+</node>
+<node id="&quot;知识智能&quot;">
+  <data key="d2">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+  <data key="d1">"知识智能产品线的代表产品是星图知识库平台 V3.2。"&lt;SEP&gt;"知识智能是公司三条产品线之一，代表产品为星图知识库平台 V3.2，定位为企业知识库与智能问答，交付形态为私有化部署/SaaS。"</data>
+  <data key="d0">"EVENT"</data>
+</node>
+<node id="&quot;数据治理&quot;">
+  <data key="d2">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+  <data key="d1">"数据治理产品线的代表产品是星链数据中台 V2.6。"&lt;SEP&gt;"数据治理是公司三条产品线之一，代表产品为星链数据中台 V2.6，定位为数据接入、清洗、血缘，交付形态为私有化部署。"</data>
+  <data key="d0">"EVENT"</data>
+</node>
+<node id="&quot;边缘计算&quot;">
+  <data key="d2">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+  <data key="d1">"边缘计算产品线的代表产品是星云边缘盒子 E5。"&lt;SEP&gt;"边缘计算是公司三条产品线之一，代表产品为星云边缘盒子 E5，定位为离线场景推理，交付形态为软硬一体。"</data>
+  <data key="d0">"EVENT"</data>
+</node>
+<node id="&quot;2023年离职&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"2023年年度离职率为15.2%，高于2024年的11.7%，用于对比人员流动变化趋势。"</data>
+  <data key="d2">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</node>
+<node id="&quot;客户&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"客户是公司收入的来源，2024年度前五大客户收入合计4,320.00万元，占营业收入的36.0%，存在客户集中度风险。"</data>
+  <data key="d2">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</node>
+<node id="&quot;860.00万元项目&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"860.00万元项目是文档中提到的单个项目，其合同金额为860.00万元，文档特别注明该金额不是公司年度营业收入。"</data>
+  <data key="d2">chunk-cdf9214d22a2312477056d974f479287</data>
+</node>
+<node id="&quot;A10&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"A10是技术指标与性能基线测试条件中使用的单卡型号，测试环境为16核64G、单卡A10。"</data>
+  <data key="d2">chunk-cdf9214d22a2312477056d974f479287</data>
+</node>
+<node id="&quot;本地化部署&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"本地化部署是星图支持的一种部署模式，提供 Docker Compose 与离线安装包两种交付方式，最低配置为 8 核 16G。"</data>
+  <data key="d2">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</node>
+<node id="&quot;本地大模型推理&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"本地大模型推理是星图的可选能力，建议至少 1 张 24G 显存加速卡。"</data>
+  <data key="d2">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</node>
+<node id="&quot;内部 500 条评测集&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"内部 500 条评测集是用于评测幻觉校验准确率的数据集，事实一致性判定与人工标注一致率为 87.6%。"</data>
+  <data key="d2">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</node>
+<node id="华中">
+  <data key="d0">LOCATION</data>
+  <data key="d1">华中是公司销售和客户成功业务的区域，属于公司在国内的常设机构所在地之一。</data>
+  <data key="d2">chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="西安">
+  <data key="d0">LOCATION</data>
+  <data key="d1">西安是公司设有常驻销售代表的城市，但仅有1至2人且不设办公场所，不计入分支机构数量。</data>
+  <data key="d2">chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="杭州">
+  <data key="d0">LOCATION</data>
+  <data key="d1">杭州是公司设有常驻销售代表的城市，但仅有1至2人且不设办公场所，不计入分支机构数量。</data>
+  <data key="d2">chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="北京总部">
+  <data key="d0">LOCATION</data>
+  <data key="d1">北京总部是公司的总部所在地，研发部位于5层，运维部位于6层。</data>
+  <data key="d2">chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="成都研发分中心">
+  <data key="d0">ORGANIZATION</data>
+  <data key="d1">成都研发分中心是隶属研发部管理的研发机构，单独核算31人，不计入研发部25人编制。</data>
+  <data key="d2">chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="研发部">
+  <data key="d0">ORGANIZATION</data>
+  <data key="d1">研发部是公司一级部门，负责核心产品研发和算法研究，编制25人，负责人为李四，办公地点在北京总部5层。</data>
+  <data key="d2">chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="产品部">
+  <data key="d0">ORGANIZATION</data>
+  <data key="d1">产品部是公司一级部门，负责产品规划和需求管理，编制12人，负责人为吴倩。</data>
+  <data key="d2">chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="测试部">
+  <data key="d0">ORGANIZATION</data>
+  <data key="d1">测试部是公司一级部门，负责质量保障和自动化测试，编制14人，负责人为郑凯。</data>
+  <data key="d2">chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="运维部">
+  <data key="d0">ORGANIZATION</data>
+  <data key="d1">运维部是公司一级部门，负责基础设施和线上稳定性，编制18人，负责人为王五，办公地点在北京总部6层。</data>
+  <data key="d2">chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="销售部">
+  <data key="d0">ORGANIZATION</data>
+  <data key="d1">销售部是公司一级部门，负责全国销售，编制96人，负责人为赵敏。</data>
+  <data key="d2">chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="交付部">
+  <data key="d0">ORGANIZATION</data>
+  <data key="d1">交付部是公司一级部门，负责项目实施和客户培训，编制62人，负责人为周涛。</data>
+  <data key="d2">chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="市场部">
+  <data key="d0">ORGANIZATION</data>
+  <data key="d1">市场部是公司一级部门，负责品牌和市场活动，编制9人，负责人为冯雪。</data>
+  <data key="d2">chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="人力资源部">
+  <data key="d0">ORGANIZATION</data>
+  <data key="d1">人力资源部是公司一级部门，负责招聘、薪酬和组织发展，编制11人，负责人为何静。</data>
+  <data key="d2">chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="李四">
+  <data key="d0">PERSON</data>
+  <data key="d1">李四是研发部负责人，管理25人编制，办公地点在北京总部5层。</data>
+  <data key="d2">chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="吴倩">
+  <data key="d0">PERSON</data>
+  <data key="d1">吴倩是产品部负责人，管理12人编制。</data>
+  <data key="d2">chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="郑凯">
+  <data key="d0">PERSON</data>
+  <data key="d1">郑凯是测试部负责人，管理14人编制。</data>
+  <data key="d2">chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="王五">
+  <data key="d0">PERSON</data>
+  <data key="d1">王五是运维部负责人，管理18人编制，办公地点在北京总部6层。</data>
+  <data key="d2">chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="赵敏">
+  <data key="d0">PERSON</data>
+  <data key="d1">赵敏是销售部负责人，管理96人编制，负责全国销售。</data>
+  <data key="d2">chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="周涛">
+  <data key="d0">PERSON</data>
+  <data key="d1">周涛是交付部负责人，管理62人编制，负责项目实施和客户培训。</data>
+  <data key="d2">chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="冯雪">
+  <data key="d0">PERSON</data>
+  <data key="d1">冯雪是市场部负责人，管理9人编制，负责品牌和市场活动。</data>
+  <data key="d2">chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="何静">
+  <data key="d0">PERSON</data>
+  <data key="d1">何静是人力资源部负责人，管理11人编制，负责招聘、薪酬和组织发展。</data>
+  <data key="d2">chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="孙丽">
+  <data key="d0">PERSON</data>
+  <data key="d1">孙丽是财务管理部负责人，管理13人编制，负责核算、预算和资金。</data>
+  <data key="d2">chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="公司">
+  <data key="d0">ORGANIZATION</data>
+  <data key="d1">公司是文本描述的主体组织，在国内多个城市设有常设机构，共设9个一级部门，并管理研发分中心及销售代表。</data>
+  <data key="d2">chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="客户成功">
+  <data key="d0">ORGANIZATION</data>
+  <data key="d1">客户成功是与华中销售并列的业务职能，属于公司在华中区域的常设机构业务范围。</data>
+  <data key="d2">chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="深圳">
+  <data key="d0">LOCATION</data>
+  <data key="d1">深圳是公司在国内的常设机构所在地之一（根据"上述5个城市"的表述推断，与华中等地并列）。</data>
+  <data key="d2">chunk-f03044b12ab6459a386282987af4f49e</data>
+</node>
+<node id="&quot;研发部&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"研发部是公司核心部门之一，实行部门负责人—技术主管—工程师三级汇报体系，下设平台组、算法组、数据组、前端组四个技术组，负责人为李四，向分管研发副总经理汇报。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;运维部&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"运维部是独立于研发部的部门，实行部门负责人—值班经理—运维工程师三级汇报体系，下设基础设施组、SRE组、安全组，负责人为王五，向分管研发副总经理汇报并虚线汇报至总经理。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;成都研发分中心&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"成都研发分中心隶属研发部管理，但不计入研发部25人编制，单独核算31人，位于成都。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;人力资源部&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"人力资源部是负责维护文件并管理年度部门编制调整的部门。"&lt;SEP&gt;"人力资源部负责维护本文件，部门编制随年度预算调整，最新版本以OA系统发布为准。"</data>
+  <data key="d2">chunk-f5467d3549bea7afb078eea0f1f0cb68&lt;SEP&gt;chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;李四&quot;">
+  <data key="d0">"PERSON"</data>
+  <data key="d1">"李四是研发部负责人，向分管研发副总经理汇报，管理四个技术组的技术主管。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;王五&quot;">
+  <data key="d0">"PERSON"</data>
+  <data key="d1">"王五是运维部负责人，向分管研发副总经理汇报，并虚线汇报至总经理。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;分管研发副总经理&quot;">
+  <data key="d0">"PERSON"</data>
+  <data key="d1">"分管研发副总经理是研发部和运维部负责人的共同上级，负责分管研发相关工作。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;总经理&quot;">
+  <data key="d0">"PERSON"</data>
+  <data key="d1">"总经理是运维部负责人王五虚线汇报的对象，处于公司管理层级顶端。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;平台组&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"平台组是研发部下设技术组之一，共8人，设技术主管1名，向李四汇报。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;算法组&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"算法组是研发部下设技术组之一，共7人，设技术主管1名，向李四汇报。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;数据组&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"数据组是研发部下设技术组之一，共6人，设技术主管1名，向李四汇报。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;前端组&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"前端组是研发部下设技术组之一，共4人，设技术主管1名，向李四汇报。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;基础设施组&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"基础设施组是运维部下设小组之一，共9人。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;SRE组&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"SRE组是运维部下设小组之一，共6人。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;安全组&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"安全组是运维部下设小组之一，共3人。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;北京&quot;">
+  <data key="d0">"LOCATION"</data>
+  <data key="d1">"北京是在册人数214人的城市，含总部各职能部门。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;上海&quot;">
+  <data key="d0">"LOCATION"</data>
+  <data key="d1">"上海是在册人数41人的城市，以销售与售前为主。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;深圳&quot;">
+  <data key="d0">"LOCATION"</data>
+  <data key="d1">"深圳是在册人数38人的城市，以销售与硬件集成为主。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;成都&quot;">
+  <data key="d0">"LOCATION"</data>
+  <data key="d1">"成都是在册人数46人的城市，包含研发分中心与交付人员。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;武汉&quot;">
+  <data key="d0">"LOCATION"</data>
+  <data key="d1">"武汉是在册人数11人的城市，以销售与客户成功为主。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;技术主管&quot;">
+  <data key="d0">"PERSON"</data>
+  <data key="d1">"技术主管是研发部各技术组的负责人，每组设1名，向研发部负责人李四汇报，是三级汇报体系的中间层级。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;值班经理&quot;">
+  <data key="d0">"PERSON"</data>
+  <data key="d1">"值班经理是运维部三级汇报体系的中间层级，向运维部负责人王五汇报，管理运维工程师。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;工程师&quot;">
+  <data key="d0">"PERSON"</data>
+  <data key="d1">"工程师是研发部三级汇报体系的基层层级，向技术主管汇报。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;运维工程师&quot;">
+  <data key="d0">"PERSON"</data>
+  <data key="d1">"运维工程师是运维部三级汇报体系的基层层级，向值班经理汇报。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;销售&quot;">
+  <data key="d0">"PERSON"</data>
+  <data key="d1">"销售人员主要分布在上海、深圳、武汉等城市，是分支机构人员的重要组成部分。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;售前&quot;">
+  <data key="d0">"PERSON"</data>
+  <data key="d1">"售前人员主要分布在上海，以销售与售前工作为主。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;客户成功&quot;">
+  <data key="d0">"PERSON"</data>
+  <data key="d1">"客户成功人员主要分布在武汉，负责客户成功相关工作。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;交付&quot;">
+  <data key="d0">"PERSON"</data>
+  <data key="d1">"交付人员分布在成都，与研发分中心共同构成成都46名在册人员。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;OA系统&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"OA系统是文件最新版本的发布平台，部门编制信息以OA系统发布为准。"</data>
+  <data key="d2">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</node>
+<node id="&quot;OA 系统&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"OA 系统是用于发布最新文件版本的办公自动化系统平台。"</data>
+  <data key="d2">chunk-f5467d3549bea7afb078eea0f1f0cb68</data>
+</node>
+<node id="&quot;年度预算&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"年度预算是触发部门编制调整的年度性事件，部门编制随其变化而调整。"</data>
+  <data key="d2">chunk-f5467d3549bea7afb078eea0f1f0cb68</data>
+</node>
+<node id="&quot;军工&quot;">
+  <data key="d2">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+  <data key="d1">"星云 E5 适用于军工等离线场景，可在无外网环境下运行 7B 参数模型。"</data>
+  <data key="d0">"UNKNOWN"</data>
+</node>
+<node id="&quot;能源&quot;">
+  <data key="d2">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+  <data key="d1">"星云 E5 适用于能源等离线场景，可在无外网环境下运行 7B 参数模型。"</data>
+  <data key="d0">"UNKNOWN"</data>
+</node>
+<node id="&quot;陈志远&quot;">
+  <data key="d2">chunk-1078508d4624d362c64cbfee37e67c88</data>
+  <data key="d1">"陈志远担任星辰科技股份有限公司的总经理，负责公司经营管理。"</data>
+  <data key="d0">"UNKNOWN"</data>
+</node>
+<node id="&quot;赵敏&quot;">
+  <data key="d2">chunk-1078508d4624d362c64cbfee37e67c88</data>
+  <data key="d1">"赵敏担任星辰科技股份有限公司分管销售的副总经理。"</data>
+  <data key="d0">"UNKNOWN"</data>
+</node>
+<node id="&quot;周涛&quot;">
+  <data key="d2">chunk-1078508d4624d362c64cbfee37e67c88</data>
+  <data key="d1">"周涛担任星辰科技股份有限公司分管交付的副总经理。"</data>
+  <data key="d0">"UNKNOWN"</data>
+</node>
+<node id="&quot;孙丽&quot;">
+  <data key="d2">chunk-1078508d4624d362c64cbfee37e67c88</data>
+  <data key="d1">"孙丽担任星辰科技股份有限公司的财务负责人。"</data>
+  <data key="d0">"UNKNOWN"</data>
+</node>
+<node id="&quot;西安&quot;">
+  <data key="d2">chunk-1078508d4624d362c64cbfee37e67c88</data>
+  <data key="d1">"星辰科技股份有限公司在西安仅有常驻销售代表，未设常设机构。"</data>
+  <data key="d0">"UNKNOWN"</data>
+</node>
+<node id="&quot;杭州&quot;">
+  <data key="d2">chunk-1078508d4624d362c64cbfee37e67c88</data>
+  <data key="d1">"星辰科技股份有限公司在杭州仅有常驻销售代表，未设常设机构。"</data>
+  <data key="d0">"UNKNOWN"</data>
+</node>
+<node id="&quot;股东大会&quot;">
+  <data key="d2">chunk-1078508d4624d362c64cbfee37e67c88</data>
+  <data key="d1">"股东大会是星辰科技股份有限公司治理结构中的最高权力机构。"</data>
+  <data key="d0">"UNKNOWN"</data>
+</node>
+<node id="&quot;董事会&quot;">
+  <data key="d2">chunk-1078508d4624d362c64cbfee37e67c88</data>
+  <data key="d1">"董事会是星辰科技股份有限公司的决策机构，负责公司重大决策。"</data>
+  <data key="d0">"UNKNOWN"</data>
+</node>
+<node id="&quot;监事会&quot;">
+  <data key="d2">chunk-1078508d4624d362c64cbfee37e67c88</data>
+  <data key="d1">"监事会是星辰科技股份有限公司的监督机构，负责监督公司运营。"</data>
+  <data key="d0">"UNKNOWN"</data>
+</node>
+<node id="&quot;战略委员会&quot;">
+  <data key="d2">chunk-1078508d4624d362c64cbfee37e67c88</data>
+  <data key="d1">"战略委员会是董事会下设的专门委员会，负责战略事务。"</data>
+  <data key="d0">"UNKNOWN"</data>
+</node>
+<node id="&quot;审计委员会&quot;">
+  <data key="d2">chunk-1078508d4624d362c64cbfee37e67c88</data>
+  <data key="d1">"审计委员会是董事会下设的专门委员会，负责审计事务。"</data>
+  <data key="d0">"UNKNOWN"</data>
+</node>
+<node id="&quot;薪酬与考核委员会&quot;">
+  <data key="d2">chunk-1078508d4624d362c64cbfee37e67c88</data>
+  <data key="d1">"薪酬与考核委员会是董事会下设的专门委员会，负责薪酬与考核事务。"</data>
+  <data key="d0">"UNKNOWN"</data>
+</node>
+<node id="&quot;经营管理层&quot;">
+  <data key="d2">chunk-1078508d4624d362c64cbfee37e67c88</data>
+  <data key="d1">"经营管理层是星辰科技股份有限公司的执行管理机构，负责日常经营。"</data>
+  <data key="d0">"UNKNOWN"</data>
+</node>
+<node id="&quot;研发&quot;">
+  <data key="d2">chunk-1078508d4624d362c64cbfee37e67c88</data>
+  <data key="d1">"李四作为分管研发的副总经理，负责研发职能领域。"</data>
+  <data key="d0">"UNKNOWN"</data>
+</node>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;北京市海淀区&quot;">
+  <data key="d3">26.0</data>
+  <data key="d4">"星辰科技股份有限公司的注册地为北京市海淀区。"&lt;SEP&gt;"星辰科技股份有限公司的注册地位于北京市海淀区。"</data>
+  <data key="d5">"注册地, 公司属地"&lt;SEP&gt;"注册地, 地理位置"&lt;SEP&gt;"注册登记, 地理位置"</data>
+  <data key="d6">chunk-bb3180e62aff3907db6485df7fca69bc</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;财务管理部&quot;">
+  <data key="d3">23.0</data>
+  <data key="d4">"财务管理部是星辰科技股份有限公司内部负责编制经营情况说明文档的部门。"&lt;SEP&gt;"财务管理部是星辰科技股份有限公司的内部部门，负责编制公司年度经营情况说明。"&lt;SEP&gt;"财务管理部是星辰科技股份有限公司的编制部门，负责编制公司的年度经营情况说明。"</data>
+  <data key="d5">"内部管理, 文档编制"&lt;SEP&gt;"内部管理, 财务报告"</data>
+  <data key="d6">chunk-bb3180e62aff3907db6485df7fca69bc</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;2024年度&quot;">
+  <data key="d3">28.0</data>
+  <data key="d4">"2024年度是星辰科技股份有限公司经营情况说明所涵盖的年度，公司在该年度实现营业收入1.2亿元。"&lt;SEP&gt;"2024年度是星辰科技股份有限公司经营情况说明所涵盖的期间，公司在该年度实现营业收入1.2亿元。"&lt;SEP&gt;"星辰科技股份有限公司在2024年度实现营业收入1.2亿元，同比增长15.0%，完成年度预算目标的102.6%。"</data>
+  <data key="d5">"经营业绩, 年度报告"&lt;SEP&gt;"经营业绩, 财务期间"</data>
+  <data key="d6">chunk-bb3180e62aff3907db6485df7fca69bc</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;B轮融资&quot;">
+  <data key="d3">21.0</data>
+  <data key="d4">"星辰科技股份有限公司于2021年完成B轮融资。"&lt;SEP&gt;"星辰科技股份有限公司于2021年完成B轮融资，为其后续发展提供资金支持。"&lt;SEP&gt;"星辰科技股份有限公司于2021年完成B轮融资，为其后续发展提供资金支持。"</data>
+  <data key="d5">"融资, 资本运作"</data>
+  <data key="d6">chunk-bb3180e62aff3907db6485df7fca69bc</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;股份制改造&quot;">
+  <data key="d3">24.0</data>
+  <data key="d4">"星辰科技股份有限公司于2024年启动股份制改造，推动公司治理结构变革。"&lt;SEP&gt;"星辰科技股份有限公司于2024年启动股份制改造，目前为非上市股份有限公司。"&lt;SEP&gt;"星辰科技股份有限公司于2024年启动股份制改造，推动公司治理结构转型。"</data>
+  <data key="d5">"公司治理, 改制"</data>
+  <data key="d6">chunk-bb3180e62aff3907db6485df7fca69bc</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;软件服务&quot;">
+  <data key="d3">28.0</data>
+  <data key="d4">"软件服务是星辰科技股份有限公司的核心业务板块和主要收入来源。"&lt;SEP&gt;"软件服务是星辰科技股份有限公司的核心业务板块和核心收入来源，2024年贡献收入7800万元。"&lt;SEP&gt;"软件服务是星辰科技股份有限公司的核心业务板块，贡献了65.0%的营业收入。"</data>
+  <data key="d5">"核心业务, 收入来源"&lt;SEP&gt;"核心业务, 收入贡献"</data>
+  <data key="d6">chunk-bb3180e62aff3907db6485df7fca69bc</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;硬件集成&quot;">
+  <data key="d3">22.0</data>
+  <data key="d4">"硬件集成是星辰科技股份有限公司的业务板块之一，2024年贡献25.8%的营业收入。"&lt;SEP&gt;"硬件集成是星辰科技股份有限公司的业务板块之一，2024年贡献收入3100万元。"&lt;SEP&gt;"硬件集成是星辰科技股份有限公司的业务板块之一，贡献一定比例收入。"</data>
+  <data key="d5">"业务板块, 收入构成"&lt;SEP&gt;"业务构成, 收入贡献"</data>
+  <data key="d6">chunk-bb3180e62aff3907db6485df7fca69bc</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;技术服务&quot;">
+  <data key="d3">21.0</data>
+  <data key="d4">"技术服务是星辰科技股份有限公司的业务板块之一，2024年贡献9.2%的营业收入。"&lt;SEP&gt;"技术服务是星辰科技股份有限公司的业务板块之一，2024年贡献收入1100万元。"&lt;SEP&gt;"技术服务是星辰科技股份有限公司的业务板块之一，贡献一定比例收入。"</data>
+  <data key="d5">"业务板块, 收入构成"&lt;SEP&gt;"业务构成, 收入贡献"</data>
+  <data key="d6">chunk-bb3180e62aff3907db6485df7fca69bc</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;2023年度&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"星辰科技股份有限公司2024年度营业收入较2023年度的10435.00万元增长15.0%。"</data>
+  <data key="d5">"同比对比, 业绩增长"</data>
+  <data key="d6">chunk-bb3180e62aff3907db6485df7fca69bc</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;产品部&quot;">
+  <data key="d3">17.0</data>
+  <data key="d4">"产品部是星辰科技股份有限公司的编制部门，负责编制产品体系与客户案例汇编文档。"&lt;SEP&gt;"产品部是星辰科技股份有限公司的编制部门，负责编制公司的产品体系与客户案例汇编文档。"</data>
+  <data key="d5">"组织架构, 文档编制"&lt;SEP&gt;"部门归属, 文档编制"</data>
+  <data key="d6">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;星图知识库平台 V3.2&quot;">
+  <data key="d3">19.0</data>
+  <data key="d4">"星图知识库平台 V3.2是星辰科技股份有限公司知识智能产品线的旗舰产品。"</data>
+  <data key="d5">"产品归属, 旗舰产品"</data>
+  <data key="d6">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;星链数据中台 V2.6&quot;">
+  <data key="d3">17.0</data>
+  <data key="d4">"星链数据中台 V2.6是星辰科技股份有限公司数据治理产品线的代表产品。"</data>
+  <data key="d5">"产品归属, 数据治理"</data>
+  <data key="d6">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;星云边缘盒子 E5&quot;">
+  <data key="d3">17.0</data>
+  <data key="d4">"星云边缘盒子 E5是星辰科技股份有限公司边缘计算产品线的代表产品。"</data>
+  <data key="d5">"产品归属, 边缘计算"</data>
+  <data key="d6">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;知识智能&quot;">
+  <data key="d3">9.0</data>
+  <data key="d4">"知识智能是星辰科技股份有限公司的三条产品线之一。"</data>
+  <data key="d5">"产品线归属"</data>
+  <data key="d6">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;数据治理&quot;">
+  <data key="d3">9.0</data>
+  <data key="d4">"数据治理是星辰科技股份有限公司的三条产品线之一。"</data>
+  <data key="d5">"产品线归属"</data>
+  <data key="d6">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;边缘计算&quot;">
+  <data key="d3">9.0</data>
+  <data key="d4">"边缘计算是星辰科技股份有限公司的三条产品线之一。"</data>
+  <data key="d5">"产品线归属"</data>
+  <data key="d6">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;陈志远&quot;">
+  <data key="d3">9.0</data>
+  <data key="d4">"陈志远担任星辰科技股份有限公司的总经理，负责公司经营管理。"</data>
+  <data key="d5">"公司治理, 经营管理"</data>
+  <data key="d6">chunk-1078508d4624d362c64cbfee37e67c88</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;李四&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"李四担任星辰科技股份有限公司分管研发的副总经理。"</data>
+  <data key="d5">"公司治理, 研发管理"</data>
+  <data key="d6">chunk-1078508d4624d362c64cbfee37e67c88</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;赵敏&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"赵敏担任星辰科技股份有限公司分管销售的副总经理。"</data>
+  <data key="d5">"公司治理, 销售管理"</data>
+  <data key="d6">chunk-1078508d4624d362c64cbfee37e67c88</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;周涛&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"周涛担任星辰科技股份有限公司分管交付的副总经理。"</data>
+  <data key="d5">"公司治理, 交付管理"</data>
+  <data key="d6">chunk-1078508d4624d362c64cbfee37e67c88</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;孙丽&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"孙丽担任星辰科技股份有限公司的财务负责人。"</data>
+  <data key="d5">"公司治理, 财务管理"</data>
+  <data key="d6">chunk-1078508d4624d362c64cbfee37e67c88</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;人力资源部&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"人力资源部是星辰科技股份有限公司的编制部门，负责组织架构与分支机构设置文档。"</data>
+  <data key="d5">"组织管理, 人力资源"</data>
+  <data key="d6">chunk-1078508d4624d362c64cbfee37e67c88</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;北京&quot;">
+  <data key="d3">9.0</data>
+  <data key="d4">"星辰科技股份有限公司总部设在北京，北京承担研发、财务、人力、战略等职能。"</data>
+  <data key="d5">"总部设置, 职能分布"</data>
+  <data key="d6">chunk-1078508d4624d362c64cbfee37e67c88</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;上海&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"星辰科技股份有限公司在上海设有分公司，负责华东销售与售前支持。"</data>
+  <data key="d5">"分支机构, 销售网络"</data>
+  <data key="d6">chunk-1078508d4624d362c64cbfee37e67c88</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;深圳&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"星辰科技股份有限公司在深圳设有分公司，负责华南销售与硬件集成。"</data>
+  <data key="d5">"分支机构, 销售网络"</data>
+  <data key="d6">chunk-1078508d4624d362c64cbfee37e67c88</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;成都&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"星辰科技股份有限公司在成都设有分公司，设有研发分中心与交付中心。"</data>
+  <data key="d5">"分支机构, 研发交付"</data>
+  <data key="d6">chunk-1078508d4624d362c64cbfee37e67c88</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;武汉&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"星辰科技股份有限公司在武汉设有办事处，负责华中销售与客户成功。"</data>
+  <data key="d5">"分支机构, 客户成功"</data>
+  <data key="d6">chunk-1078508d4624d362c64cbfee37e67c88</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;西安&quot;">
+  <data key="d3">4.0</data>
+  <data key="d4">"星辰科技股份有限公司在西安仅有常驻销售代表，未设常设机构。"</data>
+  <data key="d5">"销售覆盖, 非正式机构"</data>
+  <data key="d6">chunk-1078508d4624d362c64cbfee37e67c88</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;杭州&quot;">
+  <data key="d3">4.0</data>
+  <data key="d4">"星辰科技股份有限公司在杭州仅有常驻销售代表，未设常设机构。"</data>
+  <data key="d5">"销售覆盖, 非正式机构"</data>
+  <data key="d6">chunk-1078508d4624d362c64cbfee37e67c88</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;股东大会&quot;">
+  <data key="d3">9.0</data>
+  <data key="d4">"股东大会是星辰科技股份有限公司治理结构中的最高权力机构。"</data>
+  <data key="d5">"公司治理, 权力结构"</data>
+  <data key="d6">chunk-1078508d4624d362c64cbfee37e67c88</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;董事会&quot;">
+  <data key="d3">9.0</data>
+  <data key="d4">"董事会是星辰科技股份有限公司的决策机构，负责公司重大决策。"</data>
+  <data key="d5">"公司治理, 决策管理"</data>
+  <data key="d6">chunk-1078508d4624d362c64cbfee37e67c88</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;监事会&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"监事会是星辰科技股份有限公司的监督机构，负责监督公司运营。"</data>
+  <data key="d5">"公司治理, 监督机制"</data>
+  <data key="d6">chunk-1078508d4624d362c64cbfee37e67c88</data>
+</edge>
+<edge source="&quot;星辰科技股份有限公司&quot;" target="&quot;经营管理层&quot;">
+  <data key="d3">9.0</data>
+  <data key="d4">"经营管理层是星辰科技股份有限公司的执行管理机构，负责日常经营。"</data>
+  <data key="d5">"公司治理, 执行管理"</data>
+  <data key="d6">chunk-1078508d4624d362c64cbfee37e67c88</data>
+</edge>
+<edge source="&quot;财务管理部&quot;" target="&quot;2024年度&quot;">
+  <data key="d3">15.0</data>
+  <data key="d4">"财务管理部编制本说明，其数据来源于经审计的2024年度财务报表。"&lt;SEP&gt;"财务管理部编制本说明，其数据来源于经审计的2024年度财务报表及人力资源系统导出记录。"</data>
+  <data key="d5">"数据编制, 财务报告"</data>
+  <data key="d6">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</edge>
+<edge source="&quot;财务管理部&quot;" target="&quot;核心技术岗位关键人员&quot;">
+  <data key="d3">5.0</data>
+  <data key="d4">"核心技术岗位关键人员的信息由人力资源系统导出记录提供，而该记录由财务管理部用于编制本说明。"</data>
+  <data key="d5">"数据来源, 人力资源管理"</data>
+  <data key="d6">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</edge>
+<edge source="&quot;财务管理部&quot;" target="&quot;人力资源系统&quot;">
+  <data key="d3">12.0</data>
+  <data key="d4">"人力资源系统导出记录为财务管理部编制本说明提供数据来源。"&lt;SEP&gt;"财务管理部编制本说明，数据部分来源于人力资源系统导出记录。"</data>
+  <data key="d5">"数据来源, 系统记录"&lt;SEP&gt;"数据来源, 部门协作"</data>
+  <data key="d6">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</edge>
+<edge source="&quot;财务管理部&quot;" target="&quot;2025年3月18日&quot;">
+  <data key="d3">6.0</data>
+  <data key="d4">"财务管理部于2025年3月18日编制了2024年度经营情况说明文档。"</data>
+  <data key="d5">"文档编制, 时间节点"</data>
+  <data key="d6">chunk-bb3180e62aff3907db6485df7fca69bc</data>
+</edge>
+<edge source="&quot;2024年度&quot;" target="&quot;公司&quot;">
+  <data key="d3">24.0</data>
+  <data key="d4">"2024年度是公司财务与人员数据的报告期间，公司在该期间披露了经营成果与人员结构。"&lt;SEP&gt;"2024年度是公司财务数据的核算年度，涵盖其营业收入、成本费用与净利润等经营成果。"&lt;SEP&gt;"公司在该会计期间实现营业收入12,000.00万元和净利润1,584.00万元。"</data>
+  <data key="d5">"报告期间, 财务披露"&lt;SEP&gt;"财务报告, 会计期间"&lt;SEP&gt;"财务核算, 经营周期"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963</data>
+</edge>
+<edge source="&quot;2024年度&quot;" target="&quot;2023年度&quot;">
+  <data key="d3">23.0</data>
+  <data key="d4">"2023年度与2024年度为上年同期与当前年度的对比关系，用于防止年度数据混淆，营业收入、员工数、净利润等指标均有变化。"&lt;SEP&gt;"2023年度与2024年度为上年同期与本年度的对比关系，用于防止年度数据混淆，营业收入、员工数、净利润等指标均有变化。"&lt;SEP&gt;"2023年度数据作为上年同期数据与2024年度进行对比，用于防止年度数据混淆。"</data>
+  <data key="d5">"年度对比, 数据备查"&lt;SEP&gt;"年度对比, 数据核对"</data>
+  <data key="d6">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</edge>
+<edge source="&quot;2024年度&quot;" target="&quot;营业收入&quot;">
+  <data key="d3">18.0</data>
+  <data key="d4">"2024年度营业收入为12,000.00万元。"&lt;SEP&gt;"营业收入是2024年度公司实现的核心财务指标，合计12,000.00万元。"</data>
+  <data key="d5">"财务指标, 年度业绩"&lt;SEP&gt;"财务期间, 经营成果"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963&lt;SEP&gt;chunk-c80c73d69400667827e0eaa145bad5df</data>
+</edge>
+<edge source="&quot;2024年度&quot;" target="&quot;软件服务收入&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"2024年度软件服务收入为7,800.00万元，占比65.0%。"</data>
+  <data key="d5">"财务指标, 业务结构"</data>
+  <data key="d6">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</edge>
+<edge source="&quot;2024年度&quot;" target="&quot;净利润&quot;">
+  <data key="d3">17.0</data>
+  <data key="d4">"2024年度净利润为1,584.00万元。"&lt;SEP&gt;"净利润是2024年度公司实现的经营成果，金额1,584.00万元。"</data>
+  <data key="d5">"财务指标, 盈利能力"&lt;SEP&gt;"财务期间, 经营成果"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963&lt;SEP&gt;chunk-c80c73d69400667827e0eaa145bad5df</data>
+</edge>
+<edge source="&quot;2024年度&quot;" target="&quot;在册员工&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"2024年度在册员工为350人。"</data>
+  <data key="d5">"人力指标, 人员规模"</data>
+  <data key="d6">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</edge>
+<edge source="&quot;2024年度&quot;" target="&quot;技术人员&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"2024年度技术人员为140人。"</data>
+  <data key="d5">"人力指标, 技术力量"</data>
+  <data key="d6">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</edge>
+<edge source="&quot;2024年度&quot;" target="&quot;客户集中度风险&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"2024年度前五大客户收入占比高，构成客户集中度风险。"</data>
+  <data key="d5">"风险披露, 客户结构"</data>
+  <data key="d6">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</edge>
+<edge source="&quot;2024年度&quot;" target="&quot;前五大客户&quot;">
+  <data key="d3">22.0</data>
+  <data key="d4">"前五大客户在2024年度贡献收入合计4,320.00万元，占营业收入的36.0%。"&lt;SEP&gt;"前五大客户在2024年度贡献收入合计4,320.00万元，构成客户集中度风险。"&lt;SEP&gt;"前五大客户的收入数据属于2024年度，占该年度营业收入的36.0%。"</data>
+  <data key="d5">"收入贡献, 客户集中度"&lt;SEP&gt;"收入贡献, 客户集中度风险"&lt;SEP&gt;"财务数据归属, 客户集中度"</data>
+  <data key="d6">chunk-2a4ceb10e82007978998ab3467e31cfc&lt;SEP&gt;chunk-c80c73d69400667827e0eaa145bad5df</data>
+</edge>
+<edge source="&quot;2024年度&quot;" target="&quot;应收账款&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"应收账款期末余额属于2024年度财务数据，占该年度营业收入的32.2%。"</data>
+  <data key="d5">"财务数据归属, 应收账款风险"</data>
+  <data key="d6">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</edge>
+<edge source="&quot;2024年度&quot;" target="&quot;2023年末&quot;">
+  <data key="d3">6.0</data>
+  <data key="d4">"2024年度与2023年末在员工人数上形成对比，员工总数由312人增至350人。"</data>
+  <data key="d5">"人员增长, 年度对比"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963</data>
+</edge>
+<edge source="&quot;2024年度&quot;" target="&quot;2024年12月31日&quot;">
+  <data key="d3">6.0</data>
+  <data key="d4">"2024年12月31日为2024年度末的统计时点，反映该年度结束时的人员结构状况。"</data>
+  <data key="d5">"年度末统计, 时间对应"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963</data>
+</edge>
+<edge source="&quot;2024年度&quot;" target="&quot;核心技术岗位关键人员&quot;">
+  <data key="d3">6.0</data>
+  <data key="d4">"核心技术岗位关键人员的相关记录来源于2024年度人力资源系统导出记录，其流失风险影响项目交付。"</data>
+  <data key="d5">"人力资源, 风险管理"</data>
+  <data key="d6">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</edge>
+<edge source="&quot;知识库平台&quot;" target="&quot;软件服务&quot;">
+  <data key="d3">24.0</data>
+  <data key="d4">"知识库平台是软件服务板块下的产品线之一。"</data>
+  <data key="d5">"产品线, 业务构成"&lt;SEP&gt;"产品线归属, 业务构成"</data>
+  <data key="d6">chunk-bb3180e62aff3907db6485df7fca69bc</data>
+</edge>
+<edge source="&quot;检索增强生成（RAG）中间件&quot;" target="&quot;软件服务&quot;">
+  <data key="d3">24.0</data>
+  <data key="d4">"检索增强生成（RAG）中间件是软件服务板块下的产品线之一。"</data>
+  <data key="d5">"产品线, 业务构成"&lt;SEP&gt;"产品线归属, 业务构成"</data>
+  <data key="d6">chunk-bb3180e62aff3907db6485df7fca69bc</data>
+</edge>
+<edge source="&quot;数据治理工具&quot;" target="&quot;软件服务&quot;">
+  <data key="d3">24.0</data>
+  <data key="d4">"数据治理工具是软件服务板块下的产品线之一。"</data>
+  <data key="d5">"产品线, 业务构成"&lt;SEP&gt;"产品线归属, 业务构成"</data>
+  <data key="d6">chunk-bb3180e62aff3907db6485df7fca69bc</data>
+</edge>
+<edge source="&quot;软件服务&quot;" target="&quot;公司&quot;">
+  <data key="d3">27.0</data>
+  <data key="d4">"软件服务是公司的主要收入来源，占营业收入65%，是公司收入结构优化的核心业务。"&lt;SEP&gt;"软件服务是公司营业收入的主要来源，占营收比重65%，是公司收入结构优化的核心业务。"&lt;SEP&gt;"软件服务是公司营业收入的主要来源，占营业收入65%，直接推动公司收入结构优化。"</data>
+  <data key="d5">"收入结构, 核心业务"&lt;SEP&gt;"核心业务, 收入贡献"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963</data>
+</edge>
+<edge source="&quot;软件服务&quot;" target="&quot;硬件集成&quot;">
+  <data key="d3">5.0</data>
+  <data key="d4">"软件服务与硬件集成同属公司业务构成，二者毛利率差异显著，共同影响公司综合毛利率。"</data>
+  <data key="d5">"业务对比, 毛利率差异"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963</data>
+</edge>
+<edge source="&quot;软件服务&quot;" target="&quot;技术服务&quot;">
+  <data key="d3">5.0</data>
+  <data key="d4">"软件服务与技术服务均为公司业务板块，共同构成公司收入结构并影响综合毛利率。"</data>
+  <data key="d5">"业务构成, 收入结构"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963</data>
+</edge>
+<edge source="&quot;软件服务&quot;" target="&quot;研发费用&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"软件服务的高毛利率与公司持续投入研发费用相关，研发投入支撑软件服务业务发展。"</data>
+  <data key="d5">"业务支撑, 研发驱动"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963</data>
+</edge>
+<edge source="&quot;硬件集成&quot;" target="&quot;公司&quot;">
+  <data key="d3">18.0</data>
+  <data key="d4">"硬件集成是公司业务之一，毛利率18.9%，为公司贡献收入。"&lt;SEP&gt;"硬件集成是公司经营的业务板块之一，为公司贡献部分营业收入。"&lt;SEP&gt;"硬件集成是公司业务板块之一，为公司贡献部分营业收入，但毛利率较低。"</data>
+  <data key="d5">"业务板块, 收入构成"&lt;SEP&gt;"业务构成, 收入来源"&lt;SEP&gt;"业务构成, 收入贡献"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963</data>
+</edge>
+<edge source="&quot;硬件集成&quot;" target="&quot;深圳&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"深圳在册38人以销售与硬件集成为主，硬件集成人员是深圳分支机构的重要构成。"</data>
+  <data key="d5">"人员分布, 业务职能"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;技术服务&quot;" target="&quot;公司&quot;">
+  <data key="d3">18.0</data>
+  <data key="d4">"技术服务是公司业务之一，收入1,100.00万元，毛利率42.5%。"&lt;SEP&gt;"技术服务是公司经营的业务板块之一，为公司贡献营业收入并具有较高毛利率。"&lt;SEP&gt;"技术服务是公司业务板块之一，为公司贡献营业收入1,100.00万元。"</data>
+  <data key="d5">"业务板块, 收入构成"&lt;SEP&gt;"业务构成, 收入来源"&lt;SEP&gt;"业务构成, 收入贡献"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963</data>
+</edge>
+<edge source="&quot;北京总部&quot;" target="&quot;企业级智能计算实验室&quot;">
+  <data key="d3">27.0</data>
+  <data key="d4">"企业级智能计算实验室位于北京总部内，是总部的重要研发基础设施。"&lt;SEP&gt;"企业级智能计算实验室位于北京总部，是公司研发基础设施的核心组成部分。"&lt;SEP&gt;"企业级智能计算实验室位于北京总部，是总部的重要研发基础设施。"</data>
+  <data key="d5">"地理位置, 研发基础设施"&lt;SEP&gt;"空间归属, 基础设施布局"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;企业级智能计算实验室&quot;" target="&quot;技术人员&quot;">
+  <data key="d3">23.0</data>
+  <data key="d4">"技术人员中的算法与数据、后端开发、前端与客户端、测试与质量等方向的人员，支撑实验室的模型训练、数据预处理、分布式存储与网络仿真等工作。"&lt;SEP&gt;"技术人员依托实验室的高性能计算节点开展算法验证、模型训练与性能压测等工作。"&lt;SEP&gt;"技术人员中的算法与数据、后端开发等方向人员依托企业级智能计算实验室的高性能计算节点开展模型训练与研发工作。"</data>
+  <data key="d5">"技术研发, 基础设施支撑"&lt;SEP&gt;"研发协作, 技术支撑"&lt;SEP&gt;"研发支撑, 基础设施"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;企业级智能计算实验室&quot;" target="&quot;算法验证区&quot;">
+  <data key="d3">24.0</data>
+  <data key="d4">"算法验证区是企业级智能计算实验室划分的三个功能区域之一。"&lt;SEP&gt;"算法验证区是企业级智能计算实验室划分的三个功能区域之一。"&lt;SEP&gt;"算法验证区是实验室划分的三个功能区域之一。"</data>
+  <data key="d5">"功能分区, 基础设施布局"&lt;SEP&gt;"功能分区, 研发基础设施"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;企业级智能计算实验室&quot;" target="&quot;性能压测区&quot;">
+  <data key="d3">24.0</data>
+  <data key="d4">"性能压测区是企业级智能计算实验室划分的三个功能区域之一。"&lt;SEP&gt;"性能压测区是企业级智能计算实验室划分的三个功能区域之一。"&lt;SEP&gt;"性能压测区是实验室划分的三个功能区域之一。"</data>
+  <data key="d5">"功能分区, 基础设施布局"&lt;SEP&gt;"功能分区, 研发基础设施"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;企业级智能计算实验室&quot;" target="&quot;可靠性试验区&quot;">
+  <data key="d3">24.0</data>
+  <data key="d4">"可靠性试验区是企业级智能计算实验室划分的三个功能区域之一。"&lt;SEP&gt;"可靠性试验区是企业级智能计算实验室划分的三个功能区域之一。"&lt;SEP&gt;"可靠性试验区是实验室划分的三个功能区域之一。"</data>
+  <data key="d5">"功能分区, 基础设施布局"&lt;SEP&gt;"功能分区, 研发基础设施"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;企业级智能计算实验室&quot;" target="&quot;GPU计算节点&quot;">
+  <data key="d3">26.0</data>
+  <data key="d4">"GPU计算节点共48台，是企业级智能计算实验室120台高性能计算节点的组成部分，用于模型训练、微调、推理压测。"&lt;SEP&gt;"GPU计算节点是企业级智能计算实验室120台高性能计算节点的组成部分，共48台，用于模型训练、微调、推理压测。"&lt;SEP&gt;"实验室配备48台GPU计算节点，用于模型训练、微调与推理压测。"</data>
+  <data key="d5">"计算资源, 研发基础设施"&lt;SEP&gt;"计算资源, 设备配置"&lt;SEP&gt;"设备配置, 计算能力"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;企业级智能计算实验室&quot;" target="&quot;CPU计算节点&quot;">
+  <data key="d3">25.0</data>
+  <data key="d4">"CPU计算节点共56台，是企业级智能计算实验室高性能计算节点的组成部分，用于数据预处理、批处理任务。"&lt;SEP&gt;"CPU计算节点是企业级智能计算实验室120台高性能计算节点的组成部分，共56台，用于数据预处理、批处理任务。"&lt;SEP&gt;"实验室配备56台CPU计算节点，用于数据预处理与批处理任务。"</data>
+  <data key="d5">"计算资源, 研发基础设施"&lt;SEP&gt;"计算资源, 设备配置"&lt;SEP&gt;"设备配置, 计算能力"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;企业级智能计算实验室&quot;" target="&quot;存储与网络节点&quot;">
+  <data key="d3">25.0</data>
+  <data key="d4">"存储与网络节点共16台，是企业级智能计算实验室高性能计算节点的组成部分，用于分布式存储、网络仿真。"&lt;SEP&gt;"存储与网络节点是企业级智能计算实验室120台高性能计算节点的组成部分，共16台，用于分布式存储、网络仿真。"&lt;SEP&gt;"实验室配备16台存储与网络节点，用于分布式存储与网络仿真。"</data>
+  <data key="d5">"存储资源, 设备配置"&lt;SEP&gt;"计算资源, 研发基础设施"&lt;SEP&gt;"设备配置, 存储网络"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;技术人员&quot;" target="&quot;公司&quot;">
+  <data key="d3">23.0</data>
+  <data key="d4">"公司员工中技术人员共140人，占40.0%，是公司人员结构的主要组成部分。"&lt;SEP&gt;"技术人员是公司员工的重要组成部分，共140人，占40.0%。"&lt;SEP&gt;"技术人员是公司员工队伍的重要组成部分，共140人，占员工总数40.0%。"</data>
+  <data key="d5">"人员结构, 人力资源"&lt;SEP&gt;"人员结构, 技术投入"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963</data>
+</edge>
+<edge source="&quot;技术人员&quot;" target="&quot;销售人员&quot;">
+  <data key="d3">12.0</data>
+  <data key="d4">"技术人员与销售人员同属公司员工队伍，分别承担研发与市场职能，构成公司人员结构的主要部分。"&lt;SEP&gt;"技术人员与销售人员同属公司岗位类别，分别占员工总数的40.0%和27.4%，共同构成公司人员结构的主要部分。"</data>
+  <data key="d5">"人员结构, 职能分工"&lt;SEP&gt;"岗位结构, 人员构成"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;技术人员&quot;" target="&quot;算法与数据方向&quot;">
+  <data key="d3">23.0</data>
+  <data key="d4">"算法与数据方向是技术人员下属的专业方向，共38人。"&lt;SEP&gt;"算法与数据方向是技术人员的细分方向之一，共38人，隶属于技术人员队伍。"&lt;SEP&gt;"算法与数据方向是技术人员队伍中的专业方向之一，共38人。"</data>
+  <data key="d5">"人员构成, 专业分工"&lt;SEP&gt;"岗位细分, 人员构成"&lt;SEP&gt;"岗位细分, 组织构成"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;技术人员&quot;" target="&quot;后端开发&quot;">
+  <data key="d3">23.0</data>
+  <data key="d4">"后端开发是技术人员下属的专业方向，共54人，为技术方向中人数最多。"&lt;SEP&gt;"后端开发是技术人员的细分方向之一，共54人，是技术人员中人数最多的方向。"&lt;SEP&gt;"后端开发是技术人员队伍中的专业方向之一，共54人，为人数最多的方向。"</data>
+  <data key="d5">"人员构成, 专业分工"&lt;SEP&gt;"岗位细分, 人员构成"&lt;SEP&gt;"岗位细分, 组织构成"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;技术人员&quot;" target="&quot;前端与客户端&quot;">
+  <data key="d3">23.0</data>
+  <data key="d4">"前端与客户端是技术人员下属的专业方向，共28人。"&lt;SEP&gt;"前端与客户端是技术人员的细分方向之一，共28人，隶属于技术人员队伍。"&lt;SEP&gt;"前端与客户端是技术人员队伍中的专业方向之一，共28人。"</data>
+  <data key="d5">"人员构成, 专业分工"&lt;SEP&gt;"岗位细分, 人员构成"&lt;SEP&gt;"岗位细分, 组织构成"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;技术人员&quot;" target="&quot;测试与质量&quot;">
+  <data key="d3">23.0</data>
+  <data key="d4">"测试与质量是技术人员下属的专业方向，共20人。"&lt;SEP&gt;"测试与质量是技术人员的细分方向之一，共20人，隶属于技术人员队伍。"&lt;SEP&gt;"测试与质量是技术人员队伍中的专业方向之一，共20人。"</data>
+  <data key="d5">"人员构成, 专业分工"&lt;SEP&gt;"岗位细分, 人员构成"&lt;SEP&gt;"岗位细分, 组织构成"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;技术人员&quot;" target="&quot;研发费用&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"技术人员是研发活动的执行主体，与公司高额研发费用投入相对应，体现技术研发导向。"</data>
+  <data key="d5">"研发投入, 技术力量"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963</data>
+</edge>
+<edge source="&quot;技术人员&quot;" target="&quot;交付与实施人员&quot;">
+  <data key="d3">5.0</data>
+  <data key="d4">"交付与实施人员与技术人员协作完成产品交付与技术落地，属于公司人员结构中的不同职能类别。"</data>
+  <data key="d5">"职能分工, 协作"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;技术人员&quot;" target="&quot;职能管理人员&quot;">
+  <data key="d3">5.0</data>
+  <data key="d4">"职能管理人员与技术人员同属公司员工队伍，承担管理与支持职能。"</data>
+  <data key="d5">"人员结构, 职能分工"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;技术人员&quot;" target="&quot;2024年主动离职&quot;">
+  <data key="d3">12.0</data>
+  <data key="d4">"技术人员作为公司员工队伍的主要组成部分，其流动情况反映在2024年主动离职数据中。"&lt;SEP&gt;"技术人员是公司员工主体，其流动情况影响2024年主动离职人数与年度离职率的统计。"</data>
+  <data key="d5">"人员流动, 人力资源"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;销售人员&quot;" target="&quot;公司&quot;">
+  <data key="d3">21.0</data>
+  <data key="d4">"公司员工中销售人员共96人，占27.4%，支撑公司业务拓展。"&lt;SEP&gt;"销售人员是公司员工的重要组成部分，共96人，占27.4%。"&lt;SEP&gt;"销售人员是公司员工队伍的重要组成部分，共96人，占员工总数27.4%。"</data>
+  <data key="d5">"人员结构, 人力资源"&lt;SEP&gt;"人员结构, 销售职能"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963</data>
+</edge>
+<edge source="&quot;销售人员&quot;" target="&quot;销售费用&quot;">
+  <data key="d3">6.0</data>
+  <data key="d4">"销售人员是销售活动的执行主体，与公司销售费用投入相对应。"</data>
+  <data key="d5">"销售投入, 销售力量"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963</data>
+</edge>
+<edge source="&quot;销售人员&quot;" target="&quot;交付与实施人员&quot;">
+  <data key="d3">5.0</data>
+  <data key="d4">"销售人员与交付与实施人员同属公司岗位类别，共同构成非技术类员工队伍，占比分别为27.4%和17.7%。"</data>
+  <data key="d5">"岗位结构, 组织构成"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;交付与实施人员&quot;" target="&quot;公司&quot;">
+  <data key="d3">18.0</data>
+  <data key="d4">"交付与实施人员是公司员工岗位类别之一，属于公司人员结构的一部分。"&lt;SEP&gt;"交付与实施人员是公司岗位结构中的一类员工，承担项目交付与实施职能。"&lt;SEP&gt;"交付与实施人员是公司岗位结构中的一类员工，属于公司人员构成的一部分。"</data>
+  <data key="d5">"人员结构, 交付职能"&lt;SEP&gt;"人员结构, 人力资源"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963</data>
+</edge>
+<edge source="&quot;交付与实施人员&quot;" target="&quot;职能管理人员&quot;">
+  <data key="d3">5.0</data>
+  <data key="d4">"交付与实施人员与职能管理人员同属公司岗位类别，分别占17.7%和14.9%，共同构成公司人员结构的组成部分。"</data>
+  <data key="d5">"岗位结构, 人员构成"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;2024年主动离职&quot;" target="&quot;2023年离职率&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"2024年主动离职41人，年度离职率11.7%，较2023年的15.2%有所下降，两者构成人员流动的年度对比。"</data>
+  <data key="d5">"人员流动, 年度对比"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;2024年主动离职&quot;" target="&quot;2023年离职情况&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"2024年主动离职率11.7%较2023年的15.2%有所下降，两者构成人员流动的年度对比。"</data>
+  <data key="d5">"人员流动, 趋势对比"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;2024年主动离职&quot;" target="&quot;2023年离职&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"2024年年度离职率11.7%较2023年的15.2%有所下降，两者用于对比人员流动变化趋势。"</data>
+  <data key="d5">"人员流动, 趋势对比"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;算法与数据方向&quot;" target="&quot;GPU计算节点&quot;">
+  <data key="d3">21.0</data>
+  <data key="d4">"GPU计算节点主要用于模型训练、微调、推理压测，与算法与数据方向的技术工作密切相关。"&lt;SEP&gt;"GPU计算节点用于模型训练、微调与推理压测，直接支撑算法与数据方向的技术工作。"&lt;SEP&gt;"GPU计算节点主要用于模型训练、微调、推理压测，直接支撑算法与数据方向的技术工作。"</data>
+  <data key="d5">"技术支撑, 模型训练"&lt;SEP&gt;"技术支撑, 研发协作"&lt;SEP&gt;"研发支撑, 算力保障"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;后端开发&quot;" target="&quot;CPU计算节点&quot;">
+  <data key="d3">12.0</data>
+  <data key="d4">"CPU计算节点主要用于数据预处理、批处理任务，为后端开发等技术人员提供计算支撑。"&lt;SEP&gt;"CPU计算节点用于数据预处理、批处理任务，为后端开发等方向提供基础计算支持。"</data>
+  <data key="d5">"技术支撑, 数据处理"&lt;SEP&gt;"研发支撑, 算力保障"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;测试与质量&quot;" target="&quot;存储与网络节点&quot;">
+  <data key="d3">6.0</data>
+  <data key="d4">"存储与网络节点用于分布式存储、网络仿真，可支撑测试与质量方向的验证工作。"</data>
+  <data key="d5">"技术支撑, 测试验证"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;硕士及以上学历员工&quot;" target="&quot;本科学历员工&quot;">
+  <data key="d3">19.0</data>
+  <data key="d4">"硕士及以上学历员工与员工学历结构中的其他层次共同构成公司整体学历分布，分别占33.7%和59.7%。"&lt;SEP&gt;"硕士及以上学历员工与本科员工共同构成员工学历结构的主体，分别占33.7%和59.7%。"&lt;SEP&gt;"硕士及以上学历员工与本科员工同属员工学历结构的组成部分，分别占33.7%和59.7%。"</data>
+  <data key="d5">"学历结构, 人力资源"&lt;SEP&gt;"学历结构, 人员构成"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;本科学历员工&quot;" target="&quot;专科及其他学历员工&quot;">
+  <data key="d3">16.0</data>
+  <data key="d4">"专科及其他学历员工与员工学历结构中的其他层次共同构成公司整体学历分布，分别占6.6%和59.7%。"&lt;SEP&gt;"本科学历员工与专科及其他学历员工共同构成员工学历结构的完整分布。"&lt;SEP&gt;"本科学历员工与专科及其他学历员工同属员工学历结构的组成部分，分别占59.7%和6.6%。"</data>
+  <data key="d5">"学历结构, 人力资源"&lt;SEP&gt;"学历结构, 人员构成"</data>
+  <data key="d6">chunk-ada9a034e4d9b3d9da6f1b61a02cc733</data>
+</edge>
+<edge source="&quot;GPU计算节点&quot;" target="&quot;北京实验室&quot;">
+  <data key="d3">25.0</data>
+  <data key="d4">"GPU计算节点部署于北京实验室的120台节点之中，搭载640张加速卡。"&lt;SEP&gt;"北京实验室部署了GPU计算节点，合计搭载640张加速卡。"&lt;SEP&gt;"GPU计算节点部署于北京实验室，是北京实验室120台节点的组成部分，提供加速卡算力。"</data>
+  <data key="d5">"基础设施组成, 算力部署"&lt;SEP&gt;"设施组成, 算力部署"&lt;SEP&gt;"设施部署, 计算资源"</data>
+  <data key="d6">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</edge>
+<edge source="&quot;GPU计算节点&quot;" target="&quot;数据预处理、批处理任务&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"GPU计算节点等56台节点承担数据预处理和批处理任务。"</data>
+  <data key="d5">"任务承载, 计算负载"</data>
+  <data key="d6">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</edge>
+<edge source="&quot;存储与网络节点&quot;" target="&quot;北京实验室&quot;">
+  <data key="d3">23.0</data>
+  <data key="d4">"北京实验室部署了16台存储与网络节点，用于分布式存储和网络仿真。"&lt;SEP&gt;"存储与网络节点共16台，是北京实验室120台节点的组成部分。"&lt;SEP&gt;"存储与网络节点共16台，部署于北京实验室，承担分布式存储和网络仿真任务。"</data>
+  <data key="d5">"基础设施组成, 任务分工"&lt;SEP&gt;"设施组成, 任务分工"&lt;SEP&gt;"设施部署, 存储网络"</data>
+  <data key="d6">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</edge>
+<edge source="&quot;存储与网络节点&quot;" target="&quot;分布式存储、网络仿真&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"存储与网络节点承担分布式存储和网络仿真功能。"</data>
+  <data key="d5">"功能承载, 存储网络"</data>
+  <data key="d6">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</edge>
+<edge source="&quot;北京实验室&quot;" target="&quot;上海联合测试机房&quot;">
+  <data key="d3">18.0</data>
+  <data key="d4">"上海联合测试机房是北京实验室之外的联合测试设施，两者同属该机构的计算基础设施布局。"&lt;SEP&gt;"北京实验室与上海联合测试机房同属该机构的计算基础设施布局，上海机房作为联合测试机房独立于北京实验室的120台统计口径之外。"&lt;SEP&gt;"北京实验室与上海联合测试机房同属该机构的计算设施体系，上海机房作为联合测试机房补充北京实验室的算力部署。"</data>
+  <data key="d5">"基础设施布局, 分布式部署"&lt;SEP&gt;"基础设施布局, 联合测试"&lt;SEP&gt;"设施协同, 算力部署"</data>
+  <data key="d6">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</edge>
+<edge source="&quot;北京实验室&quot;" target="&quot;深圳联合测试机房&quot;">
+  <data key="d3">18.0</data>
+  <data key="d4">"北京实验室与深圳联合测试机房同属该机构的计算基础设施布局，深圳机房作为联合测试机房独立于北京实验室的120台统计口径之外。"&lt;SEP&gt;"深圳联合测试机房是北京实验室之外的联合测试设施，两者同属该机构的计算基础设施布局。"&lt;SEP&gt;"北京实验室与深圳联合测试机房同属该机构的计算设施体系，深圳机房作为联合测试机房补充北京实验室的算力部署。"</data>
+  <data key="d5">"基础设施布局, 分布式部署"&lt;SEP&gt;"基础设施布局, 联合测试"&lt;SEP&gt;"设施协同, 算力部署"</data>
+  <data key="d6">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</edge>
+<edge source="&quot;北京实验室&quot;" target="&quot;数据预处理、批处理任务节点&quot;">
+  <data key="d3">15.0</data>
+  <data key="d4">"数据预处理、批处理任务节点共56台，是北京实验室120台节点的组成部分。"&lt;SEP&gt;"数据预处理、批处理任务节点共56台，部署于北京实验室，承担数据预处理和批处理任务。"</data>
+  <data key="d5">"基础设施组成, 任务分工"&lt;SEP&gt;"设施组成, 任务分工"</data>
+  <data key="d6">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</edge>
+<edge source="&quot;上海联合测试机房&quot;" target="&quot;深圳联合测试机房&quot;">
+  <data key="d3">15.0</data>
+  <data key="d4">"上海与深圳两地均设有联合测试机房，分别部署24台与18台计算节点，共同构成北京之外的测试设施网络。"&lt;SEP&gt;"上海和深圳两地均设有联合测试机房，部署计算节点，属于同一类测试设施。"&lt;SEP&gt;"上海和深圳两地均设有联合测试机房，分别部署24台与18台计算节点，属于同一类别的测试设施。"</data>
+  <data key="d5">"同类设施, 地理分布"&lt;SEP&gt;"同类设施, 联合测试"&lt;SEP&gt;"并行设施, 测试网络"</data>
+  <data key="d6">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</edge>
+<edge source="&quot;2023年度&quot;" target="&quot;营业收入&quot;">
+  <data key="d3">9.0</data>
+  <data key="d4">"2023年度营业收入为10,435.00万元。"</data>
+  <data key="d5">"财务指标, 年度业绩"</data>
+  <data key="d6">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</edge>
+<edge source="&quot;营业收入&quot;" target="&quot;公司&quot;">
+  <data key="d3">18.0</data>
+  <data key="d4">"公司2024年度实现营业收入12,000.00万元，同比增长15.0%。"&lt;SEP&gt;"公司2024年度营业收入合计12,000.00万元，同比增长15.0%。"</data>
+  <data key="d5">"经营成果, 收入规模"&lt;SEP&gt;"财务业绩, 收入规模"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963</data>
+</edge>
+<edge source="&quot;营业收入&quot;" target="&quot;净利润&quot;">
+  <data key="d3">16.0</data>
+  <data key="d4">"净利润1,584.00万元以营业收入12,000.00万元为基数计算净利率13.2%，报告特别提示二者不可混淆。"&lt;SEP&gt;"营业收入12,000.00万元与净利润1,584.00万元需明确区分，部分宣传材料曾误将净利润表述为营收。"</data>
+  <data key="d5">"财务指标区分, 盈利能力"&lt;SEP&gt;"财务数据准确性, 概念区分"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963</data>
+</edge>
+<edge source="&quot;营业收入&quot;" target="&quot;前五大客户&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"前五大客户收入合计4,320.00万元，是营业收入的重要组成部分。"</data>
+  <data key="d5">"收入贡献, 客户结构"</data>
+  <data key="d6">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</edge>
+<edge source="&quot;营业收入&quot;" target="&quot;应收账款&quot;">
+  <data key="d3">14.0</data>
+  <data key="d4">"应收账款余额3,860.00万元，占营业收入的32.2%，反映收入中未回款部分的比例。"&lt;SEP&gt;"期末应收账款余额3,860.00万元占营业收入的32.2%，二者存在财务比例关系。"</data>
+  <data key="d5">"财务比率, 回款风险"&lt;SEP&gt;"财务比率, 应收账款风险"</data>
+  <data key="d6">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</edge>
+<edge source="&quot;营业收入&quot;" target="&quot;营业成本&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"营业成本5,304.00万元与营业收入12,000.00万元共同构成公司毛利与毛利率的计算基础。"</data>
+  <data key="d5">"成本收入配比, 毛利计算"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963</data>
+</edge>
+<edge source="&quot;营业收入&quot;" target="&quot;客户&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"前五大客户收入合计4,320.00万元，占营业收入的36.0%，客户收入直接构成营业收入的重要部分。"</data>
+  <data key="d5">"收入构成, 集中度"</data>
+  <data key="d6">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</edge>
+<edge source="&quot;净利润&quot;" target="&quot;公司&quot;">
+  <data key="d3">18.0</data>
+  <data key="d4">"公司2024年度实现净利润1,584.00万元，净利率13.2%。"</data>
+  <data key="d5">"经营成果, 盈利能力"&lt;SEP&gt;"财务业绩, 盈利能力"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963</data>
+</edge>
+<edge source="&quot;客户集中度风险&quot;" target="&quot;前五大客户&quot;">
+  <data key="d3">9.0</data>
+  <data key="d4">"客户集中度风险源于前五大客户收入合计4,320.00万元，占营业收入较大比例。"</data>
+  <data key="d5">"风险来源, 客户依赖"</data>
+  <data key="d6">chunk-c80c73d69400667827e0eaa145bad5df</data>
+</edge>
+<edge source="&quot;核心技术岗位关键人员&quot;" target="&quot;项目交付&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"核心技术岗位关键人员流失将直接影响项目交付。"</data>
+  <data key="d5">"人才流失, 项目交付"</data>
+  <data key="d6">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</edge>
+<edge source="&quot;核心技术岗位关键人员&quot;" target="&quot;公司&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"公司核心技术岗位关键人员的流失将直接影响项目交付，构成人才风险。"</data>
+  <data key="d5">"人才依赖, 项目交付"</data>
+  <data key="d6">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</edge>
+<edge source="&quot;应收账款&quot;" target="&quot;公司&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"公司期末应收账款余额3,860.00万元，占营业收入的32.2%，存在回款风险。"</data>
+  <data key="d5">"资金回收, 财务风险"</data>
+  <data key="d6">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</edge>
+<edge source="&quot;研发费用率&quot;" target="&quot;产品迭代&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"研发费用率低于18%可能影响产品迭代节奏，二者存在投入与产出的因果关联。"</data>
+  <data key="d5">"研发投入, 产品迭代"</data>
+  <data key="d6">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</edge>
+<edge source="&quot;公司&quot;" target="&quot;营业成本&quot;">
+  <data key="d3">22.0</data>
+  <data key="d4">"公司2024年度营业成本为5,304.00万元，是主要成本费用项目之一。"&lt;SEP&gt;"公司2024年度营业成本为5,304.00万元，是综合毛利率计算的重要组成。"&lt;SEP&gt;"营业成本是公司2024年度发生的成本费用，金额5,304.00万元，直接影响公司利润水平。"</data>
+  <data key="d5">"成本费用, 成本控制"&lt;SEP&gt;"成本费用, 财务数据"&lt;SEP&gt;"成本费用, 财务核算"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963</data>
+</edge>
+<edge source="&quot;公司&quot;" target="&quot;销售费用&quot;">
+  <data key="d3">19.0</data>
+  <data key="d4">"公司2024年度销售费用为2,160.00万元。"&lt;SEP&gt;"销售费用是公司2024年度发生的费用项目，金额2,160.00万元，反映销售活动投入。"&lt;SEP&gt;"公司2024年度销售费用为2,160.00万元，是成本费用的组成部分。"</data>
+  <data key="d5">"成本费用, 财务数据"&lt;SEP&gt;"成本费用, 费用管理"&lt;SEP&gt;"成本费用, 销售投入"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963</data>
+</edge>
+<edge source="&quot;公司&quot;" target="&quot;管理费用&quot;">
+  <data key="d3">19.0</data>
+  <data key="d4">"公司2024年度管理费用为1,320.00万元。"&lt;SEP&gt;"管理费用是公司2024年度发生的费用项目，金额1,320.00万元，反映管理运营投入。"&lt;SEP&gt;"公司2024年度管理费用为1,320.00万元，是成本费用的组成部分。"</data>
+  <data key="d5">"成本费用, 管理投入"&lt;SEP&gt;"成本费用, 财务数据"&lt;SEP&gt;"成本费用, 费用管理"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963</data>
+</edge>
+<edge source="&quot;公司&quot;" target="&quot;研发费用&quot;">
+  <data key="d3">31.0</data>
+  <data key="d4">"公司2024年度投入研发费用2,760.00万元，占营业收入23.0%，体现公司对研发的重视。"&lt;SEP&gt;"公司2024年度研发费用为2,760.00万元，占营业收入23.0%，体现研发投入力度。"&lt;SEP&gt;"研发费用是公司2024年度的重要费用项目，金额2,760.00万元，占营业收入23.0%，体现研发投入力度。"&lt;SEP&gt;"公司研发费用率若低于18%将影响产品迭代节奏，体现研发投入与产品竞争力的关联。"</data>
+  <data key="d5">"成本费用, 研发投入"&lt;SEP&gt;"研发投入, 产品迭代"&lt;SEP&gt;"研发投入, 成本费用"</data>
+  <data key="d6">chunk-2a4ceb10e82007978998ab3467e31cfc&lt;SEP&gt;chunk-7282cba18eadbbc6809cc8914f812963</data>
+</edge>
+<edge source="&quot;公司&quot;" target="&quot;2024年12月31日&quot;">
+  <data key="d3">13.0</data>
+  <data key="d4">"2024年12月31日是公司人员结构的统计截止日期，在册员工总数350人。"&lt;SEP&gt;"截至该日期公司在册员工总数350人，较2023年末增加38人。"</data>
+  <data key="d5">"人员结构, 统计时点"&lt;SEP&gt;"人员统计, 时间节点"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963</data>
+</edge>
+<edge source="&quot;公司&quot;" target="&quot;2023年末&quot;">
+  <data key="d3">5.0</data>
+  <data key="d4">"2023年末是公司员工人数对比的基准时点，当时员工总数为312人，用于体现人员增长。"</data>
+  <data key="d5">"人员对比, 时间基准"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963</data>
+</edge>
+<edge source="&quot;公司&quot;" target="&quot;某单个项目&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"某单个项目的860.00万元合同金额被明确说明不是公司的年度营业收入，二者在财务口径上被区分。"</data>
+  <data key="d5">"财务口径, 金额区分"</data>
+  <data key="d6">chunk-cdf9214d22a2312477056d974f479287</data>
+</edge>
+<edge source="&quot;公司&quot;" target="&quot;客户&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"公司依赖客户获取营业收入，前五大客户集中度较高带来经营风险。"</data>
+  <data key="d5">"收入来源, 客户依赖"</data>
+  <data key="d6">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</edge>
+<edge source="&quot;2023年末&quot;" target="&quot;2024年12月31日&quot;">
+  <data key="d3">15.0</data>
+  <data key="d4">"2023年末员工总数312人与2024年12月31日员工总数350人形成对比，反映公司人员规模增加38人。"&lt;SEP&gt;"两个时点用于对比员工人数变化，从312人增至350人，增加38人。"</data>
+  <data key="d5">"人员对比, 时间基准"&lt;SEP&gt;"人员对比, 规模变化"</data>
+  <data key="d6">chunk-7282cba18eadbbc6809cc8914f812963</data>
+</edge>
+<edge source="财务管理部" target="2024年度">
+  <data key="d3">8.0</data>
+  <data key="d4">财务管理部编制本说明，其数据来源于经审计的2024年度财务报表及人力资源系统导出记录。</data>
+  <data key="d5">数据编制, 财务报告</data>
+  <data key="d6">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</edge>
+<edge source="财务管理部" target="人力资源系统">
+  <data key="d3">6.0</data>
+  <data key="d4">财务管理部编制本说明，数据来源于人力资源系统导出记录。</data>
+  <data key="d5">数据来源, 部门协作</data>
+  <data key="d6">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</edge>
+<edge source="财务管理部" target="孙丽">
+  <data key="d3">9.0</data>
+  <data key="d4">孙丽是财务管理部的负责人，负责管理该部门13人编制及核算、预算和资金工作。</data>
+  <data key="d5">部门管理, 领导职责</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="财务管理部" target="公司">
+  <data key="d3">9.0</data>
+  <data key="d4">公司设立财务管理部作为一级部门，负责核算、预算和资金。</data>
+  <data key="d5">组织架构, 部门设置</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="前五大客户" target="2024年度">
+  <data key="d3">7.0</data>
+  <data key="d4">前五大客户在2024年度的收入合计4,320.00万元，占营业收入的36.0%，构成客户集中度风险。</data>
+  <data key="d5">收入集中, 客户风险</data>
+  <data key="d6">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</edge>
+<edge source="前五大客户" target="客户集中度风险">
+  <data key="d3">8.0</data>
+  <data key="d4">客户集中度风险源于前五大客户收入占营业收入36.0%的高度集中。</data>
+  <data key="d5">风险成因, 客户集中</data>
+  <data key="d6">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</edge>
+<edge source="前五大客户" target="营业收入">
+  <data key="d3">7.0</data>
+  <data key="d4">前五大客户收入合计4,320.00万元，占营业收入的36.0%。</data>
+  <data key="d5">收入构成, 财务指标</data>
+  <data key="d6">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</edge>
+<edge source="核心技术岗位关键人员" target="2024年度">
+  <data key="d3">6.0</data>
+  <data key="d4">核心技术岗位关键人员的流失风险是2024年度说明中提示的人才风险，影响项目交付。</data>
+  <data key="d5">人才风险, 项目交付</data>
+  <data key="d6">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</edge>
+<edge source="核心技术岗位关键人员" target="人才风险">
+  <data key="d3">7.0</data>
+  <data key="d4">人才风险源于核心技术岗位关键人员的流失，将直接影响项目交付。</data>
+  <data key="d5">风险成因, 人才流失</data>
+  <data key="d6">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</edge>
+<edge source="应收账款风险" target="应收账款">
+  <data key="d3">8.0</data>
+  <data key="d4">应收账款风险源于期末应收账款余额3,860.00万元，占营业收入32.2%。</data>
+  <data key="d5">风险成因, 资金回收</data>
+  <data key="d6">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</edge>
+<edge source="研发投入风险" target="研发费用率">
+  <data key="d3">7.0</data>
+  <data key="d4">研发投入风险由研发费用率低于18%的阈值所触发，可能影响产品迭代。</data>
+  <data key="d5">风险成因, 研发投入</data>
+  <data key="d6">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</edge>
+<edge source="营业收入" target="应收账款">
+  <data key="d3">6.0</data>
+  <data key="d4">应收账款期末余额3,860.00万元，占营业收入的32.2%。</data>
+  <data key="d5">财务指标, 占比关系</data>
+  <data key="d6">chunk-2a4ceb10e82007978998ab3467e31cfc</data>
+</edge>
+<edge source="&quot;星图 V3.2&quot;" target="&quot;某省级电网公司&quot;">
+  <data key="d3">17.0</data>
+  <data key="d4">"某省级电网公司知识中台项目采用星图相关产品构建统一知识库，实现规程查询效率大幅提升。"&lt;SEP&gt;"某省级电网公司采用星图知识中台构建统一知识库，实现规程查询效率大幅提升，是星图产品的客户案例。"</data>
+  <data key="d5">"客户案例, 产品应用"&lt;SEP&gt;"客户案例, 知识管理"</data>
+  <data key="d6">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</edge>
+<edge source="&quot;星图 V3.2&quot;" target="&quot;某三甲医院&quot;">
+  <data key="d3">14.0</data>
+  <data key="d4">"某三甲医院临床知识助手项目属于星图产品线的客户案例，合同金额 320.00 万元。"&lt;SEP&gt;"某三甲医院是临床知识助手项目的客户，属于星图知识中台在医疗领域的应用案例。"</data>
+  <data key="d5">"客户案例, 产品应用"&lt;SEP&gt;"客户案例, 医疗应用"</data>
+  <data key="d6">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</edge>
+<edge source="&quot;星图 V3.2&quot;" target="&quot;星图&quot;">
+  <data key="d3">18.0</data>
+  <data key="d4">"星图 V3.2 是星图产品系列于 2024 年 9 月发布的版本，相较 V3.0 提升检索召回率并降低响应时延。"&lt;SEP&gt;"星图 V3.2 是星图产品线的具体版本，于 2024 年 9 月发布并实现检索召回率与响应时延的显著优化。"</data>
+  <data key="d5">"产品版本, 性能提升"&lt;SEP&gt;"产品线, 版本发布"</data>
+  <data key="d6">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</edge>
+<edge source="&quot;星图 V3.2&quot;" target="&quot;2024 年 9 月&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"星图 V3.2 于 2024 年 9 月发布。"</data>
+  <data key="d5">"版本发布, 时间线"</data>
+  <data key="d6">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</edge>
+<edge source="&quot;星图 V3.2&quot;" target="&quot;知识中台项目&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"知识中台项目采用星图知识中台产品，实现一线班组查询规程耗时由 11 分钟降至 40 秒。"</data>
+  <data key="d5">"产品应用, 效率提升"</data>
+  <data key="d6">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</edge>
+<edge source="&quot;星图 V3.2&quot;" target="&quot;临床知识助手项目&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"临床知识助手项目基于星图知识中台产品在医疗场景落地应用。"</data>
+  <data key="d5">"产品应用, 医疗场景"</data>
+  <data key="d6">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</edge>
+<edge source="&quot;星链数据中台 V2.6&quot;" target="&quot;星图知识库平台 V3.2&quot;">
+  <data key="d3">14.0</data>
+  <data key="d4">"星图知识库平台 V3.2与星链数据中台 V2.6同属公司产品体系，分别覆盖知识智能与数据治理产品线，构成完整链路。"&lt;SEP&gt;"星图知识库平台 V3.2与星链数据中台 V2.6同属公司产品体系，分别覆盖知识智能与数据治理环节，共同构成从数据接入到智能问答的完整链路。"</data>
+  <data key="d5">"产品协同, 完整链路"&lt;SEP&gt;"产品线协同, 完整链路"</data>
+  <data key="d6">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+</edge>
+<edge source="&quot;星链数据中台 V2.6&quot;" target="&quot;数据治理&quot;">
+  <data key="d3">18.0</data>
+  <data key="d4">"数据治理产品线的代表产品是星链数据中台 V2.6。"&lt;SEP&gt;"星链数据中台 V2.6是数据治理产品线的代表产品。"</data>
+  <data key="d5">"产品线代表产品"&lt;SEP&gt;"产品线归属, 代表产品"</data>
+  <data key="d6">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+</edge>
+<edge source="&quot;星链数据中台 V2.6&quot;" target="&quot;达梦&quot;">
+  <data key="d3">15.0</data>
+  <data key="d4">"星链数据中台 V2.6 在 2024 年度新增对达梦数据库的适配，表明两者存在产品兼容与集成关系。"&lt;SEP&gt;"星链数据中台 V2.6 新增对达梦数据库的适配，体现产品对国产数据库生态的支持。"</data>
+  <data key="d5">"产品适配, 国产化生态"&lt;SEP&gt;"产品适配, 生态兼容"</data>
+  <data key="d6">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</edge>
+<edge source="&quot;星链数据中台 V2.6&quot;" target="&quot;人大金仓&quot;">
+  <data key="d3">15.0</data>
+  <data key="d4">"星链数据中台 V2.6 在 2024 年度新增对人大金仓数据库的适配，表明两者存在产品兼容与集成关系。"&lt;SEP&gt;"星链数据中台 V2.6 新增对人大金仓数据库的适配，体现产品对国产数据库生态的支持。"</data>
+  <data key="d5">"产品适配, 国产化生态"&lt;SEP&gt;"产品适配, 生态兼容"</data>
+  <data key="d6">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</edge>
+<edge source="&quot;星链数据中台 V2.6&quot;" target="&quot;星链&quot;">
+  <data key="d3">18.0</data>
+  <data key="d4">"星链数据中台 V2.6 是星链产品线的具体版本，提供数据源连接器与血缘追踪能力。"&lt;SEP&gt;"星链数据中台 V2.6 是星链产品线的版本，面向数据孤岛场景提供数据源连接与血缘追踪能力。"</data>
+  <data key="d5">"产品版本, 数据集成"&lt;SEP&gt;"产品线, 版本发布"</data>
+  <data key="d6">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</edge>
+<edge source="&quot;星云边缘盒子 E5&quot;" target="&quot;星图知识库平台 V3.2&quot;">
+  <data key="d3">12.0</data>
+  <data key="d4">"星图知识库平台 V3.2与星云边缘盒子 E5同属公司产品体系，分别覆盖知识智能与边缘计算产品线。"&lt;SEP&gt;"星图知识库平台 V3.2与星云边缘盒子 E5同属公司产品体系，分别覆盖知识智能与边缘计算环节，共同构成从数据接入到智能问答的完整链路。"</data>
+  <data key="d5">"产品协同, 完整链路"&lt;SEP&gt;"产品线协同, 产品体系"</data>
+  <data key="d6">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+</edge>
+<edge source="&quot;星云边缘盒子 E5&quot;" target="&quot;边缘计算&quot;">
+  <data key="d3">18.0</data>
+  <data key="d4">"星云边缘盒子 E5是边缘计算产品线的代表产品。"&lt;SEP&gt;"边缘计算产品线的代表产品是星云边缘盒子 E5。"</data>
+  <data key="d5">"产品线代表产品"&lt;SEP&gt;"产品线归属, 代表产品"</data>
+  <data key="d6">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+</edge>
+<edge source="&quot;星云边缘盒子 E5&quot;" target="&quot;星云&quot;">
+  <data key="d3">18.0</data>
+  <data key="d4">"星云边缘盒子 E5 是星云产品线的具体设备，面向离线场景提供模型运行能力。"&lt;SEP&gt;"星云边缘盒子 E5 是星云产品线的软硬一体设备，面向离线场景提供模型推理与问答能力。"</data>
+  <data key="d5">"产品版本, 边缘计算"&lt;SEP&gt;"产品线, 硬件产品"</data>
+  <data key="d6">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</edge>
+<edge source="&quot;星云边缘盒子 E5&quot;" target="&quot;军工&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"星云 E5 适用于军工等离线场景，可在无外网环境下运行 7B 参数模型。"</data>
+  <data key="d5">"应用场景, 离线部署"</data>
+  <data key="d6">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</edge>
+<edge source="&quot;星云边缘盒子 E5&quot;" target="&quot;能源&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"星云 E5 适用于能源等离线场景，可在无外网环境下运行 7B 参数模型。"</data>
+  <data key="d5">"应用场景, 离线部署"</data>
+  <data key="d6">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</edge>
+<edge source="&quot;某省级电网公司&quot;" target="&quot;知识中台项目&quot;">
+  <data key="d3">18.0</data>
+  <data key="d4">"某省级电网公司是知识中台项目的客户方，合同金额 860.00 万元，项目于 2024 年 3 月签约、2024 年 11 月完成。"&lt;SEP&gt;"某省级电网公司是知识中台项目的建设方，项目整合 12 万份规程、检修手册构建统一知识库。"</data>
+  <data key="d5">"客户关系, 项目签约"&lt;SEP&gt;"客户项目, 知识库建设"</data>
+  <data key="d6">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</edge>
+<edge source="&quot;某三甲医院&quot;" target="&quot;临床知识助手项目&quot;">
+  <data key="d3">34.0</data>
+  <data key="d4">"某三甲医院是临床知识助手项目的客户方，合同金额 320.00 万元。"&lt;SEP&gt;"某三甲医院是临床知识助手项目的签约客户，项目基于该院院内诊疗规范构建问答助手并采用私有化部署。"&lt;SEP&gt;"某三甲医院是临床知识助手项目的客户，合同金额 320.00 万元。"&lt;SEP&gt;"某三甲医院是临床知识助手项目的签约客户，项目在其院内诊疗规范基础上构建问答助手并采用私有化部署。"</data>
+  <data key="d5">"客户关系, 项目交付"&lt;SEP&gt;"客户关系, 项目签约"&lt;SEP&gt;"客户合作, 项目交付"&lt;SEP&gt;"客户项目, 医疗应用"</data>
+  <data key="d6">chunk-2bd53eff1826107014dcf9d9390da30b&lt;SEP&gt;chunk-cdf9214d22a2312477056d974f479287</data>
+</edge>
+<edge source="&quot;某三甲医院&quot;" target="&quot;院内网&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"某三甲医院的临床知识助手项目要求全部数据不出院内网，院内网构成项目的数据合规边界。"</data>
+  <data key="d5">"数据合规, 私有化部署"</data>
+  <data key="d6">chunk-cdf9214d22a2312477056d974f479287</data>
+</edge>
+<edge source="&quot;某三甲医院&quot;" target="&quot;某大型制造集团&quot;">
+  <data key="d3">6.0</data>
+  <data key="d4">"某三甲医院与某大型制造集团分别是文档中两个不同行业客户的代表，体现产品在医疗与制造领域的应用。"</data>
+  <data key="d5">"行业应用, 客户案例"</data>
+  <data key="d6">chunk-cdf9214d22a2312477056d974f479287</data>
+</edge>
+<edge source="&quot;星图&quot;" target="&quot;星图知识库平台 V3.2&quot;">
+  <data key="d3">18.0</data>
+  <data key="d4">"星图是星图知识库平台 V3.2的简称，指代同一旗舰产品。"</data>
+  <data key="d5">"产品别名, 同一实体"&lt;SEP&gt;"产品命名, 同一实体"</data>
+  <data key="d6">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+</edge>
+<edge source="&quot;星图&quot;" target="&quot;DOCKER COMPOSE&quot;">
+  <data key="d3">14.0</data>
+  <data key="d4">"星图通过 Docker Compose 提供本地化部署交付方式。"</data>
+  <data key="d5">"部署方式, 交付"&lt;SEP&gt;"部署方式, 产品交付"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;星图&quot;" target="&quot;V3.0&quot;">
+  <data key="d3">16.0</data>
+  <data key="d4">"V3.0 是星图的版本演进之一，引入向量检索与 PDF 解析能力。"</data>
+  <data key="d5">"版本演进, 功能迭代"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;星图&quot;" target="&quot;V3.1&quot;">
+  <data key="d3">16.0</data>
+  <data key="d4">"V3.1 是星图的版本演进之一，增加关键词检索与融合排序能力。"</data>
+  <data key="d5">"版本演进, 功能迭代"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;星图&quot;" target="&quot;V3.2&quot;">
+  <data key="d3">16.0</data>
+  <data key="d4">"V3.2 是星图的版本演进之一，增加幻觉校验、答案溯源与多租户隔离能力。"</data>
+  <data key="d5">"版本演进, 功能迭代"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;星图&quot;" target="&quot;V3.3&quot;">
+  <data key="d3">14.0</data>
+  <data key="d4">"V3.3 是星图规划中的版本，计划支持多模态文档与表格问答。"&lt;SEP&gt;"V3.3 是星图规划的版本演进，计划支持多模态文档与表格问答。"</data>
+  <data key="d5">"版本规划, 功能迭代"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;星图&quot;" target="&quot;向量检索&quot;">
+  <data key="d3">16.0</data>
+  <data key="d4">"星图 V3.0 引入向量检索作为核心检索能力。"&lt;SEP&gt;"星图 V3.0 引入向量检索能力。"</data>
+  <data key="d5">"功能引入, 检索能力"&lt;SEP&gt;"功能迭代, 检索增强"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;星图&quot;" target="&quot;PDF 解析&quot;">
+  <data key="d3">15.0</data>
+  <data key="d4">"星图 V3.0 引入 PDF 解析能力。"&lt;SEP&gt;"星图 V3.0 引入 PDF 解析能力以支持文档处理。"</data>
+  <data key="d5">"功能引入, 文档处理"&lt;SEP&gt;"功能迭代, 文档处理"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;星图&quot;" target="&quot;关键词检索&quot;">
+  <data key="d3">16.0</data>
+  <data key="d4">"星图 V3.1 增加关键词检索能力。"</data>
+  <data key="d5">"功能引入, 检索能力"&lt;SEP&gt;"功能迭代, 检索增强"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;星图&quot;" target="&quot;融合排序&quot;">
+  <data key="d3">15.0</data>
+  <data key="d4">"星图 V3.1 增加融合排序机制。"&lt;SEP&gt;"星图 V3.1 增加融合排序能力，用于综合检索结果排序。"</data>
+  <data key="d5">"功能引入, 排序机制"&lt;SEP&gt;"功能迭代, 检索增强"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;星图&quot;" target="&quot;幻觉校验&quot;">
+  <data key="d3">18.0</data>
+  <data key="d4">"星图 V3.2 增加幻觉校验能力，并提供准确率评测数据。"&lt;SEP&gt;"星图 V3.2 增加幻觉校验能力，用于判定答案事实一致性。"</data>
+  <data key="d5">"功能引入, 质量保障"&lt;SEP&gt;"功能迭代, 质量保障"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;星图&quot;" target="&quot;答案溯源&quot;">
+  <data key="d3">16.0</data>
+  <data key="d4">"星图 V3.2 增加答案溯源能力。"&lt;SEP&gt;"星图 V3.2 增加答案溯源能力，用于追溯答案来源。"</data>
+  <data key="d5">"功能引入, 可解释性"&lt;SEP&gt;"功能迭代, 可解释性"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;星图&quot;" target="&quot;多租户隔离&quot;">
+  <data key="d3">15.0</data>
+  <data key="d4">"星图 V3.2 增加多租户隔离能力。"&lt;SEP&gt;"星图 V3.2 增加多租户隔离能力，用于隔离不同租户资源。"</data>
+  <data key="d5">"功能引入, 安全隔离"&lt;SEP&gt;"功能迭代, 安全隔离"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;星图&quot;" target="&quot;多模态文档&quot;">
+  <data key="d3">13.0</data>
+  <data key="d4">"星图 V3.3 规划支持多模态文档。"&lt;SEP&gt;"星图 V3.3 规划支持多模态文档处理。"</data>
+  <data key="d5">"功能规划, 多模态"&lt;SEP&gt;"版本规划, 多模态支持"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;星图&quot;" target="&quot;表格问答&quot;">
+  <data key="d3">13.0</data>
+  <data key="d4">"星图 V3.3 规划支持表格问答。"&lt;SEP&gt;"星图 V3.3 规划支持表格问答能力。"</data>
+  <data key="d5">"功能规划, 问答能力"&lt;SEP&gt;"版本规划, 多模态支持"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;星图&quot;" target="&quot;离线安装包&quot;">
+  <data key="d3">14.0</data>
+  <data key="d4">"星图通过离线安装包提供本地化部署交付方式。"</data>
+  <data key="d5">"部署方式, 交付"&lt;SEP&gt;"部署方式, 产品交付"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;星图&quot;" target="&quot;GPU&quot;">
+  <data key="d3">12.0</data>
+  <data key="d4">"星图在本地大模型推理场景下建议使用 GPU，检索与解析不需要 GPU。"&lt;SEP&gt;"星图在本地大模型推理场景建议使用 GPU 加速。"</data>
+  <data key="d5">"硬件依赖, 性能加速"&lt;SEP&gt;"硬件依赖, 推理加速"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;星图&quot;" target="&quot;外部 API&quot;">
+  <data key="d3">12.0</data>
+  <data key="d4">"星图可仅调用外部 API，在纯 CPU 环境运行。"&lt;SEP&gt;"星图可调用外部 API，此时纯 CPU 环境即可运行。"</data>
+  <data key="d5">"外部集成, 部署灵活性"&lt;SEP&gt;"集成方式, 运行环境"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;星图&quot;" target="&quot;权限隔离&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"星图产品支持权限隔离功能，实现多租户、知识库级、文档级三层权限控制。"</data>
+  <data key="d5">"功能特性, 权限管理"</data>
+  <data key="d6">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</edge>
+<edge source="&quot;星图&quot;" target="&quot;本地化部署&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"星图支持本地化部署，提供 Docker Compose 与离线安装包两种交付方式。"</data>
+  <data key="d5">"部署方式, 产品交付"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;星图&quot;" target="&quot;本地大模型推理&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"星图支持本地大模型推理，建议至少 1 张 24G 显存加速卡。"</data>
+  <data key="d5">"推理能力, 硬件依赖"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;知识中台项目&quot;" target="&quot;2024 年 3 月&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"知识中台项目于 2024 年 3 月签约并启动，项目周期 8 个月。"</data>
+  <data key="d5">"项目时间线, 签约"</data>
+  <data key="d6">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</edge>
+<edge source="&quot;知识中台项目&quot;" target="&quot;2024 年 11 月&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"知识中台项目于 2024 年 11 月结束，项目周期共 8 个月。"</data>
+  <data key="d5">"项目时间线, 交付"</data>
+  <data key="d6">chunk-2bd53eff1826107014dcf9d9390da30b</data>
+</edge>
+<edge source="&quot;临床知识助手项目&quot;" target="&quot;设备运维知识库&quot;">
+  <data key="d3">12.0</data>
+  <data key="d4">"两个项目同属公司知识库类项目案例，均包含合同金额、签约时间、建设内容与上线效果等要素，体现公司在医疗与制造行业的落地能力。"&lt;SEP&gt;"两个项目同属文档中列举的合同项目，均包含合同金额、签约时间、建设内容与上线效果等信息，具有相似的案例展示结构。"</data>
+  <data key="d5">"项目案例, 业务拓展"&lt;SEP&gt;"项目案例, 行业落地"</data>
+  <data key="d6">chunk-cdf9214d22a2312477056d974f479287</data>
+</edge>
+<edge source="&quot;临床知识助手项目&quot;" target="&quot;V3.0&quot;">
+  <data key="d3">4.0</data>
+  <data key="d4">"V3.0的版本演进为后续临床知识助手等项目所依赖的技术能力奠定基础，二者同属文档中的技术与项目脉络。"</data>
+  <data key="d5">"技术演进, 能力支撑"</data>
+  <data key="d6">chunk-cdf9214d22a2312477056d974f479287</data>
+</edge>
+<edge source="&quot;某大型制造集团&quot;" target="&quot;设备运维知识库&quot;">
+  <data key="d3">18.0</data>
+  <data key="d4">"某大型制造集团是设备运维知识库项目的签约客户，项目为其建设设备图纸、故障案例、维修工单的语义检索能力。"&lt;SEP&gt;"某大型制造集团是设备运维知识库项目的签约客户，项目为其建设设备图纸、故障案例与维修工单的语义检索能力。"</data>
+  <data key="d5">"客户关系, 项目交付"&lt;SEP&gt;"客户合作, 项目交付"</data>
+  <data key="d6">chunk-cdf9214d22a2312477056d974f479287</data>
+</edge>
+<edge source="&quot;设备运维知识库&quot;" target="&quot;V3.0&quot;">
+  <data key="d3">5.0</data>
+  <data key="d4">"设备运维知识库项目与V3.0版本同属该文档的技术与产品内容，前者体现应用成效，后者体现版本演进。"</data>
+  <data key="d5">"产品演进, 技术应用"</data>
+  <data key="d6">chunk-cdf9214d22a2312477056d974f479287</data>
+</edge>
+<edge source="&quot;V3.0&quot;" target="&quot;V3.1&quot;">
+  <data key="d3">13.0</data>
+  <data key="d4">"V3.0 与 V3.1 是星图相邻的版本迭代，V3.1 在 V3.0 基础上增加关键词检索与融合排序。"&lt;SEP&gt;"V3.0 与 V3.1 是星图连续的版本演进，V3.1 在 V3.0 基础上增加关键词检索与融合排序。"</data>
+  <data key="d5">"版本演进, 功能增强"&lt;SEP&gt;"版本迭代, 功能增强"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;V3.0&quot;" target="&quot;星图知识库平台 V3.2&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"星图知识库平台 V3.2相较V3.0版本检索召回率提升18%。"</data>
+  <data key="d5">"版本迭代, 性能提升"</data>
+  <data key="d6">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+</edge>
+<edge source="&quot;某三甲医院临床知识助手项目&quot;" target="&quot;院内网&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"该项目要求全部数据不出院内网，采用私有化部署，院内网是其数据合规边界。"</data>
+  <data key="d5">"数据合规, 私有化部署"</data>
+  <data key="d6">chunk-cdf9214d22a2312477056d974f479287</data>
+</edge>
+<edge source="&quot;某三甲医院临床知识助手项目&quot;" target="&quot;某大型制造集团设备运维知识库&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"两个项目均为公司知识库类落地案例，分别覆盖医疗与制造行业，均包含合同金额、签约时间、建设内容与上线效果。"</data>
+  <data key="d5">"项目案例, 行业落地"</data>
+  <data key="d6">chunk-cdf9214d22a2312477056d974f479287</data>
+</edge>
+<edge source="&quot;某三甲医院临床知识助手项目&quot;" target="&quot;860.00万元项目&quot;">
+  <data key="d3">6.0</data>
+  <data key="d4">"860.00万元项目与临床知识助手项目同属文档列举的单个项目合同案例，文档强调合同金额不代表公司年度营业收入。"</data>
+  <data key="d5">"项目案例, 合同金额"</data>
+  <data key="d6">chunk-cdf9214d22a2312477056d974f479287</data>
+</edge>
+<edge source="&quot;某大型制造集团设备运维知识库&quot;" target="&quot;A10&quot;">
+  <data key="d3">4.0</data>
+  <data key="d4">"A10作为技术指标测试条件中的单卡型号，支撑单库最大片段数等性能基线，为设备运维知识库等项目的技术能力提供参考。"</data>
+  <data key="d5">"技术基线, 性能支撑"</data>
+  <data key="d6">chunk-cdf9214d22a2312477056d974f479287</data>
+</edge>
+<edge source="&quot;DOCKER COMPOSE&quot;" target="&quot;离线安装包&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"Docker Compose 与离线安装包是星图并列的两种本地化部署交付方式。"</data>
+  <data key="d5">"部署方式, 交付选择"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;DOCKER COMPOSE&quot;" target="&quot;本地化部署&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"本地化部署通过 Docker Compose 方式交付。"</data>
+  <data key="d5">"部署方式, 交付形式"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;V3.1&quot;" target="&quot;V3.2&quot;">
+  <data key="d3">13.0</data>
+  <data key="d4">"V3.1 与 V3.2 是星图相邻的版本迭代，V3.2 在检索基础上增加幻觉校验与答案溯源。"&lt;SEP&gt;"V3.1 与 V3.2 是星图连续的版本演进，V3.2 在 V3.1 基础上增加幻觉校验、答案溯源与多租户隔离。"</data>
+  <data key="d5">"版本演进, 功能增强"&lt;SEP&gt;"版本迭代, 功能增强"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;V3.2&quot;" target="&quot;V3.3&quot;">
+  <data key="d3">12.0</data>
+  <data key="d4">"V3.2 与 V3.3 是星图相邻的版本迭代，V3.3 计划扩展多模态与表格问答。"&lt;SEP&gt;"V3.2 与 V3.3 是星图连续的版本演进，V3.3 在 V3.2 基础上规划多模态文档与表格问答。"</data>
+  <data key="d5">"版本演进, 功能规划"&lt;SEP&gt;"版本迭代, 功能规划"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;向量检索&quot;" target="&quot;融合排序&quot;">
+  <data key="d3">15.0</data>
+  <data key="d4">"向量检索的结果通过融合排序与其他检索结果综合排序。"&lt;SEP&gt;"融合排序将向量检索与关键词检索结果进行融合。"</data>
+  <data key="d5">"检索融合, 结果排序"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;向量检索&quot;" target="&quot;关键词检索&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"向量检索与关键词检索在 V3.1 中结合进行融合排序。"</data>
+  <data key="d5">"检索融合, 能力互补"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;关键词检索&quot;" target="&quot;融合排序&quot;">
+  <data key="d3">15.0</data>
+  <data key="d4">"关键词检索的结果通过融合排序与其他检索结果综合排序。"&lt;SEP&gt;"融合排序将关键词检索与向量检索结果进行融合。"</data>
+  <data key="d5">"检索融合, 结果排序"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;幻觉校验&quot;" target="&quot;星图知识库平台 V3.2&quot;">
+  <data key="d3">16.0</data>
+  <data key="d4">"幻觉校验是星图知识库平台 V3.2的核心能力之一。"</data>
+  <data key="d5">"产品能力, 事实一致性"&lt;SEP&gt;"核心能力构成"</data>
+  <data key="d6">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+</edge>
+<edge source="&quot;幻觉校验&quot;" target="&quot;答案溯源&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"幻觉校验与答案溯源同为 V3.2 引入的答案质量保障能力。"</data>
+  <data key="d5">"质量保障, 答案可信"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;幻觉校验&quot;" target="&quot;内部 500 条评测集&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"幻觉校验在内部 500 条评测集上进行评测，事实一致性判定一致率为 87.6%，矛盾类判定召回率为 91.2%。"</data>
+  <data key="d5">"评测验证, 准确率指标"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;答案溯源&quot;" target="&quot;星图知识库平台 V3.2&quot;">
+  <data key="d3">16.0</data>
+  <data key="d4">"答案溯源是星图知识库平台 V3.2的核心能力之一。"</data>
+  <data key="d5">"产品能力, 可解释性"&lt;SEP&gt;"核心能力构成"</data>
+  <data key="d6">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+</edge>
+<edge source="&quot;离线安装包&quot;" target="&quot;本地化部署&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"本地化部署通过离线安装包方式交付。"</data>
+  <data key="d5">"部署方式, 交付形式"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;GPU&quot;" target="&quot;外部 API&quot;">
+  <data key="d3">6.0</data>
+  <data key="d4">"使用 GPU 本地推理与仅调用外部 API 是星图两种不同的运行模式。"</data>
+  <data key="d5">"运行模式, 硬件选择"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;GPU&quot;" target="&quot;本地大模型推理&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"本地大模型推理建议使用至少 1 张 24G 显存加速卡进行加速。"</data>
+  <data key="d5">"硬件加速, 推理性能"</data>
+  <data key="d6">chunk-104718f1b5391c5b4a755ef32a079d58</data>
+</edge>
+<edge source="&quot;星图知识库平台 V3.2&quot;" target="&quot;多格式文档解析&quot;">
+  <data key="d3">16.0</data>
+  <data key="d4">"多格式文档解析是星图知识库平台 V3.2的核心能力之一。"</data>
+  <data key="d5">"产品能力, 文档处理"&lt;SEP&gt;"核心能力构成"</data>
+  <data key="d6">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+</edge>
+<edge source="&quot;星图知识库平台 V3.2&quot;" target="&quot;混合检索&quot;">
+  <data key="d3">16.0</data>
+  <data key="d4">"混合检索是星图知识库平台 V3.2的核心能力之一。"</data>
+  <data key="d5">"产品能力, 检索技术"&lt;SEP&gt;"核心能力构成"</data>
+  <data key="d6">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+</edge>
+<edge source="&quot;星图知识库平台 V3.2&quot;" target="&quot;权限隔离&quot;">
+  <data key="d3">16.0</data>
+  <data key="d4">"权限隔离是星图知识库平台 V3.2的核心能力之一。"</data>
+  <data key="d5">"产品能力, 安全控制"&lt;SEP&gt;"核心能力构成"</data>
+  <data key="d6">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+</edge>
+<edge source="&quot;星图知识库平台 V3.2&quot;" target="&quot;V3.0 版本&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"星图知识库平台 V3.2是V3.0版本的升级版本，检索召回率提升18%。"</data>
+  <data key="d5">"版本迭代, 性能提升"</data>
+  <data key="d6">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+</edge>
+<edge source="&quot;星图知识库平台 V3.2&quot;" target="&quot;知识智能&quot;">
+  <data key="d3">18.0</data>
+  <data key="d4">"星图知识库平台 V3.2是知识智能产品线的代表产品。"&lt;SEP&gt;"知识智能产品线的代表产品是星图知识库平台 V3.2。"</data>
+  <data key="d5">"产品线代表产品"&lt;SEP&gt;"产品线归属, 代表产品"</data>
+  <data key="d6">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+</edge>
+<edge source="&quot;混合检索&quot;" target="&quot;RRF（倒数排名融合）&quot;">
+  <data key="d3">15.0</data>
+  <data key="d4">"混合检索采用RRF（倒数排名融合）合并向量检索与关键词检索两路结果。"&lt;SEP&gt;"混合检索采用RRF（倒数排名融合）来合并向量检索与关键词检索两路结果。"</data>
+  <data key="d5">"技术实现, 结果融合"&lt;SEP&gt;"技术方法采用"</data>
+  <data key="d6">chunk-3236096f3e38e1f586d8983c4c6e466d</data>
+</edge>
+<edge source="华中" target="销售部">
+  <data key="d3">6.0</data>
+  <data key="d4">华中是销售和客户成功业务的区域，与销售部的全国销售职责相关。</data>
+  <data key="d5">区域业务, 销售覆盖</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="华中" target="公司">
+  <data key="d3">7.0</data>
+  <data key="d4">华中是公司在国内的常设机构所在地之一，开展销售和客户成功业务。</data>
+  <data key="d5">分支机构, 区域布局</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="华中" target="客户成功">
+  <data key="d3">6.0</data>
+  <data key="d4">华中区域同时承担销售和客户成功业务职能。</data>
+  <data key="d5">区域业务, 职能并列</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="西安" target="销售部">
+  <data key="d3">5.0</data>
+  <data key="d4">西安设有常驻销售代表1至2人，属于销售部全国销售网络的一部分。</data>
+  <data key="d5">销售覆盖, 常驻代表</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="西安" target="公司">
+  <data key="d3">5.0</data>
+  <data key="d4">公司在西安设有常驻销售代表1至2人，不设办公场所，不计入分支机构数量。</data>
+  <data key="d5">销售网络, 常驻代表</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="杭州" target="销售部">
+  <data key="d3">5.0</data>
+  <data key="d4">杭州设有常驻销售代表1至2人，属于销售部全国销售网络的一部分。</data>
+  <data key="d5">销售覆盖, 常驻代表</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="杭州" target="公司">
+  <data key="d3">5.0</data>
+  <data key="d4">公司在杭州设有常驻销售代表1至2人，不设办公场所，不计入分支机构数量。</data>
+  <data key="d5">销售网络, 常驻代表</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="北京总部" target="研发部">
+  <data key="d3">8.0</data>
+  <data key="d4">研发部办公地点位于北京总部5层，体现部门与总部的地理归属关系。</data>
+  <data key="d5">办公地点, 组织归属</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="北京总部" target="运维部">
+  <data key="d3">8.0</data>
+  <data key="d4">运维部办公地点位于北京总部6层，体现部门与总部的地理归属关系。</data>
+  <data key="d5">办公地点, 组织归属</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="北京总部" target="公司">
+  <data key="d3">8.0</data>
+  <data key="d4">北京总部是公司的总部所在地，研发部和运维部分别位于5层和6层。</data>
+  <data key="d5">总部, 办公地点</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="成都研发分中心" target="研发部">
+  <data key="d3">8.0</data>
+  <data key="d4">成都研发分中心隶属研发部管理，但单独核算31人，不计入研发部25人编制。</data>
+  <data key="d5">隶属关系, 编制管理</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="成都研发分中心" target="公司">
+  <data key="d3">7.0</data>
+  <data key="d4">公司通过研发部管理成都研发分中心，该分中心单独核算31人。</data>
+  <data key="d5">隶属关系, 研发布局</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="研发部" target="李四">
+  <data key="d3">9.0</data>
+  <data key="d4">李四是研发部的负责人，负责管理该部门25人编制及核心产品研发工作。</data>
+  <data key="d5">部门管理, 领导职责</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="研发部" target="公司">
+  <data key="d3">9.0</data>
+  <data key="d4">公司设立研发部作为一级部门，负责核心产品研发和算法研究。</data>
+  <data key="d5">组织架构, 部门设置</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="产品部" target="吴倩">
+  <data key="d3">9.0</data>
+  <data key="d4">吴倩是产品部的负责人，负责管理该部门12人编制及产品规划工作。</data>
+  <data key="d5">部门管理, 领导职责</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="产品部" target="公司">
+  <data key="d3">9.0</data>
+  <data key="d4">公司设立产品部作为一级部门，负责产品规划和需求管理。</data>
+  <data key="d5">组织架构, 部门设置</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="测试部" target="郑凯">
+  <data key="d3">9.0</data>
+  <data key="d4">郑凯是测试部的负责人，负责管理该部门14人编制及质量保障工作。</data>
+  <data key="d5">部门管理, 领导职责</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="测试部" target="公司">
+  <data key="d3">9.0</data>
+  <data key="d4">公司设立测试部作为一级部门，负责质量保障和自动化测试。</data>
+  <data key="d5">组织架构, 部门设置</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="运维部" target="王五">
+  <data key="d3">9.0</data>
+  <data key="d4">王五是运维部的负责人，负责管理该部门18人编制及基础设施和线上稳定性工作。</data>
+  <data key="d5">部门管理, 领导职责</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="运维部" target="公司">
+  <data key="d3">9.0</data>
+  <data key="d4">公司设立运维部作为一级部门，负责基础设施和线上稳定性。</data>
+  <data key="d5">组织架构, 部门设置</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="销售部" target="赵敏">
+  <data key="d3">9.0</data>
+  <data key="d4">赵敏是销售部的负责人，负责管理该部门96人编制及全国销售工作。</data>
+  <data key="d5">部门管理, 领导职责</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="销售部" target="公司">
+  <data key="d3">9.0</data>
+  <data key="d4">公司设立销售部作为一级部门，负责全国销售。</data>
+  <data key="d5">组织架构, 部门设置</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="交付部" target="周涛">
+  <data key="d3">9.0</data>
+  <data key="d4">周涛是交付部的负责人，负责管理该部门62人编制及项目实施和客户培训工作。</data>
+  <data key="d5">部门管理, 领导职责</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="交付部" target="公司">
+  <data key="d3">9.0</data>
+  <data key="d4">公司设立交付部作为一级部门，负责项目实施和客户培训。</data>
+  <data key="d5">组织架构, 部门设置</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="市场部" target="冯雪">
+  <data key="d3">9.0</data>
+  <data key="d4">冯雪是市场部的负责人，负责管理该部门9人编制及品牌和市场活动工作。</data>
+  <data key="d5">部门管理, 领导职责</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="市场部" target="公司">
+  <data key="d3">9.0</data>
+  <data key="d4">公司设立市场部作为一级部门，负责品牌和市场活动。</data>
+  <data key="d5">组织架构, 部门设置</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="人力资源部" target="何静">
+  <data key="d3">9.0</data>
+  <data key="d4">何静是人力资源部的负责人，负责管理该部门11人编制及招聘、薪酬和组织发展工作。</data>
+  <data key="d5">部门管理, 领导职责</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="人力资源部" target="公司">
+  <data key="d3">9.0</data>
+  <data key="d4">公司设立人力资源部作为一级部门，负责招聘、薪酬和组织发展。</data>
+  <data key="d5">组织架构, 部门设置</data>
+  <data key="d6">chunk-f03044b12ab6459a386282987af4f49e</data>
+</edge>
+<edge source="&quot;研发部&quot;" target="&quot;李四&quot;">
+  <data key="d3">10.0</data>
+  <data key="d4">"李四是研发部负责人，负责该部门的整体管理并向分管研发副总经理汇报。"</data>
+  <data key="d5">"部门领导, 管理职责"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;研发部&quot;" target="&quot;成都研发分中心&quot;">
+  <data key="d3">9.0</data>
+  <data key="d4">"成都研发分中心隶属研发部管理，但不计入研发部25人编制，单独核算31人。"</data>
+  <data key="d5">"隶属关系, 编制管理"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;研发部&quot;" target="&quot;平台组&quot;">
+  <data key="d3">9.0</data>
+  <data key="d4">"平台组是研发部下设的技术组，共8人，向李四汇报。"</data>
+  <data key="d5">"组织架构, 下属团队"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;研发部&quot;" target="&quot;算法组&quot;">
+  <data key="d3">9.0</data>
+  <data key="d4">"算法组是研发部下设的技术组，共7人，向李四汇报。"</data>
+  <data key="d5">"组织架构, 下属团队"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;研发部&quot;" target="&quot;数据组&quot;">
+  <data key="d3">9.0</data>
+  <data key="d4">"数据组是研发部下设的技术组，共6人，向李四汇报。"</data>
+  <data key="d5">"组织架构, 下属团队"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;研发部&quot;" target="&quot;前端组&quot;">
+  <data key="d3">9.0</data>
+  <data key="d4">"前端组是研发部下设的技术组，共4人，向李四汇报。"</data>
+  <data key="d5">"组织架构, 下属团队"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;研发部&quot;" target="&quot;人力资源部&quot;">
+  <data key="d3">6.0</data>
+  <data key="d4">"人力资源部维护包含研发部编制信息的文件，部门编制随年度预算调整。"</data>
+  <data key="d5">"文件维护, 编制管理"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;研发部&quot;" target="&quot;北京&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"北京在册214人含总部各职能部门，研发部等总部部门人员主要分布于此。"</data>
+  <data key="d5">"人员分布, 总部所在地"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;研发部&quot;" target="&quot;上海&quot;">
+  <data key="d3">5.0</data>
+  <data key="d4">"上海在册41人以销售与售前为主，与研发部门存在业务协作关系。"</data>
+  <data key="d5">"人员分布, 业务协作"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;研发部&quot;" target="&quot;深圳&quot;">
+  <data key="d3">5.0</data>
+  <data key="d4">"深圳在册38人以销售与硬件集成为主，与研发业务存在关联。"</data>
+  <data key="d5">"人员分布, 业务协作"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;研发部&quot;" target="&quot;武汉&quot;">
+  <data key="d3">5.0</data>
+  <data key="d4">"武汉在册11人以销售与客户成功为主，与研发产品存在业务关联。"</data>
+  <data key="d5">"人员分布, 业务协作"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;运维部&quot;" target="&quot;王五&quot;">
+  <data key="d3">10.0</data>
+  <data key="d4">"王五是运维部负责人，负责该部门管理并向分管研发副总经理汇报。"</data>
+  <data key="d5">"部门领导, 管理职责"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;运维部&quot;" target="&quot;基础设施组&quot;">
+  <data key="d3">9.0</data>
+  <data key="d4">"基础设施组是运维部下设的小组，共9人。"</data>
+  <data key="d5">"组织架构, 下属团队"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;运维部&quot;" target="&quot;SRE组&quot;">
+  <data key="d3">9.0</data>
+  <data key="d4">"SRE组是运维部下设的小组，共6人。"</data>
+  <data key="d5">"组织架构, 下属团队"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;运维部&quot;" target="&quot;安全组&quot;">
+  <data key="d3">9.0</data>
+  <data key="d4">"安全组是运维部下设的小组，共3人。"</data>
+  <data key="d5">"组织架构, 下属团队"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;运维部&quot;" target="&quot;人力资源部&quot;">
+  <data key="d3">6.0</data>
+  <data key="d4">"人力资源部维护包含运维部编制信息的文件，部门编制随年度预算调整。"</data>
+  <data key="d5">"文件维护, 编制管理"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;成都研发分中心&quot;" target="&quot;成都&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"成都研发分中心位于成都，是成都46名在册人员的重要组成部分。"</data>
+  <data key="d5">"地理位置, 人员分布"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;人力资源部&quot;" target="&quot;OA系统&quot;">
+  <data key="d3">6.0</data>
+  <data key="d4">"人力资源部维护的文件最新版本以OA系统发布为准，二者在文件管理上相互关联。"</data>
+  <data key="d5">"文件管理, 信息发布"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;人力资源部&quot;" target="&quot;OA 系统&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"人力资源部通过 OA 系统发布文件的最新版本，二者在文件管理与发布流程中相互关联。"</data>
+  <data key="d5">"文件管理, 信息发布"</data>
+  <data key="d6">chunk-f5467d3549bea7afb078eea0f1f0cb68</data>
+</edge>
+<edge source="&quot;人力资源部&quot;" target="&quot;年度预算&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"人力资源部依据年度预算对部门编制进行调整，二者在编制管理流程中直接关联。"</data>
+  <data key="d5">"预算调整, 编制管理"</data>
+  <data key="d6">chunk-f5467d3549bea7afb078eea0f1f0cb68</data>
+</edge>
+<edge source="&quot;李四&quot;" target="&quot;研发&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"李四作为分管研发的副总经理，负责研发职能领域。"</data>
+  <data key="d5">"职能分管, 研发管理"</data>
+  <data key="d6">chunk-1078508d4624d362c64cbfee37e67c88</data>
+</edge>
+<edge source="&quot;李四&quot;" target="&quot;分管研发副总经理&quot;">
+  <data key="d3">9.0</data>
+  <data key="d4">"李四作为研发部负责人向分管研发副总经理汇报工作。"</data>
+  <data key="d5">"汇报关系, 管理链条"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;李四&quot;" target="&quot;技术主管&quot;">
+  <data key="d3">9.0</data>
+  <data key="d4">"各技术组技术主管向研发部负责人李四汇报，构成三级汇报体系的中间层级。"</data>
+  <data key="d5">"汇报关系, 管理链条"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;王五&quot;" target="&quot;分管研发副总经理&quot;">
+  <data key="d3">9.0</data>
+  <data key="d4">"王五作为运维部负责人向分管研发副总经理汇报工作。"</data>
+  <data key="d5">"汇报关系, 管理链条"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;王五&quot;" target="&quot;总经理&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"王五虚线汇报至总经理，形成跨级汇报关系。"</data>
+  <data key="d5">"虚线汇报, 管理链条"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;王五&quot;" target="&quot;值班经理&quot;">
+  <data key="d3">9.0</data>
+  <data key="d4">"值班经理向运维部负责人王五汇报，构成运维部三级汇报体系的中间层级。"</data>
+  <data key="d5">"汇报关系, 管理链条"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;上海&quot;" target="&quot;销售&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"上海在册41人以销售与售前为主，销售人员是上海分支机构的主要人员构成。"</data>
+  <data key="d5">"人员分布, 业务职能"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;上海&quot;" target="&quot;售前&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"上海在册41人以销售与售前为主，售前人员是上海分支机构的重要构成。"</data>
+  <data key="d5">"人员分布, 业务职能"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;深圳&quot;" target="&quot;销售&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"深圳在册38人以销售与硬件集成为主，销售人员是深圳分支机构的重要构成。"</data>
+  <data key="d5">"人员分布, 业务职能"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;成都&quot;" target="&quot;交付&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"成都在册46人包含研发分中心与交付人员，交付人员是成都分支机构的重要构成。"</data>
+  <data key="d5">"人员分布, 业务职能"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;武汉&quot;" target="&quot;销售&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"武汉在册11人以销售与客户成功为主，销售人员是武汉分支机构的重要构成。"</data>
+  <data key="d5">"人员分布, 业务职能"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;武汉&quot;" target="&quot;客户成功&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"武汉在册11人以销售与客户成功为主，客户成功人员是武汉分支机构的重要构成。"</data>
+  <data key="d5">"人员分布, 业务职能"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;技术主管&quot;" target="&quot;工程师&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"技术主管管理并接受工程师的汇报，是三级汇报体系的上下级关系。"</data>
+  <data key="d5">"汇报关系, 管理职责"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;值班经理&quot;" target="&quot;运维工程师&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"值班经理管理并接受运维工程师的汇报，是运维部三级汇报体系的上下级关系。"</data>
+  <data key="d5">"汇报关系, 管理职责"</data>
+  <data key="d6">chunk-f2e1554e734879904281a4cf1a0aa7ff</data>
+</edge>
+<edge source="&quot;销售&quot;" target="&quot;赵敏&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"赵敏作为分管销售的副总经理，负责销售职能领域。"</data>
+  <data key="d5">"职能分管, 销售管理"</data>
+  <data key="d6">chunk-1078508d4624d362c64cbfee37e67c88</data>
+</edge>
+<edge source="&quot;交付&quot;" target="&quot;周涛&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"周涛作为分管交付的副总经理，负责交付职能领域。"</data>
+  <data key="d5">"职能分管, 交付管理"</data>
+  <data key="d6">chunk-1078508d4624d362c64cbfee37e67c88</data>
+</edge>
+<edge source="&quot;OA 系统&quot;" target="&quot;年度预算&quot;">
+  <data key="d3">5.0</data>
+  <data key="d4">"年度预算调整后的最新版本信息通过 OA 系统发布，二者在信息发布流程中相关联。"</data>
+  <data key="d5">"信息发布, 版本管理"</data>
+  <data key="d6">chunk-f5467d3549bea7afb078eea0f1f0cb68</data>
+</edge>
+<edge source="&quot;陈志远&quot;" target="&quot;经营管理层&quot;">
+  <data key="d3">9.0</data>
+  <data key="d4">"陈志远作为总经理，是经营管理层的核心负责人。"</data>
+  <data key="d5">"管理层级, 领导职责"</data>
+  <data key="d6">chunk-1078508d4624d362c64cbfee37e67c88</data>
+</edge>
+<edge source="&quot;孙丽&quot;" target="&quot;经营管理层&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"孙丽作为财务负责人，是经营管理层的成员之一。"</data>
+  <data key="d5">"管理层级, 财务管理"</data>
+  <data key="d6">chunk-1078508d4624d362c64cbfee37e67c88</data>
+</edge>
+<edge source="&quot;董事会&quot;" target="&quot;战略委员会&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"战略委员会是董事会下设的专门委员会，负责战略事务。"</data>
+  <data key="d5">"委员会设置, 战略管理"</data>
+  <data key="d6">chunk-1078508d4624d362c64cbfee37e67c88</data>
+</edge>
+<edge source="&quot;董事会&quot;" target="&quot;审计委员会&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"审计委员会是董事会下设的专门委员会，负责审计事务。"</data>
+  <data key="d5">"委员会设置, 审计监督"</data>
+  <data key="d6">chunk-1078508d4624d362c64cbfee37e67c88</data>
+</edge>
+<edge source="&quot;董事会&quot;" target="&quot;薪酬与考核委员会&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"薪酬与考核委员会是董事会下设的专门委员会，负责薪酬与考核事务。"</data>
+  <data key="d5">"委员会设置, 薪酬考核"</data>
+  <data key="d6">chunk-1078508d4624d362c64cbfee37e67c88</data>
+</edge>
+</graph></graphml>
