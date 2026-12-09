@@ -42,6 +42,7 @@
 - [x] **Faithfulness 幻觉校验**：答案 vs 原文语义比对，低于阈值自动重检索
 - [x] **多租户权限体系**：admin / manager / viewer 三角色，部门级数据隔离
 - [x] **A/B 对比评测平台**：可配置评测集、多维度指标、历史报告对比
+- [x] **答案缓存**：同问题 2 小时内复用已校验结果（1.5s → 3ms），带内容指纹自动失效
 
 ---
 
@@ -67,8 +68,8 @@
 
 | job | 检查 |
 |---|---|
-| `backend` | `pytest tests/` —— 17 个单测（重依赖全 mock） |
-| `frontend` | `npm test`（40 个纯函数单测）→ `npm ci && npm run build`（build 内含 `vue-tsc` 类型检查） |
+| `backend` | `pytest tests/` —— 31 个单测（重依赖全 mock） |
+| `frontend` | `npm test`（45 个纯函数单测）→ `npm ci && npm run build`（build 内含 `vue-tsc` 类型检查） |
 | `e2e` | 用 `seed_kb_data/` 起真实服务 → `verify_deploy`（部署形态 11 项）+ `verify_tokens`（度量与空态，无头 Chrome 提供 CDP） |
 | `dockerfile` | `verify_dockerfile` —— 镜像构建上下文离线审计（COPY 源/忽略规则/ENV 键/git+ 依赖） |
 | `secret-scan` | 断言 `.env` / 私钥 / `kb_data/` 未入库 |
@@ -90,7 +91,7 @@ clone 后无需任何 LLM 调用即可拉起一个有内容的库；`kb_data/` �
 ./dev.bat logs               # loguru 日志末 40 行
 ./dev.bat stop               # pid 文件 + 端口兜底两路清理
 
-python -m pytest tests/ -q                      # 17 个单测
+python -m pytest tests/ -q                      # 31 个单测
 python scripts/verify_deploy.py                 # 部署形态 11 项（不需要 LLM）
 python scripts/verify_stream.py                 # SSE 协议与断连
 python scripts/verify_thought_chain.py          # 思考链耗时
@@ -104,6 +105,8 @@ python scripts/verify_high_precision.py         # 重排生效验证
 python scripts/probe_sse_timing.py              # SSE 逐字节到达时序
 python scripts/verify_latency.py --runs 5       # 首答 vs 完成耗时（P50/P95，会调 LLM）
 python scripts/verify_progressive.py            # 前端正文是否真的早于可信度出现
+python scripts/verify_cache.py                  # 答案缓存 23 项（命中/一致/指标未掺水）
+python scripts/verify_cache_ui.py               # 前端缓存命中是否即时出字并如实标注
 ```
 
 这 12 个脚本多数通过 CDP 驱动真实浏览器，量 `getBoundingClientRect`
@@ -114,6 +117,13 @@ python scripts/verify_progressive.py            # 前端正文是否真的早于
 前者量后端事件顺序与 P50/P95，后者用 40ms 粒度的 DOM 轮询证明**用户真的提前看到了字**。
 两者都要真调 LLM，所以不进 CI —— 让门禁依赖上游模型可用性，失败时就分不清
 是代码坏了还是网络抖了。
+
+`verify_cache` / `verify_cache_ui` 是「答案缓存」的回归门禁（ADR-050）。
+它们盯的不是「命中了没有」，而是**命中之后有没有把话说全**：
+`query_time_ms` 必须仍是原始成本（缓存不许让指标变漂亮）、SSE 仍要推完整的
+draft/verified（否则前端一直转圈）、页面要明说「缓存命中」并给出原始耗时。
+注意：耗时与 UI 类门禁都显式绕过缓存或先清缓存 —— 命中时链路只剩一步，
+拿它去验「首答早于完成」量的不是同一条路径。
 
 `dev.ps1` 与 `dev.bat` 是同一份逻辑：`.ps1` 带 BOM、可被 PowerShell 正确解析；
 `.bat` 只是加了 `-ExecutionPolicy Bypass` 的包装（Windows 默认 Restricted，
