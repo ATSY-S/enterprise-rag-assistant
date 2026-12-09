@@ -106,6 +106,13 @@ class QueryRequest(BaseModel):
             "评测与耗时门禁必须传 false，否则量到的是字典查询、指标会假性变好"
         ),
     )
+    verify_cite_align: bool | None = Field(
+        None,
+        description=(
+            "本次查询强制开/关「引用对齐」（ADR-052）。None=跟随服务端配置。"
+            "显式传值时本次不进缓存，供门禁与 A/B 对照"
+        ),
+    )
     verify_routing: bool | None = Field(
         None,
         description=(
@@ -703,7 +710,10 @@ def create_app(
             "attempts": result.get("attempts", []),
             "chunks": [
                 {
-                    "text": c.get("text", "")[:200],
+                    # 不再截到 200 字：SSE 的 draft/final 发的是全文（_shape_chunks），
+                    # 两条通路口径不一致时，任何「拿 REST 片段去复核答案」的工具
+                    # 都会看到半截证据、得出不同的校验结论（ADR-053 的实测）
+                    "text": c.get("text", ""),
                     "source": c.get("source", ""),
                     # 原为 c.get("score", 0)：key 存在但值为 None 时照样返回 None，
                     # 前端 (null * 100) = NaN → 显示 "NaN%"。改为显式 null，语义透明
@@ -764,6 +774,7 @@ def create_app(
             use_rerank=req.high_precision,
             use_cache=req.use_cache,
             verify_routing=req.verify_routing,
+            cite_align=req.verify_cite_align,
         )
         return {"code": 200, "data": _shape_query_payload(result, req, req.high_precision)}
 
@@ -841,6 +852,7 @@ def create_app(
                     on_answer=on_answer,
                     use_cache=req.use_cache,
                     verify_routing=req.verify_routing,
+                    cite_align=req.verify_cite_align,
                 )
                 queue.put_nowait(
                     {

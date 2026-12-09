@@ -415,7 +415,7 @@ def test_api_async_wiring():
         # use_cache 与真实管道对齐：/query 现在会把它透传下来，
         # 桩函数少一个参数就会 TypeError——这类「契约漂移」只在接线测试里暴露
         async def aquery(self, question, top_k=None, use_rerank=None, use_cache=True,
-                         verify_routing=None):
+                         verify_routing=None, cite_align=None):
             return {
                 "answer": "测试答案",
                 "chunks": [{"text": "片段", "source": "a.txt", "score": 1.0,

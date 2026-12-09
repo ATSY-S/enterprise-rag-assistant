@@ -119,6 +119,10 @@ def run_once(
         "top_k": 5,
         "high_precision": high_precision,
         "use_cache": False,
+        # 必须同时关掉引用对齐：命中时校验只要 6ms，draft 与 verified 几乎同刻到达，
+        # 「首答早于完成」这个比例就没东西可量了。这个门禁量的是「校验后置」的效果，
+        # 所以要让它走完整的 NLI 路径（对齐本身的收益由 verify_cite_align 负责）
+        "verify_cite_align": False,
     }
 
     with client.stream(

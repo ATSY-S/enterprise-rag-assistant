@@ -141,9 +141,23 @@ def main() -> int:
         final_t = finals[0][0] if finals else None
         if first_t is not None and first_t > 3.0:
             failures.append(f"首个 step 用了 {first_t:.1f}s 才到，流式等于没生效")
-        if first_t is not None and final_t is not None and final_t - first_t < 1.0:
+        # 缓冲的症状是「所有事件挤在同一刻」，不是「总共很快」。
+        # 原来这里写的是 < 1.0s，引用对齐（ADR-052）把校验从 900ms 压到 6ms 之后，
+        # 正常链路本身就只有 ~1s，阈值会误报成「被缓冲」。改成看事件的时间分布：
+        #   - 首事件与 final 的时间差必须够大（真被缓冲时差 ≈ 0）
+        #   - 到达时刻必须分成多个批次，而不是一批到齐
+        if first_t is not None and final_t is not None and final_t - first_t < 0.3:
             failures.append(
-                f"首个 step 与 final 只差 {final_t - first_t:.2f}s——大概率被整体缓冲了"
+                f"首个 step 与 final 只差 {final_t - first_t:.2f}s——所有事件挤在同一刻，大概率被整体缓冲"
+            )
+        # 相对时长的判据：真被缓冲时首事件会跟着 final 一起到（first_t ≈ final_t）。
+        # 「把事件按 0.1s 分桶要求 ≥3 桶」这种绝对判据不行——引用对齐之后
+        # 一次问答只有 0.6s，检索 0.03s、生成 0.58s、校验 0.006s，
+        # 桶数天然只有 2 个，那是真的快，不是假的流。
+        if first_t is not None and final_t is not None and first_t > max(0.5, final_t * 0.5):
+            failures.append(
+                f"首个 step 在 {first_t:.2f}s 才到（总时长 {final_t:.2f}s）"
+                f"——像是一起缓冲后才发的"
             )
 
         # 阶段完整性：检索 / 生成 / 校验 三类必须都出现，检索必须有 success

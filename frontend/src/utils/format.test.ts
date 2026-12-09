@@ -4,6 +4,7 @@ import { formatGroundingMethod, groundingMethodHint } from './format'
 describe('formatGroundingMethod', () => {
   it('把机器可读的 method 翻成用户能读懂的中文', () => {
     expect(formatGroundingMethod('llm_nli')).toBe('逐句校验')
+    expect(formatGroundingMethod('cite_align')).toBe('引用对齐')
     expect(formatGroundingMethod('rule_fast')).toBe('规则快校')
     expect(formatGroundingMethod('rule_fallback')).toBe('规则兜底')
   })
@@ -23,6 +24,12 @@ describe('formatGroundingMethod', () => {
 describe('groundingMethodHint', () => {
   it('快校要明说没调 LLM，否则 100% 会被读成逐句核过', () => {
     expect(groundingMethodHint('rule_fast')).toContain('未调用 LLM')
+  })
+
+  it('引用对齐也要说明没调 LLM，并交代依据是引用片段', () => {
+    const hint = groundingMethodHint('cite_align')
+    expect(hint).toContain('未调用 LLM')
+    expect(hint).toContain('引用片段')
   })
 
   it('兜底要说明能力边界', () => {

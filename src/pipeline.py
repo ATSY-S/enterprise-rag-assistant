@@ -107,6 +107,7 @@ class VerifiedQueryPipeline:
         on_answer: AnswerCallback | None = None,
         use_cache: bool = True,
         verify_routing: bool | None = None,
+        cite_align: bool | None = None,
     ) -> dict[str, Any]:
         """
         use_rerank：
@@ -131,6 +132,10 @@ class VerifiedQueryPipeline:
           本次查询强制开/关校验分流。None = 跟随服务端配置（默认）。
           这是给门禁与 A/B 用的观测旋钮，所以**显式传值时本次不进缓存**：
           它的目的就是对比「同一条链路的分流与否」，被缓存接住就对比不到了。
+
+        cite_align：
+          本次查询强制开/关引用对齐（ADR-052），语义同上：
+          显式传值时本次不进缓存，否则 A/B 的两组会互相命中对方的结果。
         """
         t_start = time.perf_counter()
 
@@ -147,7 +152,7 @@ class VerifiedQueryPipeline:
         # （前端看到的协议与真实查询完全一样，只是快）。
         # 显式指定分流开关的请求（门禁/AB）不进缓存：缓存 key 里没有这个维度，
         # 混进去会让「分流开」和「分流关」互相命中对方的结果
-        cache_allowed = use_cache and verify_routing is None
+        cache_allowed = use_cache and verify_routing is None and cite_align is None
         key = (
             self._cache_key(question, top_k, want_rerank, history)
             if cache_allowed
@@ -339,7 +344,7 @@ class VerifiedQueryPipeline:
                 detail="把每条断言拆开，逐条与原文比对",
             )
             check = await self.checker.acheck(
-                gen["answer"], used_chunks, routing=verify_routing
+                gen["answer"], used_chunks, routing=verify_routing, cite_align=cite_align
             )
             trace.append(
                 {
@@ -701,16 +706,20 @@ class VerifiedQueryPipeline:
     def _ground_detail(check: dict) -> str:
         faith = check.get("faithfulness")
         details = check.get("details") or {}
-        fast = details.get("verification_route") == "fast"
+        route = details.get("verification_route")
         if check.get("is_refusal"):
             return "资料中未找到可支撑该问题的内容，按规则拒答"
         if check.get("passed"):
             if faith is None:
                 return "未抽取出事实性断言，无需打分"
-            if fast:
+            if route == "fast":
                 # 快校要如实说「跳过了 LLM」：底栏只写「可信度 100%」会让人以为
                 # 也走了逐句 NLI，那是另一种假账（ADR-051）
                 return f"断言均可逐字比对原文（覆盖率达标），跳过 LLM 校验（可信度 {faith:.0%}）"
+            if route == "cite_align":
+                # 同理：引用对齐也没调 LLM，但它的依据比整段快校更强——每条断言
+                # 都落在自己标注的片段上，所以要说出「按引用核对」而不是笼统的「跳过」
+                return f"断言均与引用片段逐字对齐（数字/方向一致），跳过 LLM 校验（可信度 {faith:.0%}）"
             return f"全部断言均有原文支撑（可信度 {faith:.0%}）"
         bad = len(check.get("hallucinations") or [])
         score = "未校验" if faith is None else f"可信度 {faith:.0%}"

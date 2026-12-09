@@ -447,6 +447,8 @@ class KnowledgeBaseManager:
             max_claims=settings.grounding_max_claims,
             routing_enabled=settings.verify_routing_enabled,
             min_coverage=settings.verify_router_min_coverage,
+            cite_align_enabled=settings.verify_cite_align_enabled,
+            cite_min_coverage=settings.verify_cite_align_min_coverage,
         )
         pipeline = VerifiedQueryPipeline(
             retriever=retriever,

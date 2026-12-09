@@ -120,14 +120,20 @@ def _grams(text: str) -> set[str]:
     return {s[i : i + 2] for i in range(len(s) - 1)}
 
 
-def _coverage(claim: str, context: str) -> float:
+def coverage(claim: str, context: str) -> float:
     """claim 的二元组有多大比例出现在 context 里。"""
+
+    # 语义中立、纯字面：cite_align 也用它，所以公开（两个模块各写一份必然漂移）
     g = _grams(claim)
     if not g:
         # 少于两个字（例如 "好的"）：没有可比的片段，视为不可判定 —— 交 LLM
         return 0.0
     ctx = _grams(context)
     return sum(1 for x in g if x in ctx) / len(g)
+
+
+# 旧名保留：脚本与历史测试里有引用
+_coverage = coverage
 
 
 def _direction_asymmetry(claim: str, context: str) -> str | None:
@@ -149,7 +155,7 @@ def _direction_asymmetry(claim: str, context: str) -> str | None:
         sent = raw.strip()
         if not sent:
             continue
-        sim = _coverage(claim, sent)
+        sim = coverage(claim, sent)
         if sim <= best_sim:
             continue
         gap = set(_DIRECTION.findall(sent)) - claim_has
@@ -222,7 +228,7 @@ def route(
         # 带硬事实的断言已经确定要去 LLM，不再算覆盖率：
         # 省一次比对，也避免 details 里堆满无意义的 low_coverage
         if not item_reasons:
-            cov = _coverage(claim, context)
+            cov = coverage(claim, context)
             coverages.append(round(cov, 3))
             if cov < min_coverage:
                 item_reasons.append("low_coverage")

@@ -194,6 +194,22 @@ class Settings(BaseSettings):
             "而插入正是编造的特征。调低可提速，代价见 src/claim_router.py"
         ),
     )
+    verify_cite_align_enabled: bool = Field(
+        default=True,
+        description=(
+            "引用对齐：每条断言都落在它自己标注的 [n] 引用片段上、数字与方向都一致时，"
+            "跳过 LLM 校验（~800ms）。这是唯一能在这套数字密集语料上省下 NLI 的路（ADR-052）；"
+            "关掉即回到「所有断言都进 NLI」"
+        ),
+    )
+    verify_cite_align_min_coverage: float = Field(
+        default=0.85, ge=0.0, le=1.0,
+        description=(
+            "引用对齐的内容覆盖率下限。0.9 太严（表格被口述成句子时覆盖率约 0.84，"
+            "正确断言会被拦下），0.8 以下开始放过「改一个词」。"
+            "数字另有硬门槛，不依赖这个值"
+        ),
+    )
     query_max_retries: int = Field(default=1, ge=0, le=3, description="校验不通过后的重检索次数")
 
     # ---------- 限流 ----------

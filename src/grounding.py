@@ -28,6 +28,8 @@ import re
 import time
 from typing import Any, Awaitable, Callable, Sequence
 
+from .cite_align import DEFAULT_MIN_COVERAGE as CITE_MIN_COVERAGE
+from .cite_align import citations_of, route as route_citations, strip_citations
 from .claim_router import DEFAULT_MIN_COVERAGE, route as route_claims
 
 logger = logging.getLogger(__name__)
@@ -80,8 +82,10 @@ class GroundingChecker:
 
     - 有 LLM：逐 claim 做 NLI 判定（默认）
     - 无 LLM / 显式关闭：退化为规则校验，并标记 method=rule_fallback
-    - 开了分流且整段答案没有「硬事实」：走规则快校，标记 method=rule_fast
-      （判定依据见 src/claim_router.py 的模块注释，ADR-051）
+    - 开了引用对齐且每条断言都落在它自己标注的引用片段上：跳过 LLM，
+      标记 method=cite_align（判定依据见 src/cite_align.py，ADR-052）
+    - 开了分流（ADR-051）且整段答案没有「硬事实」：走规则快校，标记 method=rule_fast。
+      默认关闭，因为本语料答案几乎都带数字，实测 0 触发
     """
 
     def __init__(
@@ -92,6 +96,8 @@ class GroundingChecker:
         max_claims: int = 12,
         routing_enabled: bool = True,
         min_coverage: float = DEFAULT_MIN_COVERAGE,
+        cite_align_enabled: bool = False,
+        cite_min_coverage: float = CITE_MIN_COVERAGE,
     ):
         self.threshold = threshold
         self._llm_call = llm_call
@@ -100,6 +106,15 @@ class GroundingChecker:
         # 分流关掉时行为与改造前完全一致：所有断言都进 NLI
         self.routing_enabled = bool(routing_enabled)
         self.min_coverage = min_coverage
+        # 引用对齐：用生成时的 [n] 当证据指针，把校验范围从「整段上下文」
+        # 缩到「被引用的那一条」，这是唯一能在这套数字密集语料上省下 NLI 的路。
+        #
+        # 构造默认关、配置默认开（VERIFY_CITE_ALIGN_ENABLED=true）：
+        # 直接 new 一个 checker 的调用方（测试、脚本、外部集成）不该因为升级
+        # 就悄悄换了校验策略；而应用层已经用 verify_cite_align.py 量过一致率，
+        # 所以服务端默认打开。要改行为，改配置，别依赖构造默认值。
+        self.cite_align_enabled = bool(cite_align_enabled)
+        self.cite_min_coverage = cite_min_coverage
 
     # ------------------------------------------------------------------
     # 对外
@@ -110,10 +125,13 @@ class GroundingChecker:
         answer: str,
         chunks: Sequence[dict],
         routing: bool | None = None,
+        cite_align: bool | None = None,
     ) -> dict[str, Any]:
         """
-        routing：本次是否允许分流。None = 跟随构造时的开关（默认）。
-        显式传值只给门禁/A-B 用，业务链路不该按请求改校验策略。
+        routing：本次是否允许「整段快校」（ADR-051）。None = 跟随构造时的开关。
+        cite_align：本次是否允许「引用对齐」（ADR-052）。None = 跟随构造时的开关。
+
+        两个旋钮显式传值只给门禁/A-B 用：业务链路不该按请求改校验策略。
         """
         t0 = time.perf_counter()
 
@@ -133,8 +151,8 @@ class GroundingChecker:
                 elapsed_ms=time.perf_counter() - t0,
             )
 
-        claims = self.extract_claims(answer)
-        if not claims:
+        items = self.extract_claims_with_cites(answer)
+        if not items:
             # 同理：没有断言 → 无从校验 → 不适用，而不是 0 分
             return self._pack(
                 faithfulness=None,
@@ -146,8 +164,73 @@ class GroundingChecker:
                 extra={"flag": "NO_CLAIMS_EXTRACTED", "verification_route": "skipped"},
                 elapsed_ms=time.perf_counter() - t0,
             )
+        claims = [it["claim"] for it in items]
 
         context, used = self._build_context(chunks)
+
+        # ---- 引用 span 对齐（比整段快校更具体，先试它）----
+        align_on = self.cite_align_enabled if cite_align is None else bool(cite_align)
+        if align_on and self.use_llm and context:
+            decision = route_citations(
+                items,
+                [c.get("text") or "" for c in used],
+                context,
+                min_coverage=self.cite_min_coverage,
+            )
+            if decision["route"] == "cite_align":
+                verdicts = [
+                    {
+                        "claim": r["claim"],
+                        "verdict": "supported",
+                        "cite": (r["cites"] or [None])[0],
+                        "reason": (
+                            f"与引用片段[{','.join(str(c) for c in r['cites'])}]"
+                            f"逐字对齐（覆盖率 {r['coverage']:.0%}）"
+                            if r["tier"] == "cite"
+                            else f"纯定性重述，上下文覆盖率 {r['coverage']:.0%}"
+                        ),
+                        "score": 1.0,
+                    }
+                    for r in decision["claims"]
+                ]
+                return self._pack(
+                    faithfulness=self._score(verdicts),
+                    verdicts=verdicts,
+                    claims=claims,
+                    is_refusal=False,
+                    refusal_reason="",
+                    method="cite_align",
+                    extra={
+                        "context_chunks": len(used),
+                        "verification_route": "cite_align",
+                        "llm_calls_saved": 1,
+                        "align_min_coverage": decision["min_coverage"],
+                        "aligned_claims": decision["cited_claims"],
+                        # 逐条断言的证据 span 落盘：报告里能看到「凭什么判 supported」，
+                        # 不是只看到一个 1.0
+                        "align": [
+                            {
+                                "i": i,
+                                "cites": r["cites"],
+                                "tier": r["tier"],
+                                "coverage": r["coverage"],
+                                "evidence": r["evidence"],
+                            }
+                            for i, r in enumerate(decision["claims"], start=1)
+                        ],
+                        "route_note": (
+                            "引用对齐：每条断言都在它自己标注的引用片段上逐字核对"
+                            "（数字与方向均一致），未调用 LLM"
+                        ),
+                    },
+                    elapsed_ms=time.perf_counter() - t0,
+                )
+            align_failed = {
+                "align_failed": decision["failed"][:5],
+                "align_reasons": decision["reasons"],
+            }
+        else:
+            align_failed = {}
 
         # ---- 分流 ----
         # 只有「开了开关 + LLM 可用 + 有上下文」时才谈得上选路。
@@ -192,6 +275,7 @@ class GroundingChecker:
                 "route_triggers": decision["triggers"][:5],
                 "min_coverage": decision["min_coverage"],
                 "coverage": decision["coverage"],
+                **align_failed,
             }
         else:
             route_extra = {
@@ -199,6 +283,7 @@ class GroundingChecker:
                 "route_reason": (
                     "no_context" if self.use_llm else "routing_or_llm_off"
                 ),
+                **align_failed,
             }
 
         if self.use_llm and context:
@@ -236,7 +321,11 @@ class GroundingChecker:
         )
 
     def check(
-        self, answer: str, chunks: Sequence[dict], routing: bool | None = None
+        self,
+        answer: str,
+        chunks: Sequence[dict],
+        routing: bool | None = None,
+        cite_align: bool | None = None,
     ) -> dict[str, Any]:
         """同步入口（脚本、评测、旧代码兼容）。"""
         import asyncio
@@ -244,41 +333,67 @@ class GroundingChecker:
         try:
             asyncio.get_running_loop()
         except RuntimeError:
-            return asyncio.run(self.acheck(answer, chunks, routing=routing))
+            return asyncio.run(self.acheck(answer, chunks, routing=routing, cite_align=cite_align))
 
         # 已在事件循环里（例如被同步函数从 async 链路调到）→ 开新线程跑
         import concurrent.futures
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
             return pool.submit(
-                lambda: asyncio.run(self.acheck(answer, chunks, routing=routing))
+                lambda: asyncio.run(
+                    self.acheck(answer, chunks, routing=routing, cite_align=cite_align)
+                )
             ).result()
 
     # ------------------------------------------------------------------
     # claim 切分
     # ------------------------------------------------------------------
 
+    def extract_claims_with_cites(self, answer: str) -> list[dict]:
+        """
+        切分成原子断言，并把 `[n]` 引用编号留在断言上。
+
+        引用是生成时的证据指针（`营收同比增长 12.4%[1]`），
+        `src/cite_align.py` 靠它把校验范围从「整段上下文」缩到「被引用的那一条」。
+        丢掉它就只能退回「整段覆盖率」那条在数字密集语料上 0 触发的路（ADR-051）。
+
+        分句规则与原实现一致（同一份 `_SENT_SPLIT` 与跳过规则）：
+        校验的断言和打分的断言必须是同一批，否则报告里分母对不上。
+        """
+        # 不能在这里整体删 [n]：那正是要给 cite_align 用的证据指针，
+        # 删掉就退化成「整段覆盖率」判定（ADR-051 的 0 触发那条路）
+        text = re.sub(r"[*#>`]", "", answer or "")
+
+        items: list[dict] = []
+        for raw in _SENT_SPLIT.split(text):
+            sent = raw.strip(" \t-—·")
+            if not sent:
+                continue
+            cites = citations_of(sent)
+            clean = strip_citations(sent).strip(" \t-—·")
+            if not clean:
+                # 整句只有一个 “[1]”（模型把它单独放一行）：归属上一条断言。
+                # 引用通常跟在它支撑的句子后面，所以是「往前」而不是「往后」挂。
+                if cites and items:
+                    items[-1]["cites"] = list(dict.fromkeys(items[-1]["cites"] + cites))
+                continue
+            if len(clean) < 8:
+                continue
+            if any(p.match(clean) for p in _NON_FACT_COMPILED):
+                continue
+            items.append({"claim": clean, "cites": cites})
+            if len(items) >= self.max_claims:
+                break
+        return items
+
     def extract_claims(self, answer: str) -> list[str]:
         """
-        切分成原子断言。
+        只要断言文本的旧接口。
 
         注意：这里的分句只影响"验证的粒度"，不影响判定的正确性；
         真正的判定在 LLM 手里，所以分句不完美也不会造成系统性偏差。
         """
-        text = _CITATION.sub("", answer or "")
-        text = re.sub(r"[*#>`]", "", text)
-
-        claims: list[str] = []
-        for raw in _SENT_SPLIT.split(text):
-            sent = raw.strip(" \t-—·")
-            if len(sent) < 8:
-                continue
-            if any(p.match(sent) for p in _NON_FACT_COMPILED):
-                continue
-            claims.append(sent)
-            if len(claims) >= self.max_claims:
-                break
-        return claims
+        return [it["claim"] for it in self.extract_claims_with_cites(answer)]
 
     # ------------------------------------------------------------------
     # LLM NLI
