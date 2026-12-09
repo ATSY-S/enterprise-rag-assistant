@@ -177,6 +177,23 @@ class Settings(BaseSettings):
     grounding_threshold: float = Field(default=0.6, ge=0.0, le=1.0)
     grounding_use_llm: bool = Field(default=True, description="用 LLM 做 NLI 判定；关闭则退化为规则校验")
     grounding_max_claims: int = Field(default=12, ge=1, le=50, description="单次校验最多判定的 claim 数")
+    verify_routing_enabled: bool = Field(
+        default=False,
+        description=(
+            "校验分流：整段答案不含数字/标识符/方向词时走规则快校，省掉一次 LLM 调用（~800ms）。"
+            "**默认关闭**——本项目的语料（年报/组织架构/产品）答案几乎都带数字，"
+            "实测 6 题 0 触发，开着只是多一条代码路径（ADR-051）。"
+            "定性描述为主的语料上打开才有收益"
+        ),
+    )
+    verify_router_min_coverage: float = Field(
+        default=1.0, ge=0.0, le=1.0,
+        description=(
+            "规则快校的关键词覆盖率下限。1.0 表示「断言里每个实词都必须在原文出现」："
+            "删词式的重述（LLM 压缩原文）仍是 1.0，只有插入原文没有的词才会掉下来，"
+            "而插入正是编造的特征。调低可提速，代价见 src/claim_router.py"
+        ),
+    )
     query_max_retries: int = Field(default=1, ge=0, le=3, description="校验不通过后的重检索次数")
 
     # ---------- 限流 ----------

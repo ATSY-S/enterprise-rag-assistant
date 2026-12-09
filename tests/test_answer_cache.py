@@ -218,7 +218,7 @@ class StubChecker:
         self.faithfulness = faithfulness
         self.threshold = 0.6
 
-    async def acheck(self, answer, chunks):
+    async def acheck(self, answer, chunks, routing=None):
         self.calls += 1
         return {
             "passed": self.passed,
@@ -401,7 +401,8 @@ def test_api_payload_exposes_cache_fields():
             def __init__(self):
                 self.calls = 0
 
-            async def aquery(self, question, top_k=None, use_rerank=None, use_cache=True):
+            async def aquery(self, question, top_k=None, use_rerank=None, use_cache=True,
+                             verify_routing=None):
                 self.calls += 1
                 return {
                     "answer": "测试答案",

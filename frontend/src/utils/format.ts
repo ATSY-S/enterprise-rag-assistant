@@ -26,3 +26,37 @@ export function formatMs(ms: number): string {
   if (ms >= 1000) return `${(ms / 1000).toFixed(1)}s`
   return `${ms}ms`
 }
+
+/**
+ * 校验方式的展示名。
+ *
+ * 后端返回的是机器可读的 method（llm_nli / rule_fast / rule_fallback），
+ * 直接摊在界面上是「llm_nli」这种给开发者看的字符串。
+ * 更重要的是 rule_fast：这次**没调 LLM**，用户有权知道，
+ * 否则「可信度 100%」会被读成「逐句核过了」。
+ */
+const GROUNDING_LABEL: Record<string, string> = {
+  llm_nli: '逐句校验',
+  rule_fast: '规则快校',
+  rule_fallback: '规则兜底',
+  rule: '规则校验',
+}
+
+export function formatGroundingMethod(method?: string | null): string {
+  if (!method) return ''
+  return GROUNDING_LABEL[method] ?? method
+}
+
+/** 与 formatGroundingMethod 配套的悬停说明：讲清楚「为什么省了一次 LLM」 */
+export function groundingMethodHint(method?: string | null): string {
+  switch (method) {
+    case 'rule_fast':
+      return '本次答案为原文重述（无数字/专名/否定），按关键词覆盖率核对，未调用 LLM'
+    case 'rule_fallback':
+      return 'LLM 校验不可用，已降级为规则校验：只能发现数字与字面冲突'
+    case 'llm_nli':
+      return '逐句与原文比对（LLM NLI）'
+    default:
+      return ''
+  }
+}

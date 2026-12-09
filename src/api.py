@@ -106,6 +106,14 @@ class QueryRequest(BaseModel):
             "评测与耗时门禁必须传 false，否则量到的是字典查询、指标会假性变好"
         ),
     )
+    verify_routing: bool | None = Field(
+        None,
+        description=(
+            "校验分流开关：true/false 强制开/关，不传则跟随服务端配置。"
+            "给 A/B 与门禁用的观测旋钮——显式指定时本次不进缓存，"
+            "否则「分流开」和「分流关」会互相命中对方的结果"
+        ),
+    )
 
 
 class CreateUserRequest(BaseModel):
@@ -687,6 +695,9 @@ def create_app(
             "rerank_ms": result.get("rerank_ms", 0),
             "rerank_degrade": result.get("rerank_degrade"),
             "grounding_method": result.get("grounding_method"),
+            # llm / fast / fallback / skipped。`fast` 表示这次没调 LLM——
+            # 底栏必须说清楚，否则「100% 可信度」会被读成「也逐句核过」
+            "verification_route": result.get("verification_route"),
             "status": result.get("status"),
             "retries": result.get("retries", 0),
             "attempts": result.get("attempts", []),
@@ -752,6 +763,7 @@ def create_app(
             top_k=req.top_k,
             use_rerank=req.high_precision,
             use_cache=req.use_cache,
+            verify_routing=req.verify_routing,
         )
         return {"code": 200, "data": _shape_query_payload(result, req, req.high_precision)}
 
@@ -828,6 +840,7 @@ def create_app(
                     on_step=on_step,
                     on_answer=on_answer,
                     use_cache=req.use_cache,
+                    verify_routing=req.verify_routing,
                 )
                 queue.put_nowait(
                     {

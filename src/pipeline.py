@@ -106,6 +106,7 @@ class VerifiedQueryPipeline:
         on_step: StepCallback | None = None,
         on_answer: AnswerCallback | None = None,
         use_cache: bool = True,
+        verify_routing: bool | None = None,
     ) -> dict[str, Any]:
         """
         use_rerank：
@@ -125,6 +126,11 @@ class VerifiedQueryPipeline:
         use_cache：
           是否允许命中答案缓存。默认开；**评测与耗时机禁必须传 False**，
           否则量到的是字典查询，指标会假性变好（ADR-050）。
+
+        verify_routing：
+          本次查询强制开/关校验分流。None = 跟随服务端配置（默认）。
+          这是给门禁与 A/B 用的观测旋钮，所以**显式传值时本次不进缓存**：
+          它的目的就是对比「同一条链路的分流与否」，被缓存接住就对比不到了。
         """
         t_start = time.perf_counter()
 
@@ -139,9 +145,12 @@ class VerifiedQueryPipeline:
         # ---- 缓存查找 ----
         # 命中就在这一步返回：不检索、不生成、不校验，事件照常推给前端
         # （前端看到的协议与真实查询完全一样，只是快）。
+        # 显式指定分流开关的请求（门禁/AB）不进缓存：缓存 key 里没有这个维度，
+        # 混进去会让「分流开」和「分流关」互相命中对方的结果
+        cache_allowed = use_cache and verify_routing is None
         key = (
             self._cache_key(question, top_k, want_rerank, history)
-            if use_cache
+            if cache_allowed
             else None
         )
         if key is not None:
@@ -329,11 +338,16 @@ class VerifiedQueryPipeline:
                 status="running",
                 detail="把每条断言拆开，逐条与原文比对",
             )
-            check = await self.checker.acheck(gen["answer"], used_chunks)
+            check = await self.checker.acheck(
+                gen["answer"], used_chunks, routing=verify_routing
+            )
             trace.append(
                 {
                     "stage": f"ground#{attempt}",
                     "method": check["method"],
+                    # 分流结果要进 trace：回看一次问答时，「这一步到底调没调 LLM」
+                    # 是解释耗时差异的第一手证据
+                    "route": check.get("details", {}).get("verification_route"),
                     "faithfulness": check["faithfulness"],
                     "check_ms": check["details"].get("check_ms", 0),
                 }
@@ -686,11 +700,17 @@ class VerifiedQueryPipeline:
     @staticmethod
     def _ground_detail(check: dict) -> str:
         faith = check.get("faithfulness")
+        details = check.get("details") or {}
+        fast = details.get("verification_route") == "fast"
         if check.get("is_refusal"):
             return "资料中未找到可支撑该问题的内容，按规则拒答"
         if check.get("passed"):
             if faith is None:
                 return "未抽取出事实性断言，无需打分"
+            if fast:
+                # 快校要如实说「跳过了 LLM」：底栏只写「可信度 100%」会让人以为
+                # 也走了逐句 NLI，那是另一种假账（ADR-051）
+                return f"断言均可逐字比对原文（覆盖率达标），跳过 LLM 校验（可信度 {faith:.0%}）"
             return f"全部断言均有原文支撑（可信度 {faith:.0%}）"
         bad = len(check.get("hallucinations") or [])
         score = "未校验" if faith is None else f"可信度 {faith:.0%}"
@@ -895,6 +915,9 @@ class VerifiedQueryPipeline:
             # 拒答 / 无可校验断言时压根没打分，前端应显示「未校验」而非 0%
             "faithfulness_applicable": check.get("faithfulness_applicable", True),
             "grounding_method": check["method"],
+            # 校验走的是哪条路：llm=逐句 NLI，fast=规则快校（没调 LLM），
+            # fallback=本想调 LLM 但失败了，skipped=拒答/无断言。前端据此如实标注
+            "verification_route": check.get("details", {}).get("verification_route"),
             "hallucinations": check["hallucinations"],
             "verdicts": check.get("verdicts", []),
             "is_refusal": is_refusal,

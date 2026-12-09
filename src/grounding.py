@@ -28,6 +28,8 @@ import re
 import time
 from typing import Any, Awaitable, Callable, Sequence
 
+from .claim_router import DEFAULT_MIN_COVERAGE, route as route_claims
+
 logger = logging.getLogger(__name__)
 
 LLMCall = Callable[..., Awaitable[str]]
@@ -78,6 +80,8 @@ class GroundingChecker:
 
     - 有 LLM：逐 claim 做 NLI 判定（默认）
     - 无 LLM / 显式关闭：退化为规则校验，并标记 method=rule_fallback
+    - 开了分流且整段答案没有「硬事实」：走规则快校，标记 method=rule_fast
+      （判定依据见 src/claim_router.py 的模块注释，ADR-051）
     """
 
     def __init__(
@@ -86,17 +90,31 @@ class GroundingChecker:
         llm_call: LLMCall | None = None,
         use_llm: bool = True,
         max_claims: int = 12,
+        routing_enabled: bool = True,
+        min_coverage: float = DEFAULT_MIN_COVERAGE,
     ):
         self.threshold = threshold
         self._llm_call = llm_call
         self.use_llm = bool(use_llm and llm_call is not None)
         self.max_claims = max_claims
+        # 分流关掉时行为与改造前完全一致：所有断言都进 NLI
+        self.routing_enabled = bool(routing_enabled)
+        self.min_coverage = min_coverage
 
     # ------------------------------------------------------------------
     # 对外
     # ------------------------------------------------------------------
 
-    async def acheck(self, answer: str, chunks: Sequence[dict]) -> dict[str, Any]:
+    async def acheck(
+        self,
+        answer: str,
+        chunks: Sequence[dict],
+        routing: bool | None = None,
+    ) -> dict[str, Any]:
+        """
+        routing：本次是否允许分流。None = 跟随构造时的开关（默认）。
+        显式传值只给门禁/A-B 用，业务链路不该按请求改校验策略。
+        """
         t0 = time.perf_counter()
 
         refusal, reason = self._detect_refusal(answer)
@@ -111,7 +129,7 @@ class GroundingChecker:
                 is_refusal=True,
                 refusal_reason=reason,
                 method="rule",
-                extra={"flag": "REFUSAL_DETECTED"},
+                extra={"flag": "REFUSAL_DETECTED", "verification_route": "skipped"},
                 elapsed_ms=time.perf_counter() - t0,
             )
 
@@ -125,11 +143,63 @@ class GroundingChecker:
                 is_refusal=False,
                 refusal_reason="",
                 method="rule",
-                extra={"flag": "NO_CLAIMS_EXTRACTED"},
+                extra={"flag": "NO_CLAIMS_EXTRACTED", "verification_route": "skipped"},
                 elapsed_ms=time.perf_counter() - t0,
             )
 
         context, used = self._build_context(chunks)
+
+        # ---- 分流 ----
+        # 只有「开了开关 + LLM 可用 + 有上下文」时才谈得上选路。
+        # 其余情况本来就走规则，没有可省的东西，不动。
+        routing_on = self.routing_enabled if routing is None else bool(routing)
+        decision = None
+        if routing_on and self.use_llm and context:
+            decision = route_claims(claims, context, min_coverage=self.min_coverage)
+
+        if decision is not None and decision["route"] == "fast":
+            # 整段答案是「可逐字比对的重述」：没有数字、没有方向词、
+            # 每条断言的关键词都在原文里，且原文对应句没有相反的措辞。
+            # 这种情况下规则层判 supported 是有依据的，不是把没校验当校验过。
+            verdicts = self._rule_verify(claims, context)
+            return self._pack(
+                faithfulness=self._score(verdicts),
+                verdicts=verdicts,
+                claims=claims,
+                is_refusal=False,
+                refusal_reason="",
+                method="rule_fast",
+                extra={
+                    "context_chunks": len(used),
+                    "verification_route": "fast",
+                    "llm_calls_saved": 1,
+                    "min_coverage": decision["min_coverage"],
+                    "coverage": decision["coverage"],
+                    "route_note": (
+                        "规则快校：断言均为可逐字比对的重述（无数字/标识符/方向词），"
+                        "关键词覆盖率达标，未调用 LLM"
+                    ),
+                },
+                elapsed_ms=time.perf_counter() - t0,
+            )
+
+        if decision is not None:
+            # 走到这里说明分流判了「必须 NLI」，把触发原因一起带进 details，
+            # 否则线上只会看到「怎么老是走 LLM」，无从优化触发器
+            route_extra = {
+                "verification_route": "llm",
+                "route_reasons": decision["reasons"],
+                "route_triggers": decision["triggers"][:5],
+                "min_coverage": decision["min_coverage"],
+                "coverage": decision["coverage"],
+            }
+        else:
+            route_extra = {
+                "verification_route": "llm" if self.use_llm else "disabled",
+                "route_reason": (
+                    "no_context" if self.use_llm else "routing_or_llm_off"
+                ),
+            }
 
         if self.use_llm and context:
             try:
@@ -141,7 +211,7 @@ class GroundingChecker:
                     is_refusal=False,
                     refusal_reason="",
                     method="llm_nli",
-                    extra={"context_chunks": len(used)},
+                    extra={"context_chunks": len(used), **route_extra},
                     elapsed_ms=time.perf_counter() - t0,
                 )
             except Exception as e:
@@ -159,24 +229,30 @@ class GroundingChecker:
                 "context_chunks": len(used),
                 "degraded_reason": "llm_unavailable" if self.use_llm else "llm_disabled",
                 "note": "规则校验只能发现数字/字面冲突，语义等价与矛盾可能漏判",
+                # 兜底时旧的分流结论已不成立（LLM 挂了），只保留「本来要去 LLM」
+                "verification_route": "fallback",
             },
             elapsed_ms=time.perf_counter() - t0,
         )
 
-    def check(self, answer: str, chunks: Sequence[dict]) -> dict[str, Any]:
+    def check(
+        self, answer: str, chunks: Sequence[dict], routing: bool | None = None
+    ) -> dict[str, Any]:
         """同步入口（脚本、评测、旧代码兼容）。"""
         import asyncio
 
         try:
             asyncio.get_running_loop()
         except RuntimeError:
-            return asyncio.run(self.acheck(answer, chunks))
+            return asyncio.run(self.acheck(answer, chunks, routing=routing))
 
         # 已在事件循环里（例如被同步函数从 async 链路调到）→ 开新线程跑
         import concurrent.futures
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-            return pool.submit(lambda: asyncio.run(self.acheck(answer, chunks))).result()
+            return pool.submit(
+                lambda: asyncio.run(self.acheck(answer, chunks, routing=routing))
+            ).result()
 
     # ------------------------------------------------------------------
     # claim 切分

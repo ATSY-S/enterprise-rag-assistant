@@ -24,7 +24,7 @@ import XConversations from '@/components/x/XConversations.vue'
 import XThoughtChain from '@/components/x/XThoughtChain.vue'
 import type { ConversationItem, ThoughtStep } from '@/components/x/types'
 import { paintAnswer } from '@/utils/markdown'
-import { formatMs } from '@/utils/format'
+import { formatGroundingMethod, formatMs, groundingMethodHint } from '@/utils/format'
 
 const auth = useAuthStore()
 
@@ -1147,7 +1147,10 @@ function formatTime(ts: number): string {
                   class="qa-cache-tag"
                   :title="cacheTip(activeChat)"
                 >缓存命中</span>
-                <span v-if="activeChat.groundingMethod">校验 {{ activeChat.groundingMethod }}</span>
+                <span
+                  v-if="activeChat.groundingMethod"
+                  :title="groundingMethodHint(activeChat.groundingMethod)"
+                >校验 {{ formatGroundingMethod(activeChat.groundingMethod) }}</span>
                 <span v-if="activeChat.retries > 0">重检索 {{ activeChat.retries }} 次</span>
                 <span
                   v-if="rerankNote(activeChat)"

@@ -445,6 +445,8 @@ class KnowledgeBaseManager:
             llm_call=engine.acall_llm,
             use_llm=settings.grounding_use_llm,
             max_claims=settings.grounding_max_claims,
+            routing_enabled=settings.verify_routing_enabled,
+            min_coverage=settings.verify_router_min_coverage,
         )
         pipeline = VerifiedQueryPipeline(
             retriever=retriever,
