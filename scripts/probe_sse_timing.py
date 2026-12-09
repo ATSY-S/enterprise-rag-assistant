@@ -33,7 +33,10 @@ def login() -> tuple[str, str]:
 def main() -> None:
     token, kb_id = login()
     headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
-    body = {"question": QUESTION, "top_k": 5, "high_precision": False}
+    # 绕过缓存：这个脚本量的是链路各段的真实耗时，
+    # 命中缓存会把整条链压成 3ms，「第一段就结束」的图没有意义。
+    body = {"question": QUESTION, "top_k": 5, "high_precision": False,
+            "use_cache": False}
 
     print(f"POST {BASE}/api/kb/{kb_id}/query/stream")
     t0 = time.perf_counter()

@@ -112,7 +112,14 @@ def run_once(
     draft_answer: str | None = None
     final_data: dict[str, Any] | None = None
 
-    payload = {"question": question, "top_k": 5, "high_precision": high_precision}
+    # 必须绕过答案缓存：同一问题连跑 5 次，第 2 次开始会命中缓存，
+    # 首答与完成同时到达，比例断言必然失败——量到的是字典查询，不是链路。
+    payload = {
+        "question": question,
+        "top_k": 5,
+        "high_precision": high_precision,
+        "use_cache": False,
+    }
 
     with client.stream(
         "POST",

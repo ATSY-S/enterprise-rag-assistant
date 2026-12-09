@@ -24,6 +24,7 @@ import XConversations from '@/components/x/XConversations.vue'
 import XThoughtChain from '@/components/x/XThoughtChain.vue'
 import type { ConversationItem, ThoughtStep } from '@/components/x/types'
 import { paintAnswer } from '@/utils/markdown'
+import { formatMs } from '@/utils/format'
 
 const auth = useAuthStore()
 
@@ -52,6 +53,19 @@ interface ChatItem {
   warning: string | null
   chunks: QueryResult['chunks']
   queryTimeMs: number
+  /**
+   * 这条答案是缓存复用的。
+   *
+   * 为什么单独存而不是只看 queryTimeMs：后端刻意让 query_time_ms 保持
+   * 「原始计算成本」（否则缓存会让耗时指标假性变好），所以拿它当
+   * 「这次等了多久」会读出 1.5s——用户实际只等了 3ms。两个数分开存，
+   * 界面主数字用 served，原始成本进 tooltip。
+   */
+  cached: boolean
+  cacheAgeMs: number | null
+  cacheServedMs: number | null
+  cacheOriginalMs: number | null
+  cacheTtlS: number
   /** 本次是否开了高精度重排 / 实际有没有走成（可能被降级） */
   highPrecision: boolean
   reranked: boolean
@@ -319,12 +333,30 @@ function handleAnswer(item: ChatItem, ev: AnswerEvent) {
     const revised = item.answer !== '' && item.answer !== next
     item.answer = next
     item.chunks = ev.chunks ?? []
-    item.verifying = true
+    item.cached = Boolean(ev.cached)
+    if (item.cached) item.cacheAgeMs = ev.cache_age_ms ?? null
+    // 缓存命中时校验结论早就有了，「校验中」闪一下反而让人以为刚刚才算完
+    item.verifying = !item.cached
     if (revised) {
       item.revealed = 0
       item.warning = '上一版答案未被资料完全支撑，已按新检索结果重写'
     }
-    if (next && (revised || item.revealed === 0)) {
+
+    if (!next) return
+
+    // 缓存命中的答案没有「正在生成」这回事：再演 700ms 打字机，
+    // 等于用动画冒充计算——而这正是缓存要消掉的东西。
+    if (item.cached) {
+      if (typeTimer !== null) {
+        window.clearInterval(typeTimer)
+        typeTimer = null
+        typeFinish = null
+      }
+      item.revealed = next.length
+      return
+    }
+
+    if (revised || item.revealed === 0) {
       // 不 await：这里只是启动打字机，流程要继续等 verified/final
       void typeAnswer(item)
     }
@@ -484,6 +516,11 @@ async function ask() {
     warning: null,
     chunks: [],
     queryTimeMs: 0,
+    cached: false,
+    cacheAgeMs: null,
+    cacheServedMs: null,
+    cacheOriginalMs: null,
+    cacheTtlS: 0,
     highPrecision: hp,
     reranked: false,
     rerankMs: 0,
@@ -530,6 +567,11 @@ async function ask() {
       warning: d.warning ?? null,
       chunks: d.chunks ?? [],
       queryTimeMs: d.query_time_ms,
+      cached: Boolean(d.cached),
+      cacheAgeMs: d.cache_age_ms ?? null,
+      cacheServedMs: d.cache_served_ms ?? null,
+      cacheOriginalMs: d.cache_original_query_time_ms ?? null,
+      cacheTtlS: d.cache_ttl_s ?? 0,
       reranked: Boolean(d.reranked),
       rerankMs: d.rerank_ms ?? 0,
       rerankDegrade: d.rerank_degrade ?? null,
@@ -538,6 +580,9 @@ async function ask() {
     if (alreadyShown) {
       // 打字机可能还在跑，让它自然收尾；已经停下的直接补齐
       if (!isTyping(item)) item.revealed = d.answer.length
+    } else if (item.cached) {
+      // 缓存答案不演打字机（同 handleAnswer 的理由）
+      item.revealed = d.answer.length
     } else {
       await typeAnswer(item)
     }
@@ -601,6 +646,7 @@ const convItems = computed<ConversationItem[]>(() =>
     meta: [
       asking.value && activeChat.value?.id === c.id ? '生成中…' : stateLabel(c),
       showScore(c) ? `${(c.faithfulness! * 100).toFixed(0)}%` : '',
+      c.cached ? '缓存' : '',
       c.retries > 0 ? `重检索 ${c.retries} 次` : '',
     ].filter(Boolean).join(' · '),
   })),
@@ -792,6 +838,32 @@ function rerankNote(c: ChatItem): string | null {
   if (c.rerankDegrade?.startsWith('load_failed')) return '重排模型加载失败，已退回融合排序'
   if (c.rerankDegrade?.startsWith('runtime_error')) return '重排执行出错，已退回融合排序'
   return '已请求高精度，但重排未生效'
+}
+
+/**
+ * 这次实际等了多久。
+ *
+ * 缓存命中时不能用 queryTimeMs：那是**当初**算这条答案花的 1.5 秒，
+ * 而用户这一秒只等了 3ms。两个数分开摆，谁都不糊弄。
+ */
+function servedText(c: ChatItem): string {
+  if (c.cached) {
+    const ms = c.cacheServedMs ?? 0
+    // 命中是亚毫秒级的，写「查询 0ms」看起来像坏了：给个上界更接近事实
+    return ms < 5 ? '查询 <5ms' : `查询 ${ms}ms`
+  }
+  return `查询 ${c.queryTimeMs}ms`
+}
+
+/** 缓存命中标签的细节：多久前的答案、原始成本、失效条件 */
+function cacheTip(c: ChatItem): string {
+  const ttlMin = Math.max(1, Math.round((c.cacheTtlS || 7200) / 60))
+  const age = formatMs(c.cacheAgeMs ?? 0)
+  const orig = formatMs(c.cacheOriginalMs ?? c.queryTimeMs)
+  return (
+    `相同问题在 ${ttlMin} 分钟内已回答过，直接复用已校验结果：`
+    + `答案生成于 ${age} 前，原始耗时 ${orig}。知识库内容变更后自动失效。`
+  )
 }
 
 // ======== 格式工具 ========
@@ -1067,7 +1139,14 @@ function formatTime(ts: number): string {
             <!-- 气泡脚注：只放元信息，避免和反馈抢位置 -->
             <template #footer>
               <template v-if="activeChat.answer && !isTyping(activeChat)">
-                <span>查询 {{ activeChat.queryTimeMs }}ms</span>
+                <span>{{ servedText(activeChat) }}</span>
+                <!-- 缓存命中要明说：用户看到 3ms 会怀疑是不是没真跑，
+                     不说清楚反而像在偷偷省事。原始成本放 tooltip，不藏。 -->
+                <span
+                  v-if="activeChat.cached"
+                  class="qa-cache-tag"
+                  :title="cacheTip(activeChat)"
+                >缓存命中</span>
                 <span v-if="activeChat.groundingMethod">校验 {{ activeChat.groundingMethod }}</span>
                 <span v-if="activeChat.retries > 0">重检索 {{ activeChat.retries }} 次</span>
                 <span
@@ -1178,6 +1257,18 @@ function formatTime(ts: number): string {
   background: var(--color-primary-light);
   padding: 2px 8px;
   border-radius: 4px;
+}
+
+/* 缓存命中：用一个「已验证过」的绿色小签，与「查询 3ms」一起把话说全 */
+.qa-cache-tag {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--color-success-bg);
+  border: 1px solid var(--color-success-border);
+  color: var(--color-success);
+  font-size: 11px;
+  line-height: 16px;
+  cursor: help;
 }
 
 .qa-warm {

@@ -25,6 +25,8 @@ import urllib.request
 
 import websockets
 
+from gate_cache import try_clear_cache
+
 CDP_HTTP = "http://127.0.0.1:9222"
 
 SEL_INPUT = "textarea.xs-input"
@@ -101,11 +103,14 @@ async def login(cdp: CDP, base: str, user: str, password: str) -> None:
 
 async def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base", default="http://127.0.0.1:8000")
+    ap.add_argument("--base", default="http://127.0.0.1:8099")  # 与 dev.bat 默认端口一致
     ap.add_argument("--user", default="admin")
     ap.add_argument("--password", default="demo1234")
     args = ap.parse_args()
     base = args.base.rstrip("/")
+    # 先清答案缓存：命中缓存时思考链只剩一个 cache 步骤，
+    # 「混合检索/生成回答/逐句校验」的断言会全红，但功能没坏——是门禁缺了确定性起点。
+    print(f"[准备] {try_clear_cache(base, user=args.user, password=args.password)}")
 
     failures: list[str] = []
 

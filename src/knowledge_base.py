@@ -19,6 +19,7 @@ from datetime import datetime
 import json
 
 from .engine import RAGEngine, EngineConfig, create_engine
+from .answer_cache import AnswerCache, kb_fingerprint
 
 
 # ============================================================================
@@ -53,6 +54,18 @@ class KnowledgeBaseManager:
         self._pipelines: Dict[str, Any] = {}
         # 元数据读写锁：并发上传/删除时裸写 JSON 会损坏文件
         self._meta_lock = threading.RLock()
+
+        # 答案缓存：跨知识库共用一个容器，key 里带 kb_id 做隔离。
+        # 共用而不是每库一个，是为了让条目上限真的成为「总内存上限」——
+        # 每库一个 256 条，10 个库就是 2560 条，内存估算立刻失真。
+        from .config import get_settings
+
+        _s = get_settings()
+        self._answer_cache = AnswerCache(
+            ttl_s=_s.answer_cache_ttl_s,
+            max_entries=_s.answer_cache_max_entries,
+        )
+        self._answer_cache_enabled = bool(_s.answer_cache_enabled)
 
     def _get_kb_dir(self, kb_id: str) -> Path:
         """获取知识库的数据目录"""
@@ -160,6 +173,9 @@ class KnowledgeBaseManager:
 
         # 清除管道缓存（否则会持有已删库的引擎引用）
         self._pipelines.pop(kb_id, None)
+
+        # 清答案缓存（否则同 id 的答案残留在内存里，直到 TTL 才走）
+        self._answer_cache.invalidate_kb(kb_id)
 
         # 删除元数据
         self._metas.pop(kb_id, None)
@@ -359,10 +375,40 @@ class KnowledgeBaseManager:
         self._refresh_counts(meta, engine, self.data_root / kb_id / "documents")
         meta["updated_at"] = datetime.now().isoformat()
         self._save_metadata()
+        # 内容变了 → 该库的旧答案一律作废。
+        # 收口在这里而不是每个上传/删除接口里：所有写入路径最后都会走到
+        # refresh_counts（upload-file / upload_documents / delete_document），
+        # 在每个 handler 里各调一次，漏一个就是「传了新文档还答旧答案」。
+        # 注意指纹里也含 updated_at，即使这里漏调，下次指纹比对也不会命中；
+        # 显式失效多做一层，是为了同时把内存回收掉。
+        self._answer_cache.invalidate_kb(kb_id)
         return {
             "doc_count": int(meta.get("doc_count", 0)),
             "chunk_count": int(meta.get("chunk_count", 0)),
         }
+
+    # ==================== 答案缓存 ====================
+
+    @property
+    def answer_cache(self) -> AnswerCache:
+        return self._answer_cache
+
+    def cache_fingerprint(self, kb_id: str) -> str:
+        """当前内容指纹。变了就代表该库的旧答案不能再复用。"""
+        return kb_fingerprint(
+            self._metas.get(kb_id), self.data_root / kb_id / "documents"
+        )
+
+    def cache_stats(self) -> Dict[str, Any]:
+        stats = self._answer_cache.stats()
+        stats["enabled"] = self._answer_cache_enabled
+        return stats
+
+    def clear_answer_cache(self, kb_id: Optional[str] = None) -> int:
+        """人工清空（运维 / 门禁脚本要确定性的起点）。"""
+        if kb_id:
+            return self._answer_cache.invalidate_kb(kb_id)
+        return self._answer_cache.clear()
 
     def get_query_pipeline(self, kb_id: str):
         """
@@ -406,6 +452,11 @@ class KnowledgeBaseManager:
             checker=checker,
             llm_call=engine.acall_llm,
             settings=settings,
+            cache=self._answer_cache if self._answer_cache_enabled else None,
+            kb_id=kb_id,
+            # 传函数而不是传值：指纹必须在**每次查询时**现取，
+            # 建管道时取一次的话，之后传了文档也还是老指纹，缓存永远不会失效。
+            fingerprint_fn=lambda: self.cache_fingerprint(kb_id),
         )
 
         self._pipelines[kb_id] = pipeline

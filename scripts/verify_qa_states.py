@@ -25,6 +25,8 @@ import urllib.request
 
 import websockets
 
+from gate_cache import try_clear_cache
+
 CDP_HTTP = "http://127.0.0.1:9222"
 
 # 新版问答页的稳定选择器（P0-1 重构后的结构）
@@ -117,11 +119,14 @@ async def wait_answer(cdp: CDP, timeout: float = 120.0) -> bool:
 
 async def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base", default="http://127.0.0.1:8000")
+    ap.add_argument("--base", default="http://127.0.0.1:8099")  # 与 dev.bat 默认端口一致
     ap.add_argument("--user", default="admin")
     ap.add_argument("--password", default="demo1234")
     args = ap.parse_args()
     base = args.base.rstrip("/")
+    # 先清答案缓存：这里验的是四种答案状态的渲染，命中缓存会拿到同一份旧答案，
+    # 状态分布不再由当前管道决定。
+    print(f"[准备] {try_clear_cache(base, user=args.user, password=args.password)}")
 
     failures: list[str] = []
 

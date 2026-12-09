@@ -50,7 +50,8 @@ def read_stream(client: httpx.Client, url: str, token: str, question: str):
     with client.stream(
         "POST",
         url,
-        json={"question": question, "top_k": 5, "high_precision": False},
+        json={"question": question, "top_k": 5, "high_precision": False,
+              "use_cache": False},
         headers={"Authorization": f"Bearer {token}"},
         timeout=120.0,
     ) as r:
@@ -156,7 +157,8 @@ def main() -> int:
         # ---- 2) 与 REST 的字段一致性 ----
         rest = client.post(
             f"{base}/api/kb/{kb}/query",
-            json={"question": QUESTION, "top_k": 5, "high_precision": False},
+            json={"question": QUESTION, "top_k": 5, "high_precision": False,
+              "use_cache": False},
             headers=auth,
             timeout=120.0,
         )
@@ -180,7 +182,8 @@ def main() -> int:
             with client.stream(
                 "POST",
                 f"{base}/api/kb/{kb}/query/stream",
-                json={"question": QUESTION, "top_k": 5, "high_precision": False},
+                json={"question": QUESTION, "top_k": 5, "high_precision": False,
+              "use_cache": False},
                 headers=auth,
                 timeout=30.0,
             ) as r:
@@ -198,7 +201,8 @@ def main() -> int:
 
         quick = client.post(
             f"{base}/api/kb/{kb}/query",
-            json={"question": "公司在全国设有哪几个分支机构？", "top_k": 3},
+            json={"question": "公司在全国设有哪几个分支机构？", "top_k": 3,
+              "use_cache": False},
             headers=auth,
             timeout=120.0,
         )

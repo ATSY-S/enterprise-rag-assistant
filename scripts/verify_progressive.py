@@ -28,6 +28,8 @@ import urllib.request
 
 import websockets
 
+from gate_cache import try_clear_cache
+
 CDP_HTTP = "http://127.0.0.1:9222"
 QUESTION = "公司2024年度营收是多少？同比增长多少？"
 
@@ -117,6 +119,11 @@ async def main(base: str) -> int:
             "Emulation.setDeviceMetricsOverride",
             width=1440, height=900, deviceScaleFactor=1, mobile=False,
         )
+
+        # ---- 先清答案缓存，确保跑的是完整链路 ----
+        # 命中缓存时正文与可信度同时到达，gap≈0，本脚本的「正文早于可信度」
+        # 断言必然失败——那不是回归，是量错了对象。
+        print(f" [准备] {try_clear_cache(base)}")
 
         # ---- 登录（走真实表单，不写 localStorage）----
         await c.eval("localStorage.clear(); sessionStorage.clear(); 'cleared'")

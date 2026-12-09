@@ -39,6 +39,10 @@ FastAPI 接口层：对外暴露 REST API（含多租户鉴权）
     POST   /api/eval/run                   执行评测实验
     GET    /api/eval/reports               列出历史报告
 
+  Cache:
+    GET    /api/cache/stats                命中率与条目数      [admin/manager]
+    POST   /api/cache/clear                清空答案缓存        [admin/manager]
+
 ============================================================================
 """
 
@@ -93,6 +97,13 @@ class QueryRequest(BaseModel):
         description=(
             "高精度模式：对本次查询启用交叉编码器重排。"
             "排序更准（MRR 0.68→0.94），但 CPU 上单次约 +3~5 秒"
+        ),
+    )
+    use_cache: bool = Field(
+        True,
+        description=(
+            "是否允许命中答案缓存（相同问题 2 小时内复用已校验结果）。"
+            "评测与耗时门禁必须传 false，否则量到的是字典查询、指标会假性变好"
         ),
     )
 
@@ -633,7 +644,15 @@ def create_app(
         if not result.get("success"):
             raise HTTPException(status_code=500, detail=result.get("error", "重新解析失败"))
 
-        return {"code": 200, "data": {"doc_name": doc_name, "indexed": True}}
+        # 重建索引可能改变片段数，而且该库的答案缓存必须作废——
+        # 原来这一步什么都没做：点了「重新解析」，列表里的片段数不变，
+        # 缓存也还在，用户看到的是「解析完了，答案还是旧的」。
+        counts = kb_manager.refresh_counts(kb_id)
+
+        return {
+            "code": 200,
+            "data": {"doc_name": doc_name, "indexed": True, **counts},
+        }
 
     @app.delete("/api/kb/{kb_id}/documents/{doc_name}")
     async def delete_document(
@@ -697,6 +716,16 @@ def create_app(
                 for h in result.get("hallucinations", [])
             ],
             "query_time_ms": result.get("query_time_ms", 0),
+            # ---- 缓存 ----
+            # 命中时 query_time_ms 仍是**原始**计算成本（缓存不该让耗时指标变漂亮），
+            # 这次实际花的时间在 cache_served_ms。前端口径：主数字用 served，
+            # 原始成本放在 tooltip 里，两个数都不藏。
+            "cached": bool(result.get("cached", False)),
+            "cache_age_ms": result.get("cache_age_ms"),
+            "cache_served_ms": result.get("cache_served_ms"),
+            "cache_original_query_time_ms": result.get("cache_original_query_time_ms"),
+            "cache_ttl_s": result.get("cache_ttl_s", 0),
+            "cache_reason": result.get("cache_reason"),
         }
 
     @app.post("/api/kb/{kb_id}/query")
@@ -719,7 +748,10 @@ def create_app(
         # 用异步管道：MiniRAG 检索是同步阻塞的，管道内部已丢进线程池，
         # 不会像原实现那样把整个事件循环卡住
         result = await pipeline.aquery(
-            req.question, top_k=req.top_k, use_rerank=req.high_precision
+            req.question,
+            top_k=req.top_k,
+            use_rerank=req.high_precision,
+            use_cache=req.use_cache,
         )
         return {"code": 200, "data": _shape_query_payload(result, req, req.high_precision)}
 
@@ -737,6 +769,10 @@ def create_app(
 
           event: step    {key,title,status,detail,elapsedMs}
                          思考链的阶段进度
+
+          event: step    key=cache（仅缓存命中时）
+                         命中缓存：这一条不是现跑的，只有这一个 step，
+                         带 age（缓存年龄）与 served（本次耗时）
 
           event: answer  kind=draft
                          生成完成、校验尚未开始的**未校验**答案。
@@ -791,6 +827,7 @@ def create_app(
                     use_rerank=req.high_precision,
                     on_step=on_step,
                     on_answer=on_answer,
+                    use_cache=req.use_cache,
                 )
                 queue.put_nowait(
                     {
@@ -941,6 +978,35 @@ def create_app(
         if not stats:
             raise HTTPException(status_code=404, detail="知识库不存在")
         return {"code": 200, "data": stats}
+
+    # ==================== 答案缓存（可观测 / 可清空）====================
+    #
+    # 这两个接口不是「顺手加的调试口」，它们各有明确用途：
+    #   stats —— 命中率是缓存唯一的体检指标。看不到命中率，就不知道这层有没有用，
+    #            也不知道 TTL 该调长还是调短。
+    #   clear —— 门禁脚本（verify_progressive / verify_cache）需要一个确定性的起点：
+    #            带着缓存跑「正文早于可信度」，量到的必然是两个事件同时到达。
+    #            生产上批量导完文档也可以立刻刷一次，不用等 TTL。
+
+    def _cache_guard(user: User) -> None:
+        if _auth_mgr and not _auth_mgr.check_permission(user, "manage_users"):
+            raise HTTPException(status_code=403, detail="无权管理答案缓存")
+
+    @app.get("/api/cache/stats")
+    async def cache_stats(user: User = Depends(get_current_user)):
+        _cache_guard(user)
+        return {"code": 200, "data": kb_manager.cache_stats()}
+
+    @app.post("/api/cache/clear")
+    async def cache_clear(
+        body: Optional[dict] = None,
+        user: User = Depends(get_current_user),
+    ):
+        """清空缓存；带 kb_id 时只清该库。"""
+        _cache_guard(user)
+        kb_id = (body or {}).get("kb_id")
+        cleared = kb_manager.clear_answer_cache(kb_id)
+        return {"code": 200, "data": {"cleared": cleared, "kb_id": kb_id}}
 
     # ==================== 用户管理接口 ====================
 

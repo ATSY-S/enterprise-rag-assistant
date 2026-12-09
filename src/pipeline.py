@@ -31,6 +31,7 @@ import logging
 import time
 from typing import Any, Awaitable, Callable, Sequence
 
+from .answer_cache import AnswerCache, cache_key, history_signature
 from .config import Settings, get_settings
 from .generation import AnswerGenerator
 from .grounding import GroundingChecker
@@ -74,6 +75,9 @@ class VerifiedQueryPipeline:
         llm_call: LLMCall | None = None,
         settings: Settings | None = None,
         max_retries: int | None = None,
+        cache: AnswerCache | None = None,
+        kb_id: str = "",
+        fingerprint_fn: Callable[[], str] | None = None,
     ):
         self.retriever = retriever
         self.generator = generator
@@ -83,6 +87,11 @@ class VerifiedQueryPipeline:
         self.max_retries = (
             self.settings.query_max_retries if max_retries is None else max_retries
         )
+        # 缓存三件套：容器 + 归属（哪个知识库）+ 内容指纹来源。
+        # 三者缺一就不缓存——宁可每次都算，也不能把 A 库的答案发给 B 库。
+        self.cache = cache
+        self.kb_id = kb_id
+        self.fingerprint_fn = fingerprint_fn
 
     # ------------------------------------------------------------------
     # 对外
@@ -96,6 +105,7 @@ class VerifiedQueryPipeline:
         use_rerank: bool | None = None,
         on_step: StepCallback | None = None,
         on_answer: AnswerCallback | None = None,
+        use_cache: bool = True,
     ) -> dict[str, Any]:
         """
         use_rerank：
@@ -111,12 +121,37 @@ class VerifiedQueryPipeline:
           答案回调。生成完成先发 draft（未校验答案），校验完成再发 verified
           （可信度与判定）。前端因此可以提前 ~800ms 开始渲染正文。
           同样只观测、不参与决策；不传则时序与原来完全一致。
+
+        use_cache：
+          是否允许命中答案缓存。默认开；**评测与耗时机禁必须传 False**，
+          否则量到的是字典查询，指标会假性变好（ADR-050）。
         """
         t_start = time.perf_counter()
 
         top_k = top_k or self.settings.retrieve_top_k
         attempts: list[dict] = []
         trace: list[dict] = []
+
+        want_rerank = (
+            self.settings.rerank_enabled if use_rerank is None else bool(use_rerank)
+        )
+
+        # ---- 缓存查找 ----
+        # 命中就在这一步返回：不检索、不生成、不校验，事件照常推给前端
+        # （前端看到的协议与真实查询完全一样，只是快）。
+        key = (
+            self._cache_key(question, top_k, want_rerank, history)
+            if use_cache
+            else None
+        )
+        if key is not None:
+            hit = self.cache.get(key)  # type: ignore[union-attr]
+            if hit is not None:
+                payload, age_ms = hit
+                return await self._serve_cached(
+                    payload, age_ms=age_ms, t_start=t_start,
+                    on_step=on_step, on_answer=on_answer,
+                )
 
         mode = MODE_LADDER[0]
         hl_keywords: list[str] | None = None
@@ -179,10 +214,8 @@ class VerifiedQueryPipeline:
 
             # ---- 检索 ----
             # 重排发生在 retriever 内部，此处先把「打算重排 / 纯融合」说清楚，
-            # 具体有没有生效要等 retriever 回来才知道（可能被降级）
-            want_rerank = (
-                self.settings.rerank_enabled if use_rerank is None else bool(use_rerank)
-            )
+            # 具体有没有生效要等 retriever 回来才知道（可能被降级）。
+            # want_rerank 在循环外算好了：它也参与缓存 key，不能每轮重算。
             t_retrieve = time.perf_counter()
             await self._emit(
                 on_step,
@@ -283,6 +316,7 @@ class VerifiedQueryPipeline:
                 chunks=self._shape_chunks(used_chunks),
                 chars=len(gen["answer"]),
                 cites=len(used_chunks),
+                cached=False,
                 elapsedMs=int((time.perf_counter() - t_start) * 1000),
             )
 
@@ -343,6 +377,7 @@ class VerifiedQueryPipeline:
                 hallucinations=check["hallucinations"],
                 verdicts=check.get("verdicts", []),
                 method=check["method"],
+                cached=False,
                 elapsedMs=int((time.perf_counter() - t_start) * 1000),
             )
 
@@ -355,7 +390,23 @@ class VerifiedQueryPipeline:
                 best = record
 
         total_ms = int((time.perf_counter() - t_start) * 1000)
-        return self._shape(best, attempts, trace, total_ms, top_k)
+        result = self._shape(best, attempts, trace, total_ms, top_k)
+        result["cache_served_ms"] = total_ms
+
+        # ---- 写缓存 ----
+        # 只存「校验通过 + 非拒答 + 有分数」的答案：否则等于把一次坏运气
+        # 复制成两小时的坏运气（详见 src/answer_cache.py 的模块注释）。
+        if key is not None:
+            ok, reason = self._cacheable(result)
+            result["cache_reason"] = None if ok else reason
+            if ok:
+                self.cache.set(key, self.kb_id, result)  # type: ignore[union-attr]
+        elif self.cache is None:
+            result["cache_reason"] = "disabled"
+        else:
+            # 请求要求绕过（use_cache=False）或指纹取不到——两种都不写缓存
+            result["cache_reason"] = "bypassed"
+        return result
 
     def query(
         self,
@@ -363,21 +414,162 @@ class VerifiedQueryPipeline:
         top_k: int | None = None,
         history: Sequence[dict] | None = None,
         use_rerank: bool | None = None,
+        use_cache: bool = False,
     ) -> dict[str, Any]:
-        """同步入口（评测脚本、旧代码兼容）。"""
+        """
+        同步入口（评测脚本、旧代码兼容）。
+
+        use_cache 默认 **False**：这条路径主要给评测与批处理用，
+        评测必须量真实成本——命中缓存会让「通过率不变、耗时暴跌」这种
+        假进步混进报告（ADR-050）。
+        """
         import asyncio
 
         try:
             asyncio.get_running_loop()
         except RuntimeError:
-            return asyncio.run(self.aquery(question, top_k, history, use_rerank))
+            return asyncio.run(
+                self.aquery(question, top_k, history, use_rerank, use_cache=use_cache)
+            )
 
         import concurrent.futures
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
             return pool.submit(
-                lambda: asyncio.run(self.aquery(question, top_k, history, use_rerank))
+                lambda: asyncio.run(
+                    self.aquery(question, top_k, history, use_rerank, use_cache=use_cache)
+                )
             ).result()
+
+    # ------------------------------------------------------------------
+    # 缓存
+    # ------------------------------------------------------------------
+
+    def _cache_key(
+        self,
+        question: str,
+        top_k: int,
+        use_rerank: bool,
+        history: Sequence[dict] | None,
+    ) -> str | None:
+        """
+        算缓存 key。任一前提不满足就返回 None（= 本次不碰缓存）。
+
+        指纹取不到时也不缓存而不是抛错：缓存是加速手段，
+        它坏掉最多是慢一点，绝不能让查询因此失败。
+        """
+        if self.cache is None or self.fingerprint_fn is None:
+            return None
+        try:
+            fp = self.fingerprint_fn()
+        except Exception as e:  # noqa: BLE001
+            logger.debug("缓存指纹获取失败，本次不使用缓存: %s", e)
+            return None
+        return cache_key(
+            kb_id=self.kb_id,
+            fingerprint=fp,
+            question=question,
+            top_k=top_k,
+            use_rerank=use_rerank,
+            history_sig=history_signature(history),
+        )
+
+    @staticmethod
+    def _cacheable(result: dict) -> tuple[bool, str]:
+        """能不能存。返回 (可否, 不能的原因)，原因会回给前端便于排查「为什么没缓存」。"""
+        status = str(result.get("status"))
+        if status != "ok":
+            return False, f"status={status}"
+        if result.get("is_refusal"):
+            return False, "refusal"
+        if result.get("faithfulness") is None:
+            return False, "no_faithfulness"
+        return True, ""
+
+    async def _serve_cached(
+        self,
+        payload: dict[str, Any],
+        *,
+        age_ms: int,
+        t_start: float,
+        on_step: StepCallback | None,
+        on_answer: AnswerCallback | None,
+    ) -> dict[str, Any]:
+        """
+        把缓存里的结果「回放」成一次正常查询的事件流。
+
+        为什么还要推 draft / verified 而不是直接返回：
+          SSE 的消费者（前端）只认这套事件协议。缓存命中如果省掉事件，
+          前端会一直停在「正在检索…」——省掉的是算力，不该顺带改协议。
+        """
+        served = int((time.perf_counter() - t_start) * 1000)
+        answer = str(payload.get("answer", ""))
+        chunks = payload.get("chunks", [])
+
+        await self._emit(
+            on_step,
+            key="cache",
+            title="命中缓存",
+            status="success",
+            detail=(
+                f"相同问题 {self._fmt_age(age_ms)}内已回答过，直接复用已校验结果"
+                "（未重新检索与生成）"
+            ),
+            elapsedMs=served,
+        )
+        await self._emit_answer(
+            on_answer,
+            kind="draft",
+            attempt=0,
+            answer=answer,
+            chunks=chunks,
+            chars=len(answer),
+            cites=len(chunks),
+            cached=True,
+            cache_age_ms=age_ms,
+            elapsedMs=served,
+        )
+        await self._emit_answer(
+            on_answer,
+            kind="verified",
+            attempt=0,
+            faithfulness=payload.get("faithfulness"),
+            faithfulness_applicable=payload.get("faithfulness_applicable", True),
+            passed=str(payload.get("status")) == "ok",
+            is_refusal=payload.get("is_refusal", False),
+            refusal_reason=payload.get("refusal_reason", ""),
+            hallucinations=payload.get("hallucinations", []),
+            verdicts=payload.get("verdicts", []),
+            method=payload.get("grounding_method", ""),
+            cached=True,
+            cache_age_ms=age_ms,
+            elapsedMs=served,
+        )
+
+        result = dict(payload)
+        result["cached"] = True
+        result["cache_age_ms"] = age_ms
+        result["cache_served_ms"] = served
+        result["cache_original_query_time_ms"] = int(payload.get("query_time_ms") or 0)
+        result["cache_ttl_s"] = int(self.cache.ttl_s) if self.cache else 0
+        result["cache_reason"] = None
+        # trace 必须说清「这一条不是现跑的」。原样回放旧 trace 会让回看的人
+        # 以为检索、生成、校验刚刚都跑过——那是另一种形式的假账。
+        result["trace"] = [
+            {"stage": "cache", "hit": True, "age_ms": age_ms, "served_ms": served}
+        ]
+        # query_time_ms 保持**原始计算成本**，不改成这次的 2ms：
+        # 缓存不该让耗时指标变漂亮，否则下次分不清「真变快了」还是「被缓存糊住了」。
+        return result
+
+    @staticmethod
+    def _fmt_age(age_ms: int) -> str:
+        sec = max(0, age_ms // 1000)
+        if sec < 60:
+            return f"{sec} 秒"
+        if sec < 3600:
+            return f"{sec // 60} 分钟"
+        return f"{sec / 3600:.1f} 小时"
 
     # ------------------------------------------------------------------
     # 进度上报
@@ -435,8 +627,21 @@ class VerifiedQueryPipeline:
 
             from .logging_config import get_logger
 
+            log = get_logger()
+            # 缓存命中的日志要和真实生成分开：否则日志里看到一条「draft 3ms」，
+            # 事后没人分得清那是缓存还是真的 3ms 就生成完了。
+            if payload.get("cached"):
+                if payload.get("kind") == "draft":
+                    log.info(
+                        "[cache] 命中缓存 age={}ms {} 字 {} 个引用",
+                        payload.get("cache_age_ms", 0),
+                        payload.get("chars", 0),
+                        payload.get("cites", 0),
+                    )
+                return
+
             if payload.get("kind") == "draft":
-                get_logger().info(
+                log.info(
                     "[answer] draft#{} {}ms {} 字 {} 个引用",
                     payload.get("attempt", 0),
                     payload.get("elapsedMs", 0),
@@ -444,7 +649,7 @@ class VerifiedQueryPipeline:
                     payload.get("cites", 0),
                 )
             else:
-                get_logger().info(
+                log.info(
                     "[answer] verified#{} {}ms faithfulness={} passed={} refusal={}",
                     payload.get("attempt", 0),
                     payload.get("elapsedMs", 0),
@@ -612,6 +817,22 @@ class VerifiedQueryPipeline:
             return not a["is_refusal"]  # 非拒答永远优于拒答
         return cls._faithfulness_key(a) > cls._faithfulness_key(b)
 
+    def _cache_fields(self) -> dict[str, Any]:
+        """
+        缓存相关字段的默认值（未命中时的形态）。
+
+        一次性铺满所有字段而不是「有就带」：前端与 API 消费者拿到的是
+        形状稳定的 JSON，不需要为「这个字段有时存在有时不存在」写分支。
+        """
+        return {
+            "cached": False,
+            "cache_age_ms": None,
+            "cache_served_ms": None,
+            "cache_original_query_time_ms": None,
+            "cache_ttl_s": int(self.cache.ttl_s) if self.cache else 0,
+            "cache_reason": "disabled" if self.cache is None else None,
+        }
+
     def _shape(
         self,
         best: dict | None,
@@ -639,6 +860,7 @@ class VerifiedQueryPipeline:
                 "rerank_ms": 0,
                 "rerank_degrade": None,
                 "trace": trace,
+                **self._cache_fields(),
             }
 
         check = best["check"]
@@ -701,4 +923,5 @@ class VerifiedQueryPipeline:
             "status": status,
             "warning": warning,
             "trace": trace,
+            **self._cache_fields(),
         }

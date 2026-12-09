@@ -153,6 +153,26 @@ class Settings(BaseSettings):
     rerank_model: str = Field(default="BAAI/bge-reranker-base")
     rerank_recall_cap: int = Field(default=20, ge=1, le=100, description="送进重排器的候选上限")
 
+    # ---------- 答案缓存 ----------
+    # 只缓存「校验通过且非拒答」的答案（见 src/answer_cache.py 与 ADR-050）。
+    # TTL 取 2 小时：企业问答的高频问题是「同一批人反复问同一件事」
+    # （薪资规则、报销标准、制度条款），它们的正确前提是「文档没改」，
+    # 而文档改没改由指纹判断，不靠 TTL。TTL 更短只是在浪费命中率。
+    answer_cache_enabled: bool = Field(
+        default=True,
+        description="是否启用答案缓存（相同问题在 TTL 内复用已校验结果）",
+    )
+    answer_cache_ttl_s: int = Field(
+        default=7200, ge=0, le=86400, description="缓存有效期（秒），默认 2 小时"
+    )
+    answer_cache_max_entries: int = Field(
+        default=256, ge=1, le=10000,
+        description=(
+            "缓存条目上限（LRU 淘汰）。单条约 3~8KB，256 条约 1~2MB，"
+            "对 512MB 免费实例也是可接受的内存占用"
+        ),
+    )
+
     # ---------- 校验 / 重检索 ----------
     grounding_threshold: float = Field(default=0.6, ge=0.0, le=1.0)
     grounding_use_llm: bool = Field(default=True, description="用 LLM 做 NLI 判定；关闭则退化为规则校验")

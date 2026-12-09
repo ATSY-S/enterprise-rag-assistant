@@ -81,7 +81,7 @@ def main() -> int:
 
     print("[1] 关闭高精度（默认路径）")
     t0 = time.perf_counter()
-    off = post(f"/api/kb/{kb['id']}/query", {"question": QUESTION, "top_k": 5}, token)["data"]
+    off = post(f"/api/kb/{kb['id']}/query", {"question": QUESTION, "top_k": 5, "use_cache": False}, token)["data"]
     off_ms = int((time.perf_counter() - t0) * 1000)
     off_order = [c["source"] + "|" + c["text"][:20] for c in off["chunks"]]
     check("未开启时不做重排", off.get("reranked") is False, f"reranked={off.get('reranked')}")
@@ -92,7 +92,7 @@ def main() -> int:
     t0 = time.perf_counter()
     on = post(
         f"/api/kb/{kb['id']}/query",
-        {"question": QUESTION, "top_k": 5, "high_precision": True},
+        {"question": QUESTION, "top_k": 5, "high_precision": True, "use_cache": False},
         token,
     )["data"]
     on_ms = int((time.perf_counter() - t0) * 1000)
@@ -108,7 +108,7 @@ def main() -> int:
 
     warm = post(
         f"/api/kb/{kb['id']}/query",
-        {"question": QUESTION, "top_k": 5, "high_precision": True},
+        {"question": QUESTION, "top_k": 5, "high_precision": True, "use_cache": False},
         token,
     )["data"]
     check("模型只加载一次（热态重排更快）",

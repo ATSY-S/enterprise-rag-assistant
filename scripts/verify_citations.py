@@ -24,6 +24,8 @@ import urllib.request
 
 import websockets
 
+from gate_cache import try_clear_cache
+
 CDP_HTTP = "http://127.0.0.1:9222"
 
 SEL_INPUT = "textarea.xs-input"
@@ -108,6 +110,9 @@ async def main() -> int:
     ap.add_argument("--password", default="demo1234")
     args = ap.parse_args()
     base = args.base.rstrip("/")
+    # 清答案缓存（与上面的浏览器缓存是两件事）：引用面板要验的是这次检索
+    # 真召回了几条片段，命中缓存就验的是上一次的片段。
+    print(f"[准备] {try_clear_cache(base, user=args.user, password=args.password)}")
 
     failures: list[str] = []
     notes: list[str] = []

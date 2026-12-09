@@ -84,6 +84,24 @@ export interface QueryResult {
   hallucinations: { claim: string; reason: string; verdict: string }[]
   warning: string | null
   query_time_ms: number
+  /**
+   * 是否命中答案缓存。
+   *
+   * 命中时 `query_time_ms` 仍是**原始计算成本**（后端刻意不把它改成 2ms，
+   * 否则耗时指标会因为缓存而假性变好）；本次实际花的时间在 `cache_served_ms`。
+   * 界面上主数字用 served，原始成本放进 tooltip——两个数都不藏。
+   */
+  cached?: boolean
+  /** 缓存条目年龄（毫秒）：用来告诉用户「这是多久前的答案」 */
+  cache_age_ms?: number | null
+  /** 本次实际耗时（命中时是毫秒级，未命中等于 query_time_ms） */
+  cache_served_ms?: number | null
+  /** 当初算这条答案花了多久 */
+  cache_original_query_time_ms?: number | null
+  /** 缓存有效期（秒），用于文案「N 分钟内已答过」 */
+  cache_ttl_s?: number
+  /** 未命中且没写缓存时的原因：status=low_confidence / refusal / ... */
+  cache_reason?: string | null
 }
 
 export interface QueryChunk {
@@ -234,6 +252,9 @@ export interface AnswerEvent {
   kind: 'draft' | 'verified'
   attempt: number
   elapsedMs?: number
+  /** 命中缓存：正文立刻就是最终版，且不该再演一遍打字机 */
+  cached?: boolean
+  cache_age_ms?: number
   /** draft */
   answer?: string
   chunks?: QueryChunk[]
@@ -269,7 +290,7 @@ export class QueryStreamError extends Error {
  *   代价是几十行解析代码，换的是「和 REST 完全一样的鉴权路径」。
  *
  * 事件协议（与后端 /api/kb/{id}/query/stream 对齐）：
- *   event: step   → 阶段进度，转发给 onStep
+ *   event: step   → 阶段进度，转发给 onStep（缓存命中时只有一个 key=cache 的 step）
  *   event: answer → 答案先到（kind=draft 未校验）／校验结论后补（kind=verified），转发给 onAnswer
  *   event: final  → 最终结果，返回给调用方
  *   event: error  → 服务端异常，抛错
@@ -280,13 +301,22 @@ export async function queryKBStream(
   opts: {
     topK?: number
     highPrecision?: boolean
+    /** 默认 true；传 false 强制走完整链路（量真实耗时用） */
+    useCache?: boolean
     signal?: AbortSignal
     onStep?: (step: StreamStep) => void
     /** 答案事件：draft 到达即可开始渲染，verified 到达再补可信度 */
     onAnswer?: (ev: AnswerEvent) => void
   } = {},
 ): Promise<QueryResult> {
-  const { topK = 5, highPrecision = false, signal, onStep, onAnswer } = opts
+  const {
+    topK = 5,
+    highPrecision = false,
+    useCache = true,
+    signal,
+    onStep,
+    onAnswer,
+  } = opts
   const auth = useAuthStore()
 
   const res = await fetch(`/api/kb/${kbId}/query/stream`, {
@@ -295,7 +325,12 @@ export async function queryKBStream(
       'Content-Type': 'application/json',
       ...(auth.token ? { Authorization: `Bearer ${auth.token}` } : {}),
     },
-    body: JSON.stringify({ question, top_k: topK, high_precision: highPrecision }),
+    body: JSON.stringify({
+      question,
+      top_k: topK,
+      high_precision: highPrecision,
+      use_cache: useCache,
+    }),
     signal,
   })
 
