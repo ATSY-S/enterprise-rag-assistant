@@ -68,8 +68,8 @@
 
 | job | 检查 |
 |---|---|
-| `backend` | `pytest tests/` —— 31 个单测（重依赖全 mock） |
-| `frontend` | `npm test`（45 个纯函数单测）→ `npm ci && npm run build`（build 内含 `vue-tsc` 类型检查） |
+| `backend` | `pytest tests/` —— 55 个单测（重依赖全 mock） |
+| `frontend` | `npm test`（51 个纯函数单测）→ `npm ci && npm run build`（build 内含 `vue-tsc` 类型检查） |
 | `e2e` | 用 `seed_kb_data/` 起真实服务 → `verify_deploy`（部署形态 11 项）+ `verify_tokens`（度量与空态，无头 Chrome 提供 CDP） |
 | `dockerfile` | `verify_dockerfile` —— 镜像构建上下文离线审计（COPY 源/忽略规则/ENV 键/git+ 依赖） |
 | `secret-scan` | 断言 `.env` / 私钥 / `kb_data/` 未入库 |
@@ -91,7 +91,7 @@ clone 后无需任何 LLM 调用即可拉起一个有内容的库；`kb_data/` �
 ./dev.bat logs               # loguru 日志末 40 行
 ./dev.bat stop               # pid 文件 + 端口兜底两路清理
 
-python -m pytest tests/ -q                      # 31 个单测
+python -m pytest tests/ -q                      # 55 个单测
 python scripts/verify_deploy.py                 # 部署形态 11 项（不需要 LLM）
 python scripts/verify_stream.py                 # SSE 协议与断连
 python scripts/verify_thought_chain.py          # 思考链耗时
@@ -107,6 +107,7 @@ python scripts/verify_latency.py --runs 5       # 首答 vs 完成耗时（P50/P
 python scripts/verify_progressive.py            # 前端正文是否真的早于可信度出现
 python scripts/verify_cache.py                  # 答案缓存 23 项（命中/一致/指标未掺水）
 python scripts/verify_cache_ui.py               # 前端缓存命中是否即时出字并如实标注
+python scripts/verify_routing.py                # 校验分流 15 项（机制自检 + 快校不许放过坏答案）
 ```
 
 这 12 个脚本多数通过 CDP 驱动真实浏览器，量 `getBoundingClientRect`
@@ -124,6 +125,11 @@ python scripts/verify_cache_ui.py               # 前端缓存命中是否即时
 draft/verified（否则前端一直转圈）、页面要明说「缓存命中」并给出原始耗时。
 注意：耗时与 UI 类门禁都显式绕过缓存或先清缓存 —— 命中时链路只剩一步，
 拿它去验「首答早于完成」量的不是同一条路径。
+
+`verify_routing` 是「校验分流」的门禁（ADR-051），它先做机制自检（合成样本必须
+触发快校且不调 LLM），再对真实语料跑「全 LLM / 允许分流」两遍做对照——
+快校一旦放过 LLM 会判不合格的答案就直接红。**它同时会报分流率**：
+本项目语料的分流率是 0%，所以这个功能默认关闭，脚本不会因此失败。
 
 `dev.ps1` 与 `dev.bat` 是同一份逻辑：`.ps1` 带 BOM、可被 PowerShell 正确解析；
 `.bat` 只是加了 `-ExecutionPolicy Bypass` 的包装（Windows 默认 Restricted，
