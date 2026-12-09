@@ -43,6 +43,7 @@
 - [x] **多租户权限体系**：admin / manager / viewer 三角色，部门级数据隔离
 - [x] **A/B 对比评测平台**：可配置评测集、多维度指标、历史报告对比
 - [x] **答案缓存**：同问题 2 小时内复用已校验结果（1.5s → 3ms），带内容指纹自动失效
+- [x] **引用 span 对齐**：生成时标的 `[n]` 直接当证据指针，断言逐条落在自己引用的片段上就跳过 LLM 校验（900ms → 6ms，实测 50%~62% 命中）
 
 ---
 
@@ -68,8 +69,8 @@
 
 | job | 检查 |
 |---|---|
-| `backend` | `pytest tests/` —— 55 个单测（重依赖全 mock） |
-| `frontend` | `npm test`（51 个纯函数单测）→ `npm ci && npm run build`（build 内含 `vue-tsc` 类型检查） |
+| `backend` | `pytest tests/` —— 85 个单测（重依赖全 mock） |
+| `frontend` | `npm test`（52 个纯函数单测）→ `npm ci && npm run build`（build 内含 `vue-tsc` 类型检查） |
 | `e2e` | 用 `seed_kb_data/` 起真实服务 → `verify_deploy`（部署形态 11 项）+ `verify_tokens`（度量与空态，无头 Chrome 提供 CDP） |
 | `dockerfile` | `verify_dockerfile` —— 镜像构建上下文离线审计（COPY 源/忽略规则/ENV 键/git+ 依赖） |
 | `secret-scan` | 断言 `.env` / 私钥 / `kb_data/` 未入库 |
@@ -91,7 +92,7 @@ clone 后无需任何 LLM 调用即可拉起一个有内容的库；`kb_data/` �
 ./dev.bat logs               # loguru 日志末 40 行
 ./dev.bat stop               # pid 文件 + 端口兜底两路清理
 
-python -m pytest tests/ -q                      # 55 个单测
+python -m pytest tests/ -q                      # 85 个单测
 python scripts/verify_deploy.py                 # 部署形态 11 项（不需要 LLM）
 python scripts/verify_stream.py                 # SSE 协议与断连
 python scripts/verify_thought_chain.py          # 思考链耗时
@@ -108,6 +109,7 @@ python scripts/verify_progressive.py            # 前端正文是否真的早于
 python scripts/verify_cache.py                  # 答案缓存 23 项（命中/一致/指标未掺水）
 python scripts/verify_cache_ui.py               # 前端缓存命中是否即时出字并如实标注
 python scripts/verify_routing.py                # 校验分流 15 项（机制自检 + 快校不许放过坏答案）
+python scripts/verify_cite_align.py             # 引用对齐 21 项（固定答案对照 NLI，不许放过坏断言）
 ```
 
 这 12 个脚本多数通过 CDP 驱动真实浏览器，量 `getBoundingClientRect`
@@ -130,6 +132,12 @@ draft/verified（否则前端一直转圈）、页面要明说「缓存命中」
 触发快校且不调 LLM），再对真实语料跑「全 LLM / 允许分流」两遍做对照——
 快校一旦放过 LLM 会判不合格的答案就直接红。**它同时会报分流率**：
 本项目语料的分流率是 0%，所以这个功能默认关闭，脚本不会因此失败。
+
+`verify_cite_align` 是「引用对齐」的门禁（ADR-052）。它比上面那个严格一档：
+对照用的两遍校验跑在**同一份 (answer, chunks)** 上（进程内固定输入），
+所以「对齐说 supported、NLI 说不行」一定是放水，而不是两次答案不同造成的假象
+（ADR-053 记录了第一次诊断就是被这件事骗的）。它同时报对齐率与校验耗时，
+并要求「对齐必须比 NLI 快」——省不出时间的优化不值得留一条代码路径。
 
 `dev.ps1` 与 `dev.bat` 是同一份逻辑：`.ps1` 带 BOM、可被 PowerShell 正确解析；
 `.bat` 只是加了 `-ExecutionPolicy Bypass` 的包装（Windows 默认 Restricted，
