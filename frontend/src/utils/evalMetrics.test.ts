@@ -144,8 +144,42 @@ describe('compareWithPrevious：方向语义', () => {
   })
 })
 
-describe('buildCompareRows：详情抽屉整表', () => {
-  const cur = { total_questions: 12, pass_rate: 0.7407, avg_faithfulness: 0.69, avg_query_time_ms: 157 }
+describe('compareWithPrevious：耗时噪声门限', () => {
+  // 依据：同一份代码连跑 5 次，平均耗时实测 2338 / 2529 / 2488 / 2727 / 2877ms，
+  // 跨度 539ms。来源是 LLM 服务端排队与网络抖动。
+  // 不设门限的话「+150ms」会被染成警示色，等于把噪声当回归。
+
+  it('+150ms 落在波动范围内：不判好坏，但不能吞掉数值', () => {
+    const d = compareWithPrevious(ms, 2877, 2727)
+    expect(d?.cls).toBe('flat')
+    expect(d?.text ?? '').toContain('波动范围内')
+    expect(d?.text ?? '').toContain('150')
+  })
+
+  it('相对门限覆盖大基线上的小差值：5000ms 基线 +200ms 也算波动', () => {
+    // 15% × 5000 = 750ms 的闸门，200ms 远低于它
+    expect(compareWithPrevious(ms, 5200, 5000)?.cls).toBe('flat')
+  })
+
+  it('越过绝对门限就照常判变差', () => {
+    // 400ms > max(300, 1000 × 15% = 150)
+    const d = compareWithPrevious(ms, 1400, 1000)
+    expect(d?.cls).toBe('down')
+    expect(d?.text).toBe('+400ms')
+  })
+
+  it('真实的大幅改善不会被门限吞掉（校验后置的预期效果）', () => {
+    // 2877 → 783ms，差值 2094ms 远超门限
+    expect(compareWithPrevious(ms, 783, 2877)?.cls).toBe('up')
+  })
+
+  it('门限只作用于耗时：百分比与分数的小幅变化照旧判方向', () => {
+    expect(compareWithPrevious(pct, 100.5, 100)?.cls).toBe('up')
+    expect(compareWithPrevious(score, 1.001, 1)?.cls).toBe('up')
+  })
+})
+
+describe('buildCompareRows：详情抽屉整表', () => {  const cur = { total_questions: 12, pass_rate: 0.7407, avg_faithfulness: 0.69, avg_query_time_ms: 157 }
   const prev = { total_questions: 12, pass_rate: 0.3519, avg_faithfulness: 0.62, avg_query_time_ms: 5076 }
 
   it('按 METRIC_DEFS 顺序输出四行', () => {

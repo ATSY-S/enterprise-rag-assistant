@@ -474,6 +474,24 @@ class EvalPlatform:
 
         refusal = [r for r in results if r.metrics.get("faithfulness") is None]
 
+        # 耗时统计：只报 avg 是不够的。
+        #
+        # 同一配置连跑两次，avg 会差 500ms 以上（LLM 服务端排队与网络抖动），
+        # 单看 avg 的差值根本分不清「变慢了」和「这次赶上抖了」。
+        # 所以额外给 P50 / P95 / min / max：P50 抗离群，P95 暴露长尾，
+        # 两者一起看才知道「多数人的体验」和「最差的那次」分别是什么样。
+        #
+        # 样本 < 10 时 P95 就是最大值（nearest-rank 取整所致），
+        # 解读时要说明它是「最慢那次」而不是统计意义上的 95 分位。
+        times = [r.query_time_ms for r in results]
+
+        def _pctl(vals: list[int], p: float) -> int:
+            if not vals:
+                return 0
+            s = sorted(vals)
+            k = int(round((p / 100.0) * (len(s) - 1)))
+            return s[max(0, min(len(s) - 1, k))]
+
         return {
             "total_questions": n,
             "passed": sum(1 for r in results if r.passed),
@@ -486,8 +504,12 @@ class EvalPlatform:
             "avg_relevancy": avg("relevancy"),
             "avg_precision": avg("precision"),
             "avg_recall": avg("recall"),
-            "avg_query_time_ms": int(sum(r.query_time_ms for r in results) / n),
-            "total_time_ms": int(sum(r.query_time_ms for r in results)),
+            "avg_query_time_ms": int(sum(times) / n),
+            "p50_query_time_ms": _pctl(times, 50),
+            "p95_query_time_ms": _pctl(times, 95),
+            "min_query_time_ms": min(times) if times else 0,
+            "max_query_time_ms": max(times) if times else 0,
+            "total_time_ms": int(sum(times)),
         }
 
     def _group_by_dimension(

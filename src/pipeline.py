@@ -43,6 +43,20 @@ LLMCall = Callable[..., Awaitable[str]]
 # 进度回调：同步/异步都接受，异常必须吞掉（进度上报失败不能拖垮查询）
 StepCallback = Callable[[dict[str, Any]], Any]
 
+# 答案事件回调：比步骤事件更早把「可读内容」交出去。
+#
+# 存在理由：生成完成（~760ms）到校验完成（~1570ms）之间有一整段空窗，
+# 原实现让用户干等到校验跑完才看到第一个字。而这个空窗里答案本身
+# 已经写好、引用片段也已经确定，没有任何理由压着不发。
+#
+# 两类事件（payload.kind 区分）：
+#   draft    —— 生成完成即发，带答案与引用片段。前端立刻渲染，可信度位置显示「校验中」
+#   verified —— 校验完成再发，带可信度/拒答判定/逐句结论。前端只更新结论性元素，不动正文
+#
+# 注意：draft 是**未校验**的。校验不通过时由 verified 回填警示文案，
+# 而不是把答案撤回——撤回会让用户看到文字消失，比看到「低可信度」更糟。
+AnswerCallback = Callable[[dict[str, Any]], Any]
+
 # 模式递进：越往后越"宽"，用来在首次召回不足时换一条路。
 #
 # 首档用 naive（纯 chunk 向量检索 → 原文片段，可引用、可校验）；
@@ -81,6 +95,7 @@ class VerifiedQueryPipeline:
         history: Sequence[dict] | None = None,
         use_rerank: bool | None = None,
         on_step: StepCallback | None = None,
+        on_answer: AnswerCallback | None = None,
     ) -> dict[str, Any]:
         """
         use_rerank：
@@ -91,6 +106,11 @@ class VerifiedQueryPipeline:
         on_step：
           进度回调。每进入/离开一个阶段上报一次，供 SSE 端点推送「思考链」。
           它只观测、不参与决策——不传就是原来的行为，一个字节都不变。
+
+        on_answer：
+          答案回调。生成完成先发 draft（未校验答案），校验完成再发 verified
+          （可信度与判定）。前端因此可以提前 ~800ms 开始渲染正文。
+          同样只观测、不参与决策；不传则时序与原来完全一致。
         """
         t_start = time.perf_counter()
 
@@ -250,6 +270,22 @@ class VerifiedQueryPipeline:
                 elapsedMs=int((time.perf_counter() - t_gen) * 1000),
             )
 
+            # ---- 答案先走一步 ----
+            # 到这里正文已经写完、引用片段也已确定，剩下的校验（~800ms）
+            # 只影响「可信度」，不影响「有没有内容可看」。
+            # 所以先把未校验的答案交出去，让用户在这一刻就开始读，
+            # 而不是盯着「逐句校验」转圈。校验结果随后由 verified 事件补上。
+            await self._emit_answer(
+                on_answer,
+                kind="draft",
+                attempt=attempt,
+                answer=gen["answer"],
+                chunks=self._shape_chunks(used_chunks),
+                chars=len(gen["answer"]),
+                cites=len(used_chunks),
+                elapsedMs=int((time.perf_counter() - t_start) * 1000),
+            )
+
             # ---- 校验（同一批 chunks）----
             t_check = time.perf_counter()
             await self._emit(
@@ -290,6 +326,25 @@ class VerifiedQueryPipeline:
                 "retrieval_meta": retrieval["meta"],
             }
             attempts.append(record)
+
+            # ---- 校验结论回填 ----
+            # 前端此时正文已经在打字了，这里只更新结论性元素：
+            # 可信度、是否拒答、逐句判定、警示文案。
+            # 不撤回正文——文字消失比「低可信度」更让人怀疑系统坏了。
+            await self._emit_answer(
+                on_answer,
+                kind="verified",
+                attempt=attempt,
+                faithfulness=check["faithfulness"],
+                faithfulness_applicable=check.get("faithfulness_applicable", True),
+                passed=check["passed"],
+                is_refusal=check["is_refusal"],
+                refusal_reason=check.get("refusal_reason", ""),
+                hallucinations=check["hallucinations"],
+                verdicts=check.get("verdicts", []),
+                method=check["method"],
+                elapsedMs=int((time.perf_counter() - t_start) * 1000),
+            )
 
             if check["passed"]:
                 best = record
@@ -361,6 +416,67 @@ class VerifiedQueryPipeline:
             )
         except Exception as e:  # noqa: BLE001
             logger.debug("进度回调失败，已忽略: %s", e)
+
+    @staticmethod
+    async def _emit_answer(on_answer: AnswerCallback | None, **payload: Any) -> None:
+        """
+        上报答案事件（draft / verified）。
+
+        与 _emit 同一套约束：不传零开销、同步异步都收、异常一律吞掉。
+        额外打一行日志——「首答可见时刻」是这次改造的核心指标，
+        验收时要能从后端日志核对，而不是只信前端自报的数字。
+        """
+        if on_answer is None:
+            return
+        try:
+            ret = on_answer(payload)
+            if inspect.isawaitable(ret):
+                await ret
+
+            from .logging_config import get_logger
+
+            if payload.get("kind") == "draft":
+                get_logger().info(
+                    "[answer] draft#{} {}ms {} 字 {} 个引用",
+                    payload.get("attempt", 0),
+                    payload.get("elapsedMs", 0),
+                    payload.get("chars", 0),
+                    payload.get("cites", 0),
+                )
+            else:
+                get_logger().info(
+                    "[answer] verified#{} {}ms faithfulness={} passed={} refusal={}",
+                    payload.get("attempt", 0),
+                    payload.get("elapsedMs", 0),
+                    payload.get("faithfulness"),
+                    payload.get("passed"),
+                    payload.get("is_refusal"),
+                )
+        except Exception as e:  # noqa: BLE001
+            logger.debug("答案回调失败，已忽略: %s", e)
+
+    @staticmethod
+    def _shape_chunks(chunks: Sequence[dict]) -> list[dict[str, Any]]:
+        """
+        片段对外形状。
+
+        draft 事件与 final 必须共用这一份口径：否则前端在 draft 阶段点开引用
+        看到的字段和 final 之后不一样，会出现「同一批片段前后排版变了」。
+        score 保持 None 原样透传——RRF 只看名次，本来就没有可比的相似度分数，
+        在这里兜底成 0 会被前端算成「相关性 0%」（ADR-009）。
+        """
+        return [
+            {
+                "text": c.get("text", ""),
+                "source": c.get("source", ""),
+                "score": c.get("score"),
+                "from": c.get("from", ""),
+                "chunk_id": c.get("chunk_id", ""),
+                "matched_by": c.get("matched_by", []),
+                "rank": c.get("rank"),
+            }
+            for c in chunks
+        ]
 
     @staticmethod
     def _ground_detail(check: dict) -> str:
@@ -547,21 +663,7 @@ class VerifiedQueryPipeline:
                 f"{check['faithfulness']:.2f}（阈值 {self.checker.threshold}），请谨慎参考"
             )
 
-        chunks = [
-            {
-                "text": c.get("text", ""),
-                "source": c.get("source", ""),
-                # score 保持 None 原样传给前端：RRF 只看名次，本来就没有
-                # 可比的相似度分数。若在这里兜底成 0，前端会算成「相关性 0%」，
-                # 那是彻底错误的语义（ADR-009）
-                "score": c.get("score"),
-                "from": c.get("from", ""),
-                "chunk_id": c.get("chunk_id", ""),
-                "matched_by": c.get("matched_by", []),
-                "rank": c.get("rank"),
-            }
-            for c in best["chunks"]
-        ]
+        chunks = self._shape_chunks(best["chunks"])
 
         return {
             "answer": best["answer"],

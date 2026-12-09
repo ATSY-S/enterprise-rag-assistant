@@ -10,6 +10,7 @@ import {
   type QueryAttempt,
   type QueryStatus,
   type StreamStep,
+  type AnswerEvent,
   type KBItem,
   getKBList,
 } from '@/api/knowledge'
@@ -63,6 +64,12 @@ interface ChatItem {
   steps: ThoughtStep[]
   /** 打字机已揭示的字符数；等于 answer.length 表示渲染完成 */
   revealed: number
+  /**
+   * 正文已到达但校验还没回来。
+   * 这期间可信度位置必须显示「校验中」而不是「未校验」——
+   * 后者会被读成「这答案没通过校验」，语义完全不同。
+   */
+  verifying: boolean
 }
 
 const chats = ref<ChatItem[]>([])
@@ -260,6 +267,12 @@ let typeFinish: (() => void) | null = null
 
 function typeAnswer(item: ChatItem): Promise<void> {
   const text = item.answer || ''
+  // 先清掉可能还在跑的上一轮：重检索修订答案时会出现「旧计时器仍在改 revealed」
+  if (typeTimer !== null) {
+    window.clearInterval(typeTimer)
+    typeTimer = null
+    typeFinish = null
+  }
   item.revealed = 0
   if (!text) return Promise.resolve()
 
@@ -288,6 +301,44 @@ function typeAnswer(item: ChatItem): Promise<void> {
 
 function isTyping(c: ChatItem): boolean {
   return c.answer.length > c.revealed
+}
+
+/**
+ * 答案事件处理。
+ *
+ * draft 到达就开始打字——这是本次改造的全部意义：正文在 ~760ms 就写完了，
+ * 没有理由让用户等校验（累计 ~1570ms）才看到第一个字。
+ *
+ * verified 到达只改结论（可信度/拒答/逐句判定），绝不改正文：
+ * 文字突然消失比「可信度偏低」更让人怀疑系统坏了。
+ */
+function handleAnswer(item: ChatItem, ev: AnswerEvent) {
+  if (ev.kind === 'draft') {
+    const next = ev.answer ?? ''
+    // 第 2 轮重检索给出了不同答案：旧文字已不成立，要重置打字机重画
+    const revised = item.answer !== '' && item.answer !== next
+    item.answer = next
+    item.chunks = ev.chunks ?? []
+    item.verifying = true
+    if (revised) {
+      item.revealed = 0
+      item.warning = '上一版答案未被资料完全支撑，已按新检索结果重写'
+    }
+    if (next && (revised || item.revealed === 0)) {
+      // 不 await：这里只是启动打字机，流程要继续等 verified/final
+      void typeAnswer(item)
+    }
+    return
+  }
+
+  // verified
+  item.verifying = false
+  item.faithfulness = ev.faithfulness ?? null
+  item.isRefusal = Boolean(ev.is_refusal)
+  item.refusalReason = ev.refusal_reason ?? ''
+  item.groundingMethod = ev.method ?? ''
+  item.claimVerdicts = (ev.verdicts ?? []) as ChatItem['claimVerdicts']
+  item.hallucinations = (ev.hallucinations ?? []) as ChatItem['hallucinations']
 }
 
 // ======== 答案正文：Markdown + 可点击引用角标 ========
@@ -442,6 +493,7 @@ async function ask() {
     contextFrom,
     steps: [],
     revealed: 0,
+    verifying: false,
   }
   question.value = ''
 
@@ -459,7 +511,11 @@ async function ask() {
       highPrecision: hp,
       signal: abortCtrl.signal,
       onStep: (s) => upsertStep(item, s),
+      onAnswer: (ev) => handleAnswer(item, ev),
     })
+    // 正文可能已经由 draft 事件揭示过了。内容一致就不要再打一遍——
+    // 重打会让已经读完的文字闪一下重置，比没有动画更糟。
+    const alreadyShown = item.answer === d.answer
     Object.assign(item, {
       answer: d.answer,
       faithfulness: d.faithfulness,
@@ -477,9 +533,14 @@ async function ask() {
       reranked: Boolean(d.reranked),
       rerankMs: d.rerank_ms ?? 0,
       rerankDegrade: d.rerank_degrade ?? null,
+      verifying: false,
     } satisfies Partial<ChatItem>)
-    // 答案已验证：这时才揭示给用户看
-    await typeAnswer(item)
+    if (alreadyShown) {
+      // 打字机可能还在跑，让它自然收尾；已经停下的直接补齐
+      if (!isTyping(item)) item.revealed = d.answer.length
+    } else {
+      await typeAnswer(item)
+    }
   } catch (e: any) {
     const aborted =
       e?.name === 'AbortError' || e?.name === 'CanceledError' || e?.code === 'ERR_CANCELED'
@@ -818,7 +879,7 @@ function formatTime(ts: number): string {
             <XThoughtChain
               v-if="activeChat.steps.length"
               :steps="activeChat.steps"
-              :running="asking && !activeChat.answer"
+              :running="asking || isTyping(activeChat)"
             />
 
             <!-- 还没有任何阶段事件时才显示这行：有思考链就不再重复一遍 -->
@@ -876,19 +937,22 @@ function formatTime(ts: number): string {
                     :style="{ width: `${((activeChat.faithfulness ?? 0) * 100).toFixed(0)}%` }"
                   />
                 </div>
+                <!-- 校验中 / 已出分 / 不适用（拒答、无可校验断言）三态要分清：
+                     「校验中」写成「未校验」会被读成「没通过」，语义完全反了 -->
+                <span v-if="activeChat.verifying" class="qa-score-num muted">校验中…</span>
                 <span
-                  v-if="activeChat.faithfulness !== null"
+                  v-else-if="activeChat.faithfulness !== null"
                   class="qa-score-num"
                   :style="{ color: stateMeta(activeChat).color }"
                 >{{ (activeChat.faithfulness * 100).toFixed(0) }}%</span>
                 <span v-else class="qa-score-num muted">未校验</span>
                 <!-- 拒答用空心描边：它是「诚实地说没有」，不能和低可信（实心橙，警告）长得一样 -->
                 <el-tag
-                  :type="stateMeta(activeChat).type"
+                  :type="activeChat.verifying ? 'info' : stateMeta(activeChat).type"
                   size="small"
                   :effect="answerStateOf(activeChat) === 'refusal' || answerStateOf(activeChat) === 'error' ? 'plain' : 'light'"
                 >
-                  {{ stateLabel(activeChat) }}
+                  {{ activeChat.verifying ? '校验中' : stateLabel(activeChat) }}
                 </el-tag>
               </div>
 

@@ -733,16 +733,35 @@ def create_app(
         """
         流式查询（SSE）。
 
-        设计取舍——为什么推「步骤」而不是「token」：
-          前半段（检索/重排/校验）本来就是离散阶段，天然适合进度事件；
-          而后半段答案必须在**校验完成后**才能展示，否则用户会先看到
-          一段可能被判定为幻觉的文字、再被「可信度 40%」打脸。
-          所以服务端只推步骤，答案整块随 final 事件下发，由前端做打字机。
+        事件协议（按到达顺序）：
 
-        事件格式：
-          event: step   data: {key,title,status,detail,elapsedMs}
-          event: final  data: <与 /query 完全一致的 data>
-          event: error  data: {message}
+          event: step    {key,title,status,detail,elapsedMs}
+                         思考链的阶段进度
+
+          event: answer  kind=draft
+                         生成完成、校验尚未开始的**未校验**答案。
+                         带 answer / chunks / chars / cites / elapsedMs。
+                         前端收到即开始打字机渲染，可信度位置显示「校验中」。
+
+          event: answer  kind=verified
+                         校验结论：faithfulness / passed / is_refusal /
+                         hallucinations / verdicts / method。
+                         前端只更新结论性元素，不动已经渲染的正文。
+
+          event: final   data=<与 /query 完全一致的 data>
+                         最终结果（含 attempts / trace / 最终 status）
+
+          event: error   {message}
+
+        为什么答案要分两次发：
+          生成到校验之间有 ~800ms 空窗，这段时间正文早已写完、引用也已确定，
+          压着不发只是让用户盯着转圈。先发 draft 让用户提前读到内容，
+          校验结果补上即可——感知延迟从 1.6s 降到 0.8s，算力一分没省但体感翻倍。
+
+        为什么不推 token：
+          前半段（检索/重排）是离散阶段，天然适合步骤事件；
+          而 token 级流式必须改生成器的调用方式，且会把「校验」变成
+          边生成边校验，反而失去「整段可用」的语义。ADR-039 记了这条取舍。
         """
         check_kb_access(kb_id, user, "query")
         kb_manager.record_query(kb_id)
@@ -761,6 +780,9 @@ def create_app(
         def on_step(step: dict) -> None:
             queue.put_nowait({"type": "step", **step})
 
+        def on_answer(payload: dict) -> None:
+            queue.put_nowait({"type": "answer", **payload})
+
         async def run_pipeline() -> None:
             try:
                 result = await pipeline.aquery(
@@ -768,6 +790,7 @@ def create_app(
                     top_k=req.top_k,
                     use_rerank=req.high_precision,
                     on_step=on_step,
+                    on_answer=on_answer,
                 )
                 queue.put_nowait(
                     {
@@ -793,6 +816,7 @@ def create_app(
             log = get_logger()
             t0 = time.monotonic()
             steps = 0
+            first_answer_ms = None
             reason = "completed"
             try:
                 while True:
@@ -808,6 +832,10 @@ def create_app(
                         break
                     if item.get("type") == "step":
                         steps += 1
+                    elif item.get("type") == "answer" and item.get("kind") == "draft":
+                        # 首答可见时刻：这次改造的核心指标，必须落在日志里
+                        if first_answer_ms is None:
+                            first_answer_ms = int((time.monotonic() - t0) * 1000)
                     yield (
                         f"event: {item['type']}\n"
                         f"data: {_json.dumps(item, ensure_ascii=False)}\n\n"
@@ -825,10 +853,11 @@ def create_app(
                 # 注意：访问日志里 /query/stream 的耗时是**首字节时间**（响应头一发出就记），
                 # 不是整条链路耗时。真实总耗时只看这一行，两者不要混着比。
                 log.info(
-                    "[stream] {} 结束：{} 步骤 {} 个 总耗时 {}ms",
+                    "[stream] {} 结束：{} 步骤 {} 个 首答 {}ms 总耗时 {}ms",
                     kb_id,
                     reason,
                     steps,
+                    first_answer_ms if first_answer_ms is not None else "-",
                     int((time.monotonic() - t0) * 1000),
                 )
 

@@ -221,6 +221,35 @@ export interface StreamStep {
   elapsedMs?: number
 }
 
+/**
+ * 答案事件：比 final 更早把「可读内容」交出去。
+ *
+ * draft    —— 生成完成即到，答案是**未校验**的。前端应立刻渲染正文，
+ *              可信度位置显示「校验中」，不要把正文压着等校验。
+ * verified —— 校验完成再到，只更新结论性元素（可信度/拒答/逐句判定）。
+ *
+ * 为什么分两次：生成到校验之间有约 800ms 空窗，那段时间正文早就写完了。
+ */
+export interface AnswerEvent {
+  kind: 'draft' | 'verified'
+  attempt: number
+  elapsedMs?: number
+  /** draft */
+  answer?: string
+  chunks?: QueryChunk[]
+  chars?: number
+  cites?: number
+  /** verified */
+  faithfulness?: number | null
+  faithfulness_applicable?: boolean
+  passed?: boolean
+  is_refusal?: boolean
+  refusal_reason?: string
+  hallucinations?: { claim: string; reason: string; verdict: string }[]
+  verdicts?: ClaimVerdict[]
+  method?: string
+}
+
 export class QueryStreamError extends Error {
   status: number
   constructor(message: string, status = 0) {
@@ -241,6 +270,7 @@ export class QueryStreamError extends Error {
  *
  * 事件协议（与后端 /api/kb/{id}/query/stream 对齐）：
  *   event: step   → 阶段进度，转发给 onStep
+ *   event: answer → 答案先到（kind=draft 未校验）／校验结论后补（kind=verified），转发给 onAnswer
  *   event: final  → 最终结果，返回给调用方
  *   event: error  → 服务端异常，抛错
  */
@@ -252,9 +282,11 @@ export async function queryKBStream(
     highPrecision?: boolean
     signal?: AbortSignal
     onStep?: (step: StreamStep) => void
+    /** 答案事件：draft 到达即可开始渲染，verified 到达再补可信度 */
+    onAnswer?: (ev: AnswerEvent) => void
   } = {},
 ): Promise<QueryResult> {
-  const { topK = 5, highPrecision = false, signal, onStep } = opts
+  const { topK = 5, highPrecision = false, signal, onStep, onAnswer } = opts
   const auth = useAuthStore()
 
   const res = await fetch(`/api/kb/${kbId}/query/stream`, {
@@ -295,6 +327,7 @@ export async function queryKBStream(
 
     const payload = JSON.parse(data)
     if (event === 'step') onStep?.(payload as StreamStep)
+    else if (event === 'answer') onAnswer?.(payload as AnswerEvent)
     else if (event === 'final') final = payload.data as QueryResult
     else if (event === 'error') {
       throw new QueryStreamError(payload.message || '服务端处理失败')

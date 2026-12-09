@@ -352,6 +352,28 @@ const detailCompare = computed<{ prevName: string; rows: CompareRow[] } | null>(
   return { prevName: prev.name, rows: buildCompareRows(cur.summary, prev.summary) }
 })
 
+/**
+ * 本次报告的耗时分布。
+ *
+ * 只看平均耗时会被长尾骗：5 道题里 4 道 800ms、1 道 9s，
+ * 平均 2.5s 看起来正常，但那一题的用户体验是「卡住了」。
+ * P50 是多数人的体验，P95（样本少时即最慢那次）才是要盯的上限。
+ *
+ * 老报告没有这些字段，整块隐藏——显示一排「--」会被当成 0ms。
+ */
+const latencySpread = computed(() => {
+  const s = reportDetail.value?.summary
+  if (!s || typeof s.p50_query_time_ms !== 'number') return null
+  const fmt = (k: string) => (typeof s[k] === 'number' ? fmtMetric('ms', s[k]) : '--')
+  return {
+    avg: fmtMetric('ms', readMetric(s, 'avg_query_time_ms')),
+    p50: fmt('p50_query_time_ms'),
+    p95: fmt('p95_query_time_ms'),
+    min: fmt('min_query_time_ms'),
+    max: fmt('max_query_time_ms'),
+  }
+})
+
 // ======== 失败分布饼图 ========
 const pieContainer = ref<HTMLDivElement | null>(null)
 let pieInstance: echarts.ECharts | null = null
@@ -662,6 +684,21 @@ onUnmounted(() => {
           这是该知识库的第一份评测报告，没有可对比的上一份。
         </div>
 
+        <!-- 耗时分布：平均值会被长尾掩盖，P50 才是多数人的体验 -->
+        <div v-if="latencySpread" class="detail-latency">
+          <div class="dl-head">
+            <span class="dl-title">耗时分布</span>
+            <span class="dl-note">同配置连跑波动可达 ±20%，对比已按噪声门限判定</span>
+          </div>
+          <div class="dl-grid">
+            <div class="dl-item"><span class="dl-k">平均</span><span class="dl-v">{{ latencySpread.avg }}</span></div>
+            <div class="dl-item"><span class="dl-k">P50</span><span class="dl-v">{{ latencySpread.p50 }}</span></div>
+            <div class="dl-item"><span class="dl-k">P95</span><span class="dl-v">{{ latencySpread.p95 }}</span></div>
+            <div class="dl-item"><span class="dl-k">最快</span><span class="dl-v">{{ latencySpread.min }}</span></div>
+            <div class="dl-item"><span class="dl-k">最慢</span><span class="dl-v">{{ latencySpread.max }}</span></div>
+          </div>
+        </div>
+
         <!-- 汇总：只在没有对比块时出现。有对比块时当前值已经写在「→」右边，
              再来一排同样的数字只是占地和分散注意力 -->
         <div v-if="!detailCompare" style="display:flex;gap:16px;margin-bottom:20px">
@@ -909,4 +946,33 @@ onUnmounted(() => {
 .dc-delta.up { color: var(--color-success); }
 .dc-delta.down { color: var(--color-danger); }
 .dc-delta.flat { color: var(--color-text-tertiary); }
+
+/* 耗时分布：一排小格子，不与上面的对比块争视觉重量 */
+.detail-latency {
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  background: var(--color-bg);
+  border-radius: 8px;
+}
+.dl-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.dl-title { font-size: 13px; font-weight: 500; }
+.dl-note { font-size: 11px; color: var(--color-text-tertiary); }
+.dl-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.dl-item { display: flex; flex-direction: column; gap: 2px; }
+.dl-k { font-size: 11px; color: var(--color-text-tertiary); }
+.dl-v {
+  font-size: 14px;
+  font-weight: 500;
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
 </style>

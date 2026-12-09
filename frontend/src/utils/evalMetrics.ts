@@ -36,6 +36,30 @@ export const LOWER_IS_BETTER: ReadonlySet<MetricKey> = new Set<MetricKey>(['avg_
 /** 浮点比较的零阈值：小于它就算持平 */
 const FLAT_EPSILON = 1e-9
 
+/**
+ * 耗时指标的业务噪声门限。
+ *
+ * 为什么只有耗时需要这个：同一份代码、同一份语料、同一台机器，
+ * 连跑 5 次评测的平均耗时实测在 2338~2877ms 之间波动（跨度 539ms），
+ * 来源是 LLM 服务端的排队和网络抖动。原来的实现把「+150ms」直接判成变差，
+ * 等于把噪声当回归——用户会一直看见红绿闪烁，还会被误导去优化不存在的问题。
+ *
+ * 所以：差值同时小于「绝对门限」和「相对比例」时不判好坏，标为持平并注明原因。
+ * 两个条件取 max 而不是 min：小基数（如 400ms）看绝对量，大基数看百分比，
+ * 否则 200ms 的差异在 5s 的报告上会被当成噪声、在 500ms 的报告上又被当成回归。
+ *
+ * 注意这只是「判定口径」，数值本身照常显示——用户仍能看到 +150ms，
+ * 只是不再被染成警示色。
+ */
+export const TIME_NOISE_MS = 300
+export const TIME_NOISE_RATIO = 0.15
+
+function isWithinNoise(def: MetricDef, diff: number, previous: number): boolean {
+  if (def.kind !== 'ms') return false
+  const gate = Math.max(TIME_NOISE_MS, Math.abs(previous) * TIME_NOISE_RATIO)
+  return Math.abs(diff) < gate
+}
+
 /** 'up' = 变好，'down' = 变差，'flat' = 持平。不代表数值变大或变小。 */
 export type DeltaClass = 'up' | 'down' | 'flat'
 
@@ -100,6 +124,12 @@ export function compareWithPrevious(
 
   const diff = current - previous
   if (Math.abs(diff) < FLAT_EPSILON) return { text: '持平', cls: 'flat' }
+
+  // 耗时落在业务噪声内：数值照常给出，但不判好也不判坏。
+  // 直接吞掉不显示会让用户以为「没变」；显示成红绿又是在撒谎。
+  if (isWithinNoise(def, diff, previous)) {
+    return { text: `${fmtDelta(def.kind, diff)}（波动范围内）`, cls: 'flat' }
+  }
 
   const lowerIsBetter = LOWER_IS_BETTER.has(def.key)
   const better = lowerIsBetter ? diff < 0 : diff > 0
