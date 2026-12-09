@@ -431,12 +431,19 @@ class KnowledgeBaseManager:
             return cached
 
         from .config import get_settings
+        from .entity_align import DEFAULT_ALIAS_GROUPS, build_alias_map, load_alias_file
         from .generation import AnswerGenerator
         from .grounding import GroundingChecker
         from .pipeline import VerifiedQueryPipeline
         from .rag.hybrid import HybridRetriever
 
         settings = get_settings()
+
+        # 别名表是业务知识：内置的只覆盖样例语料，换语料用 ENTITY_ALIAS_FILE 覆盖。
+        # 别名只做放宽（任一写法出现即算命中），所以配置写错也不会把正确断言判死
+        alias_groups = list(DEFAULT_ALIAS_GROUPS) + load_alias_file(
+            settings.verify_entity_alias_file
+        )
 
         retriever = HybridRetriever(engine, engine.bm25, settings=settings)
         generator = AnswerGenerator(engine.acall_llm, max_context_chars=6000)
@@ -449,6 +456,8 @@ class KnowledgeBaseManager:
             min_coverage=settings.verify_router_min_coverage,
             cite_align_enabled=settings.verify_cite_align_enabled,
             cite_min_coverage=settings.verify_cite_align_min_coverage,
+            entity_check_enabled=settings.verify_entity_align_enabled,
+            entity_map=build_alias_map(alias_groups),
         )
         pipeline = VerifiedQueryPipeline(
             retriever=retriever,

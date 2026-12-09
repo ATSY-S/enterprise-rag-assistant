@@ -210,8 +210,23 @@ class Settings(BaseSettings):
             "数字另有硬门槛，不依赖这个值"
         ),
     )
+    verify_entity_align_enabled: bool = Field(
+        default=True,
+        description=(
+            "实体级比对：断言里的机构/部门名必须在被引片段里出现，"
+            "并用序列差分抓「同一位置换了个名字」（ADR-054）。"
+            "覆盖率对长句换名的占比不敏感（27 个二元组错 2 个仍是 0.926），"
+            "数字门槛也拦不住。关掉即回到 ADR-052 的三条判据"
+        ),
+    )
+    verify_entity_alias_file: str = Field(
+        default="",
+        description=(
+            "实体别名表 JSON（{\"groups\": [[\"全称\",\"简称\"], ...]}）的路径。"
+            "留空用内置的样例语料别名；别名只做放宽——加别名不会让一条本来能过的断言变成不过"
+        ),
+    )
     query_max_retries: int = Field(default=1, ge=0, le=3, description="校验不通过后的重检索次数")
-
     # ---------- 限流 ----------
     rate_limit_per_minute: int = Field(default=30, ge=1)
 

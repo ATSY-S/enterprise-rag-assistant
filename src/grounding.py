@@ -98,6 +98,8 @@ class GroundingChecker:
         min_coverage: float = DEFAULT_MIN_COVERAGE,
         cite_align_enabled: bool = False,
         cite_min_coverage: float = CITE_MIN_COVERAGE,
+        entity_check_enabled: bool = True,
+        entity_map: dict[str, list[str]] | None = None,
     ):
         self.threshold = threshold
         self._llm_call = llm_call
@@ -115,6 +117,12 @@ class GroundingChecker:
         # 所以服务端默认打开。要改行为，改配置，别依赖构造默认值。
         self.cite_align_enabled = bool(cite_align_enabled)
         self.cite_min_coverage = cite_min_coverage
+        # 实体级比对（ADR-054）：覆盖率对「长句换一个名字」不敏感，
+        # 这一段用后缀实体 + 序列差分补上「主语还是不是同一个」。
+        # 只在对齐这条路上生效——它是对齐的补丁，不是独立策略
+        self.entity_check_enabled = bool(entity_check_enabled)
+        # 别名表由应用层注入（ENTITY_ALIAS_FILE）；没注入时用内置的样例表
+        self.entity_map = entity_map
 
     # ------------------------------------------------------------------
     # 对外
@@ -176,6 +184,8 @@ class GroundingChecker:
                 [c.get("text") or "" for c in used],
                 context,
                 min_coverage=self.cite_min_coverage,
+                entity_check=self.entity_check_enabled,
+                entity_map=self.entity_map,
             )
             if decision["route"] == "cite_align":
                 verdicts = [

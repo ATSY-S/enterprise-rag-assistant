@@ -18,6 +18,10 @@
   C. 整条链路连跑 M 次（绕过缓存）
      → 生成 temperature=0.2，答案每次可能不同，claim 数也不同；
        faithfulness 的分母是 claim 数，分母一动，分数就不可比
+  D. 把 C 段每条 (claim, verdict) 收集起来，检查**同一条 claim 跨运行的判定是否一致**
+     → 这是「分母在动」与「校验器在抖」的判决实验：
+       同一 claim 判定一致 + 分数不同 = 分母（claim 集合）在动；
+       同一 claim 判定翻转     = 校验器真的不稳
 
 用法：
   python scripts/diag_nli_jitter.py --question "公司在全国设有哪几个分支机构？" --runs 8 --pipe-runs 4
@@ -30,6 +34,7 @@ import asyncio
 import hashlib
 import json
 import os
+import re
 import sys
 
 import httpx
@@ -46,6 +51,14 @@ from src.grounding import GroundingChecker  # noqa: E402
 
 def sig(text: str) -> str:
     return hashlib.sha1((text or "").encode("utf-8")).hexdigest()[:8]
+
+
+def norm_claim(text: str) -> str:
+    """归一化到「可比」的粒度：抹掉标点空白，只留汉字字母数字。"""
+    return re.sub(r"[^\u4e00-\u9fffA-Za-z0-9]+", "", text or "").lower()
+
+
+_MARK = {"supported": "✓", "partial": "~", "unsupported": "✗", "contradicted": "✗"}
 
 
 class Recorder:
@@ -150,8 +163,10 @@ async def repeat_nli(label: str, answer: str, chunks: list[dict], runs: int) -> 
     }
 
 
-async def one_query(pipeline, question: str) -> dict:
-    return await pipeline.aquery(question, use_cache=False, verify_routing=False)
+async def one_query(pipeline, question: str, cite_align: bool | None = None) -> dict:
+    return await pipeline.aquery(
+        question, use_cache=False, verify_routing=False, cite_align=cite_align
+    )
 
 
 def main() -> int:
@@ -163,6 +178,12 @@ def main() -> int:
     ap.add_argument("--question", default="公司在全国设有哪几个分支机构？")
     ap.add_argument("--runs", type=int, default=8)
     ap.add_argument("--pipe-runs", type=int, default=4)
+    ap.add_argument(
+        "--pipe-question",
+        action="append",
+        default=None,
+        help="C 段额外跑的问题（可多次）。单题答案稳定时，换个更开放的题才能把分母撑开",
+    )
     ap.add_argument("--no-preview-phase", action="store_true")
     args = ap.parse_args()
 
@@ -210,15 +231,40 @@ def main() -> int:
     print("C. 同一问题连跑整条链路（生成 temperature=0.2，绕过缓存）")
     print("=" * 78)
     rows = []
-    for k in range(1, args.pipe_runs + 1):
-        d = asyncio.run(one_query(pipeline, args.question))
-        ans = d.get("answer") or ""
-        claims = d.get("claims") or []  # 顶层字段；details 里只有统计值
-        verdicts = [v["verdict"] for v in (d.get("verdicts") or [])]
-        rows.append({"ans": ans, "claims": claims, "faith": d.get("faithfulness")})
-        print(f"run{k}  faith={d.get('faithfulness')}  claim 数={len(claims)}  "
-              f"答案={sig(ans)}  {','.join(verdicts)}")
-        print(f"      {ans[:150].replace(chr(10), ' / ')}")
+    pipe_questions = [args.question]
+    for q in args.pipe_question or []:
+        if q not in pipe_questions:
+            pipe_questions.append(q)
+
+    for q in pipe_questions:
+        print(f"\n### {q}")
+        for k in range(1, args.pipe_runs + 1):
+            # 固定关掉引用对齐：C 段要看的是 NLI 口径下的 faithfulness，
+            # 让一部分运行走对齐、一部分走 NLI，分数本来就不同源，没法归因
+            d = asyncio.run(one_query(pipeline, q, cite_align=False))
+            ans = d.get("answer") or ""
+            vs = d.get("verdicts") or []
+            num = round(sum(v["score"] for v in vs), 3)
+            den = len(vs)
+            rows.append(
+                {
+                    "q": q,
+                    "ans": ans,
+                    "vs": vs,
+                    "faith": d.get("faithfulness"),
+                    "num": num,
+                    "den": den,
+                }
+            )
+            method = (d.get("details") or {}).get("method")
+            print(
+                f"\n  run{k}  faith={d.get('faithfulness')} = {num}/{den}  "
+                f"method={method}  答案={sig(ans)}"
+            )
+            print(f"        {ans[:160].replace(chr(10), ' / ')}")
+            for j, v in enumerate(vs, start=1):
+                mark = _MARK.get(v["verdict"], "?")
+                print(f"        {mark} claim{j} [{v['verdict']}] {v['claim'][:64]}")
 
     print()
     print("---- 结论 ----")
@@ -239,13 +285,71 @@ def main() -> int:
             print("   → 证据被截断后整段判定偏移：拿 REST 的 chunks.text 去复核答案会得出不同结论。")
 
     n_ans = len({sig(r["ans"]) for r in rows})
-    n_claims = len({tuple(r["claims"]) for r in rows})
-    print(f"C 整条链路    ：答案 {n_ans}/{args.pipe_runs} 种，claim 集合 {n_claims}/{args.pipe_runs} 种，"
-          f"claim 数 {[len(r['claims']) for r in rows]}，"
-          f"faithfulness {[r['faith'] for r in rows]}")
-    if n_claims > 1:
-        print("   → 分母（claim 数）在变：faithfulness = 得分和 / claim 数，")
-        print("     同一份报告里两次运行的分数不可比，这不是校验器抖动。")
+    dens = [r["den"] for r in rows]
+    nums = [r["num"] for r in rows]
+    claim_sets = [{norm_claim(v["claim"]) for v in r["vs"]} for r in rows]
+    print()
+    print(f"C 整条链路    ：{len(pipe_questions)} 题 × {args.pipe_runs} 次 = {len(rows)} 次，"
+          f"答案 {n_ans} 种")
+    print(f"   分子(得分和) : {nums}")
+    print(f"   分母(claim数): {dens}          ← 分母是否在动：{'在动' if len(set(dens)) > 1 else '没动'}")
+    print(f"   faithfulness : {[r['faith'] for r in rows]}")
+
+    print()
+    print("D. 同一条 claim 跨运行的判定是否一致（判决实验）")
+    seen: dict[str, list[str]] = {}
+    display: dict[str, str] = {}
+    for r in rows:
+        for v in r["vs"]:
+            key = norm_claim(v["claim"])
+            seen.setdefault(key, []).append(v["verdict"])
+            display.setdefault(key, v["claim"][:64])
+    repeated = {k: v for k, v in seen.items() if len(v) > 1}
+    flipped = {k: v for k, v in repeated.items() if len(set(v)) > 1}
+
+    print(f"   跨运行重复出现的 claim : {len(repeated)} 条")
+    print(f"   其中判定发生翻转的     : {len(flipped)} 条")
+    for k, vs in flipped.items():
+        print(f"     ! {display[k]}  →  {vs}")
+    if repeated:
+        for k, vs in list(repeated.items())[:8]:
+            print(f"     · [{len(vs)}次] {display[k]} → {','.join(vs)}")
+
+    print()
+    non_one = [r["faith"] for r in rows if r["faith"] not in (1.0, None)]
+    print(f"   非 1.0 的分数 : {len(non_one)}/{len(rows)} 次 {non_one if non_one else ''}")
+
+    print()
+    if flipped:
+        print("   → 结论：同一 claim 在同一输入下判定会翻，这是校验器本身的抖动，不是分母问题。")
+    elif len(set(dens)) > 1:
+        print("   → 判定层稳定：A 段固定输入重跑，verdict 组合只有 1 种、原始返回也只有 1 种；")
+        print(f"     D 段 {len(repeated)} 条跨运行重复的 claim，翻转 {len(flipped)} 条。")
+        print(f"   → 分母在动：同一问题连跑，claim 数在 {min(dens)}~{max(dens)} 之间变化。")
+        print("     faithfulness = 得分和 / claim 数：两次运行比的不是同一批断言。")
+        if non_one:
+            print("     本轮就出现了这种情况，见上面的分子/分母。")
+        else:
+            print("     本轮每次断言都判了 supported，所以分数恒为 1.0，没有复现 0.333；")
+            print("     但只要有一次运行里有一条断言判 partial/unsupported，")
+            print("     就会出现 1/3=0.333、2/5=0.4 这种分数——分母每次不一样，")
+            print("     它和另一次的 2/2=1.0 不是同一批断言算出来的，两者不可比。")
+        print("     要对比两次校验，必须固定 (answer, chunks) 后重跑（即 A 段口径）。")
+    else:
+        print("   → 结论：分母未动、判定未翻，本轮没有出现抖动。")
+
+    # 补一条更强的对照：分母相同的两次运行，faith 是否相同
+    same = {}
+    for r in rows:
+        same.setdefault(r["den"], set()).add(r["faith"])
+    multi = {d: f for d, f in same.items() if len([r for r in rows if r["den"] == d]) > 1}
+    if multi:
+        print()
+        print("   同分母对照（分母相同则分数应相同）：")
+        for d, fs in multi.items():
+            cnt = sum(1 for r in rows if r["den"] == d)
+            print(f"     claim 数={d} 出现 {cnt} 次 → faithfulness {sorted(fs)}"
+                  f"{'（一致）' if len(fs) == 1 else '（不一致：分子在动）'}")
     return 0
 
 

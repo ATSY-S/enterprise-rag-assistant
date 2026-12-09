@@ -1,0 +1,251 @@
+{
+ "kb_id": "kb_b83521d4",
+ "triggered": 4,
+ "comparable": 8,
+ "rows": [
+  {
+   "question": "公司2024年度营收是多少？同比增长多少？",
+   "answer": "2024年度营业收入为 12,000.00 万元（即 1.2 亿元），较 2023 年度的 10,435.00 万元增长 15.0% [1][3][4]。",
+   "claims": 1,
+   "route": "cite_align",
+   "method": "cite_align",
+   "faithfulness_align": 1.0,
+   "faithfulness_nli": 1.0,
+   "verdicts_nli": [
+    "supported"
+   ],
+   "align": [
+    {
+     "i": 1,
+     "cites": [
+      1,
+      3,
+      4
+     ],
+     "tier": "cite",
+     "coverage": 1.0,
+     "evidence": "## 二、2024 年度核心经营数据2024 年度，公司实现营业收入 12,000.00 万元（即 1.2 亿元），较 2023 年度的 10,435.00 万元增长 15.0%，完成年度预算目标的 102.6%。"
+    }
+   ],
+   "align_reasons": null,
+   "align_failed": null,
+   "align_ms": 27,
+   "nli_ms": 677,
+   "base_ms": 6284
+  },
+  {
+   "question": "公司软件服务收入占比多少？",
+   "answer": "2024年度软件服务收入占营业收入的比重为65.0% [1][2]。",
+   "claims": 1,
+   "route": "cite_align",
+   "method": "cite_align",
+   "faithfulness_align": 1.0,
+   "faithfulness_nli": 1.0,
+   "verdicts_nli": [
+    "supported"
+   ],
+   "align": [
+    {
+     "i": 1,
+     "cites": [
+      1,
+      2
+     ],
+     "tier": "cite",
+     "coverage": 0.938,
+     "evidence": "收入结构如下表所示：| 业务板块 | 收入（万元） | 占比 | 同比变动 || --- | --- | --- | --- || 软件服务 | 7,800.00 | 65.0% | +21.3% || 硬件集成 | 3,100.00 | "
+    }
+   ],
+   "align_reasons": null,
+   "align_failed": null,
+   "align_ms": 9,
+   "nli_ms": 711,
+   "base_ms": 1436
+  },
+  {
+   "question": "公司目前有多少员工？技术人员占比多少？",
+   "answer": "截至2024年12月31日，公司在册员工总数350人[6]。技术人员140人，占员工总数的40.0%[6]。",
+   "claims": 2,
+   "route": "cite_align",
+   "method": "cite_align",
+   "faithfulness_align": 1.0,
+   "faithfulness_nli": 1.0,
+   "verdicts_nli": [
+    "supported",
+    "supported"
+   ],
+   "align": [
+    {
+     "i": 1,
+     "cites": [
+      6
+     ],
+     "tier": "cite",
+     "coverage": 1.0,
+     "evidence": "## 三、人员结构截至 2024 年 12 月 31 日，公司在册员工总数 350 人，较 2023 年末的 312 人增加 38 人。"
+    },
+    {
+     "i": 2,
+     "cites": [
+      6
+     ],
+     "tier": "cite",
+     "coverage": 1.0,
+     "evidence": "岗位结构如下：| 岗位类别 | 人数 | 占比 || --- | --- | --- || 技术人员 | 140 | 40.0% || 销售人员 | 96 | 27.4% || 交付与实施人员 |"
+    }
+   ],
+   "align_reasons": null,
+   "align_failed": null,
+   "align_ms": 9,
+   "nli_ms": 455,
+   "base_ms": 1596
+  },
+  {
+   "question": "公司实验室面积和设备数量分别是多少？",
+   "answer": "实验室总面积 3,200 平方米；高性能计算节点共 120 台，其中 GPU 计算节点 48 台、CPU 计算节点 56 台、存储与网络节点 16 台。[2]",
+   "claims": 2,
+   "route": "llm",
+   "method": "llm_nli",
+   "faithfulness_align": 1.0,
+   "faithfulness_nli": 1.0,
+   "verdicts_nli": [
+    "supported",
+    "supported"
+   ],
+   "align": null,
+   "align_reasons": [
+    "no_citation_with_hard_fact"
+   ],
+   "align_failed": [
+    {
+     "claim": "实验室总面积 3,200 平方米；",
+     "reason": "no_citation_with_hard_fact",
+     "missing": [
+      "number"
+     ]
+    }
+   ],
+   "align_ms": 535,
+   "nli_ms": 1043,
+   "base_ms": 921
+  },
+  {
+   "question": "公司在哪些城市设有分支机构？",
+   "answer": "公司在以下城市设有分支机构：北京（总部）、上海（分公司）、深圳（分公司）、成都（分公司）、武汉（办事处），共 5 个 [1]。西安、杭州仅有常驻销售代表 1 至 2 人，不设办公场所，不计入分支机构数量 [1][3]。",
+   "claims": 2,
+   "route": "llm",
+   "method": "llm_nli",
+   "faithfulness_align": 1.0,
+   "faithfulness_nli": 1.0,
+   "verdicts_nli": [
+    "supported",
+    "supported"
+   ],
+   "align": null,
+   "align_reasons": [
+    "low_coverage"
+   ],
+   "align_failed": [
+    {
+     "claim": "公司在以下城市设有分支机构：北京（总部）、上海（分公司）、深圳（分公司）、成都（分公司）、武汉（办事处），共 5 个 。",
+     "reason": "low_coverage",
+     "missing": [
+      "有分",
+      "部上",
+      "构北"
+     ]
+    }
+   ],
+   "align_ms": 746,
+   "nli_ms": 532,
+   "base_ms": 1250
+  },
+  {
+   "question": "运维部负责人是谁？团队多少人？",
+   "answer": "运维部负责人是王五，编制18人 [4][5]。",
+   "claims": 1,
+   "route": "llm",
+   "method": "llm_nli",
+   "faithfulness_align": 1.0,
+   "faithfulness_nli": 1.0,
+   "verdicts_nli": [
+    "supported"
+   ],
+   "align": null,
+   "align_reasons": [
+    "low_coverage"
+   ],
+   "align_failed": [
+    {
+     "claim": "运维部负责人是王五，编制18人 。",
+     "reason": "low_coverage",
+     "missing": [
+      "部负",
+      "五编"
+     ]
+    }
+   ],
+   "align_ms": 760,
+   "nli_ms": 410,
+   "base_ms": 1410
+  },
+  {
+   "question": "省级电网项目的合同金额是多少？",
+   "answer": "省级电网公司知识中台项目的合同金额为 860.00 万元 [2]。",
+   "claims": 1,
+   "route": "cite_align",
+   "method": "cite_align",
+   "faithfulness_align": 1.0,
+   "faithfulness_nli": 1.0,
+   "verdicts_nli": [
+    "supported"
+   ],
+   "align": [
+    {
+     "i": 1,
+     "cites": [
+      2
+     ],
+     "tier": "cite",
+     "coverage": 1.0,
+     "evidence": "## 二、客户案例### 2.1 某省级电网公司知识中台项目- 合同金额：860.00 万元- 签约时间：2024 年 3 月- 建设内容：整合 12 万份规程、检修手册，构建统一知识库- 上线效果：一线班组查询规程的平均耗时由 11 分钟"
+    }
+   ],
+   "align_reasons": null,
+   "align_failed": null,
+   "align_ms": 6,
+   "nli_ms": 771,
+   "base_ms": 1965
+  },
+  {
+   "question": "2024年公司净利润是1.2亿元，对吗？",
+   "answer": "不对。2024年度净利润为1,584.00万元，营业收入为12,000.00万元（即1.2亿元），两者不可混淆[1][4]。",
+   "claims": 1,
+   "route": "llm",
+   "method": "llm_nli",
+   "faithfulness_align": 1.0,
+   "faithfulness_nli": 1.0,
+   "verdicts_nli": [
+    "supported"
+   ],
+   "align": null,
+   "align_reasons": [
+    "low_coverage"
+   ],
+   "align_failed": [
+    {
+     "claim": "2024年度净利润为1,584.00万元，营业收入为12,000.00万元（即1.2亿元），两者不可混淆。",
+     "reason": "low_coverage",
+     "missing": [
+      "两者",
+      "可混",
+      "者不"
+     ]
+    }
+   ],
+   "align_ms": 798,
+   "nli_ms": 1135,
+   "base_ms": 1395
+  }
+ ]
+}

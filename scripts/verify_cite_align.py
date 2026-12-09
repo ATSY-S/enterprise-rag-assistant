@@ -165,6 +165,65 @@ def mechanism_selfcheck(rep: Report) -> None:
         f"{back['method']} llm_calls={calls['n']}",
     )
 
+    # ---- 实体级比对（ADR-054）----
+    #
+    # 这三条是「篡改探针」：真实语料上的答案都是对的，实体检查在它上面
+    # 一次都不会触发（本轮 9 题 0 次）——不主动注入错误，就不知道它有没有用。
+    # 长句是关键：把李四换成王五只错 2 个二元组（27 个里），覆盖率 0.926，
+    # 数字 25 / 5 也全是原文里的真数字，旧判据一定会放过。
+    long_chunks = [
+        {
+            "text": (
+                "研发部负责人为李四，编制 25 人，办公地点在北京总部 5 层。"
+                "运维部负责人为王五，编制 18 人，办公地点在北京总部 6 层。"
+            ),
+            "source": "组织架构.md",
+        }
+    ]
+    honest = "研发部负责人为李四，编制 25 人，办公地点在北京总部 5 层[1]。"
+    ok = asyncio.run(c.acheck(honest, long_chunks))
+    rep.check(
+        "机制自检：长句如实重述仍走引用对齐",
+        ok["method"] == "cite_align",
+        f"{ok['method']} reasons={ok['details'].get('align_reasons')}",
+    )
+
+    calls["n"] = 0
+    person = asyncio.run(
+        c.acheck("研发部负责人为赵敏，编制 25 人，办公地点在北京总部 5 层[1]。", long_chunks)
+    )
+    rep.check(
+        "机制自检：长句换人名必须走 LLM",
+        person["method"] == "llm_nli" and calls["n"] >= 1,
+        f"{person['method']} reasons={person['details'].get('align_reasons')} "
+        f"missing={[x.get('missing') for x in (person['details'].get('align_failed') or [])]}",
+    )
+
+    dept = asyncio.run(
+        c.acheck("测试部负责人为李四，编制 25 人，办公地点在北京总部 5 层[1]。", long_chunks)
+    )
+    rep.check(
+        "机制自检：长句换部门必须走 LLM",
+        dept["method"] == "llm_nli",
+        f"{dept['method']} reasons={dept['details'].get('align_reasons')}",
+    )
+
+    # 反过来证明「是实体比对挡住了它」：关掉之后同一条断言会被放过
+    no_entity = GroundingChecker(
+        llm_call=fake_llm,
+        use_llm=True,
+        cite_align_enabled=True,
+        entity_check_enabled=False,
+    )
+    leaked = asyncio.run(
+        no_entity.acheck("研发部负责人为赵敏，编制 25 人，办公地点在北京总部 5 层[1]。", long_chunks)
+    )
+    rep.check(
+        "机制自检：关掉实体比对后旧判据确实放过它",
+        leaked["method"] == "cite_align",
+        f"{leaked['method']}（这条就是 ADR-054 要补的洞）",
+    )
+
 
 def wiring_checks(
     client: httpx.Client,

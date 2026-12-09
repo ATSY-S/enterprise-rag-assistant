@@ -53,7 +53,13 @@ from __future__ import annotations
 import re
 from typing import Sequence
 
-from .claim_router import _DIRECTION, _grams, classify_claim, coverage
+from .claim_router import FUNC_CHARS, _DIRECTION, _grams, classify_claim, coverage
+from .entity_align import (
+    SLOT_MIN_SIM,
+    build_alias_map,
+    missing_entities,
+    slot_swaps,
+)
 
 # [1] / [12] / [1,3] / [1，3] 都认；[1-3] 这种区间写法不认（生成提示词没要求，也别猜）
 _CITE = re.compile(r"\[\s*(\d{1,2}(?:\s*[,，]\s*\d{1,2})*)\s*\]")
@@ -143,9 +149,8 @@ def _unbound_numbers(claim: str, span: str) -> list[str]:
 # 原文里根本没有，二元组覆盖率直接从 1.0 掉到 0.75，一条完全正确的断言被拦下。
 # 把这些字参与构成的二元组从分母里去掉，量的才是「内容是否对得上」。
 #
-# 刻意**不收**：不/未/无/非/没（否定词，收了会放过「抄丢否定」）、
-# 都/仅/只/最（方向与排他词，同上）、每/各（数量限定）。
-_FUNC_CHARS = set("的了着过是为把被将对与和及或而之其且以于由从就也还又更很共占按所等")
+# 表本身放在 claim_router（entity_align 也要用），这里只保留旧名给历史引用。
+_FUNC_CHARS = FUNC_CHARS
 
 
 def _content_grams(text: str) -> set[str]:
@@ -244,6 +249,8 @@ def align_claim(
     chunk_texts: Sequence[str],
     full_context: str,
     min_coverage: float = DEFAULT_MIN_COVERAGE,
+    entity_map: dict[str, list[str]] | None = None,
+    entity_check: bool = True,
 ) -> dict:
     """
     单条断言的对齐判定。
@@ -340,6 +347,39 @@ def align_claim(
                 "missing": unbound[:5],
             }
 
+    # ---------------- 实体级比对（ADR-054） ----------------
+    #
+    # 覆盖率对「长句换一个名字」不敏感：27 个二元组错 2 个仍是 0.926。
+    # 数字门槛也拦不住——那句话里的数字可能全是原文里的真数字。
+    # 这一段量的是另一件事：主语还是不是同一个。
+    if entity_check:
+        ent_gap = missing_entities(claim, span, entity_map)
+        if ent_gap:
+            return {
+                "ok": False,
+                "tier": None,
+                "reason": "entity_not_in_span",
+                "cites": valid,
+                "evidence": (best_sent or span)[:120],
+                "coverage": round(span_cov, 3),
+                "missing": ent_gap,
+            }
+        # 无后缀实体（人名、地名）靠差分：不要求「认出这是人名」，
+        # 只要求「这个位置在原文里是别的东西」。仅在最佳匹配句上做，
+        # 否则表格/列表被压成一句时的排版差异会全算成替换
+        if best_cov >= SLOT_MIN_SIM:
+            swaps = slot_swaps(claim, best_sent, full_span=span)
+            if swaps:
+                return {
+                    "ok": False,
+                    "tier": None,
+                    "reason": "entity_swap",
+                    "cites": valid,
+                    "evidence": best_sent[:120],
+                    "coverage": round(span_cov, 3),
+                    "missing": [f"{s['claim']}→{s['span']}" for s in swaps],
+                }
+
     gap = _direction_gap(claim, sents)
     if gap:
         return {
@@ -368,16 +408,27 @@ def route(
     chunk_texts: Sequence[str],
     full_context: str,
     min_coverage: float = DEFAULT_MIN_COVERAGE,
+    entity_map: dict[str, list[str]] | None = None,
+    entity_check: bool = True,
 ) -> dict:
     """
     决定整段答案能否走「引用对齐」，返回逐条明细供 details 落盘。
 
     route: "cite_align" | "llm"
     """
+    if entity_map is None and entity_check:
+        entity_map = build_alias_map()
+
     results: list[dict] = []
     for item in claims_with_cites:
         r = align_claim(
-            item["claim"], item.get("cites") or [], chunk_texts, full_context, min_coverage
+            item["claim"],
+            item.get("cites") or [],
+            chunk_texts,
+            full_context,
+            min_coverage,
+            entity_map=entity_map,
+            entity_check=entity_check,
         )
         r["claim"] = item["claim"]
         results.append(r)
