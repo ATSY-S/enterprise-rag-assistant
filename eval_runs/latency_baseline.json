@@ -1,0 +1,39 @@
+{
+  "base": "http://127.0.0.1:8099",
+  "runs": 5,
+  "questions": {
+    "公司2024年度营收是多少？同比增长多少？": {
+      "first_p50_ms": 885,
+      "first_p95_ms": 1155,
+      "total_p50_ms": 1693,
+      "total_p95_ms": 1753,
+      "ratio": 0.523,
+      "samples": 5,
+      "order_ok": true
+    },
+    "公司软件服务收入占比多少？": {
+      "first_p50_ms": 576,
+      "first_p95_ms": 1664,
+      "total_p50_ms": 1355,
+      "total_p95_ms": 2352,
+      "ratio": 0.425,
+      "samples": 5,
+      "order_ok": true
+    },
+    "公司目前有多少员工？技术人员占比多少？": {
+      "first_p50_ms": 610,
+      "first_p95_ms": 1060,
+      "total_p50_ms": 1512,
+      "total_p95_ms": 2032,
+      "ratio": 0.404,
+      "samples": 5,
+      "order_ok": true
+    }
+  },
+  "overall": {
+    "first_p50_ms": 638,
+    "total_p50_ms": 1531,
+    "ratio": 0.417,
+    "avg_faithfulness": 1.0
+  }
+}

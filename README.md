@@ -102,11 +102,18 @@ python scripts/verify_frontend.py               # 页面骨架与路由
 python scripts/verify_precision_ui.py           # 高精度模式开关
 python scripts/verify_high_precision.py         # 重排生效验证
 python scripts/probe_sse_timing.py              # SSE 逐字节到达时序
+python scripts/verify_latency.py --runs 5       # 首答 vs 完成耗时（P50/P95，会调 LLM）
+python scripts/verify_progressive.py            # 前端正文是否真的早于可信度出现
 ```
 
-这 10 个脚本多数通过 CDP 驱动真实浏览器，量 `getBoundingClientRect`
+这 12 个脚本多数通过 CDP 驱动真实浏览器，量 `getBoundingClientRect`
 而不是查类名 —— 类名断言只能证明"代码写了"，尺寸断言才能证明"用户看得对"。
 （`probe_sse_timing` 例外：它直接逐字节读 SSE 流，量的是到达时刻。）
+
+`verify_latency` 与 `verify_progressive` 是「答案先推」改造的回归门禁：
+前者量后端事件顺序与 P50/P95，后者用 40ms 粒度的 DOM 轮询证明**用户真的提前看到了字**。
+两者都要真调 LLM，所以不进 CI —— 让门禁依赖上游模型可用性，失败时就分不清
+是代码坏了还是网络抖了。
 
 `dev.ps1` 与 `dev.bat` 是同一份逻辑：`.ps1` 带 BOM、可被 PowerShell 正确解析；
 `.bat` 只是加了 `-ExecutionPolicy Bypass` 的包装（Windows 默认 Restricted，
