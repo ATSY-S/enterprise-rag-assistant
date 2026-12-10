@@ -30,7 +30,7 @@ from typing import Any, Awaitable, Callable, Sequence
 
 from .cite_align import DEFAULT_MIN_COVERAGE as CITE_MIN_COVERAGE
 from .cite_align import citations_of, route as route_citations, strip_citations
-from .claim_router import DEFAULT_MIN_COVERAGE, route as route_claims
+from .claim_router import DEFAULT_MIN_COVERAGE, FUNC_CHARS, route as route_claims
 
 logger = logging.getLogger(__name__)
 
@@ -52,6 +52,17 @@ REFUSAL_PATTERNS = [
     r"资料中未找到",
     r"没有(?:找到|检索到|搜到).*(?:相关|信息)",
     r"(?:暂不|尚不|不)支持.*(?:查询|回答|检索)",
+    # 光秃秃的拒答：「未找到。」「不知道。」「没有相关信息。」
+    #
+    # 必须锚定整句。放宽成「含未找到」会把「没有分支机构。」（0 个，是事实）
+    # 判成拒答——这两件事在文本上只差一个词，在语义上是相反的结论。
+    # 之所以要有这一条：短答案不再被「≤20 字」一刀切成拒答后（见 `_detect_refusal`），
+    # 这类光秃秃的拒答会变成一条断言送进 NLI，判 unsupported → faithfulness 记 0.0，
+    # 正好踩回 ADR-024 的坑（宁可拒答也不编的行为被指标当成最差答案）。
+    r"^(?:资料|文档|知识库|上下文)?(?:中|里)?[，,]?"
+    r"(?:未找到|没有找到|找不到|未提及|未涉及|未收录|未提供"
+    r"|(?:没有|无|暂无)(?:相关)?(?:信息|内容|资料|数据|记录)"
+    r"|不知道|不清楚|不详)\s*[。！？.!?，,；;]*$",
 ]
 
 # 不当作"事实性断言"的句子（过渡句、致谢、建议）
@@ -74,6 +85,74 @@ _CITATION = re.compile(r"\[\d{1,2}\]")
 _NUMBER = re.compile(r"\d+(?:\.\d+)?")
 _NON_FACT_COMPILED = [re.compile(p) for p in NON_FACT_PATTERNS]
 _REFUSAL_COMPILED = [re.compile(p) for p in REFUSAL_PATTERNS]
+
+# 短答案的「可核验内容」判据用（见 `_has_content`）。
+#
+# 客套/承接/免责用语：整段答案只剩这些字，说明它没回答任何问题。
+# 只用于短答案判定，不参与分句——长答案里的同类句子交给 NON_FACT_PATTERNS。
+#
+# 剥法按「句/小句」为界，不按词：只删「感谢」两个字，残留的「关注」「支持」
+# 会被算成 2 个实字，一句纯客套话就被当成「有内容」送进 NLI 判 0 分
+# （ADR-024 说的正是这个坑：不会答的行为被指标记成最差答案）。
+_PLEASANTRY_COMPILED = [
+    re.compile(p)
+    for p in (
+        r"好的",
+        r"收到",
+        r"客气",
+        r"如下",
+        r"是的",
+        r"对的",
+        r"没错",
+        r"没问题",
+        r"了解",
+        r"明白",
+        r"知道了",
+        r"稍等",
+        # 祝愿整句都是祝愿，剥到句末；但「祝您工作顺利，总经理是陈志远」里
+        # 逗号后面才是内容，所以只剥到逗号
+        r"祝[^，。！？]{0,16}",
+        # 句尾的祝愿小句（「…，生活愉快。」）。只收基本只出现在祝愿里的词：
+        # 「顺利」不收——「项目进展顺利。」是实打实的定性答案
+        r"[，,]?[^，。！？]{0,6}(?:愉快|顺遂|安康|开心|健康)[。！？]?$",
+        r"(?:感谢|谢谢|多谢)[^，。！？]{0,14}",
+        r"以上[^，。！？]{0,6}?参考",
+        r"(?:仅)?供(?:您|你)?参考",
+        r"如(?:有|需)[^，。！？]{0,12}",
+        r"请(?:随时)?(?:联系|告知|咨询)[^，。！？]{0,8}",
+    )
+]
+
+# 短答案里「只剩这些字 = 没回答」。在 FUNC_CHARS（二元组过滤用的功能字）之上
+# 补人称与语气：短答案里「您的」「我觉得」不承载任何事实。
+# 「好」放在这里而不是客套语表里：整段抹掉「好」，会把「运行良好」也削掉一半
+_FILLER_CHARS = set(FUNC_CHARS) | set("您你他她它我咱这那其此的了着过吗呢吧啊哦嗯呀么好")
+
+
+def _has_content(text: str) -> bool:
+    """
+    这段话里有没有可核验的事实内容。
+
+    判据只有两条，都不依赖分词（跟 claim_router 的理由一样：jieba 是可选依赖，
+    「要不要校验」不能因为环境不同而不同）：
+      1. 有数字 → 有内容。数字是最容易错、也最必须核验的东西；
+      2. 去掉客套语与功能字之后还剩 ≥2 个实字 → 有内容（「陈志远」「北京」）。
+    都没有 → 没回答（「好的」「谢谢」）。
+
+    用途：`_detect_refusal` 判「短答案是不是真拒答」，以及
+    `extract_claims_with_cites` 判「短答案该不该算一条断言」。
+    两处必须用同一把尺子，否则会出现「不判拒答、又抽不出断言」
+    ——那是把答案悄悄丢掉，比判错更糟。
+    """
+    t = strip_citations(re.sub(r"[*#>`_~|]", "", text or ""))
+    for pattern in _PLEASANTRY_COMPILED:
+        t = pattern.sub("", t)
+    t = re.sub(r"[^\w]+", "", t)  # 标点/空白/连接符
+    if not t:
+        return False
+    if _NUMBER.search(t):
+        return True
+    return sum(1 for ch in t if ch not in _FILLER_CHARS) >= 2
 
 
 class GroundingChecker:
@@ -395,6 +474,16 @@ class GroundingChecker:
         # 删掉就退化成「整段覆盖率」判定（ADR-051 的 0 触发那条路）
         text = re.sub(r"[*#>`]", "", answer or "")
 
+        # 「整段答案只有一句」时豁免下面的 8 字下限。
+        #
+        # 8 字下限是给长答案剔碎片的（「以上。」「供您参考。」），代价是多句答案里
+        # 短句被丢。但对短答案来说，这一句就是全部内容：判拒答那边刚放它进来
+        # （`_has_content`），这里再按 8 字丢掉，`acheck` 就落到
+        # NO_CLAIMS_EXTRACTED，faithfulness 记 None——等于「不判拒答、也不校验」，
+        # 答案被静默跳过，比判错更难看。两处用同一把尺子（`_has_content`）。
+        parts = [p for p in _SENT_SPLIT.split(text) if p.strip(" \t-—·")]
+        single_shot = len(parts) == 1
+
         items: list[dict] = []
         for raw in _SENT_SPLIT.split(text):
             sent = raw.strip(" \t-—·")
@@ -409,7 +498,9 @@ class GroundingChecker:
                     items[-1]["cites"] = list(dict.fromkeys(items[-1]["cites"] + cites))
                 continue
             if len(clean) < 8:
-                continue
+                if not (single_shot and _has_content(clean)):
+                    continue
+
             if any(p.match(clean) for p in _NON_FACT_COMPILED):
                 continue
             items.append({"claim": clean, "cites": cites})
@@ -598,7 +689,19 @@ class GroundingChecker:
                 return False, ""
             return True, f"匹配拒答模式: {pattern.pattern}"
 
-        if len(stripped) <= 20 and not _NUMBER.search(stripped):
+        # 短答案：只有「一句话里没有任何可核验内容」才算拒答。
+        #
+        # 旧判据是「≤20 字且无数字 → 拒答」，它把「陈志远。」「北京。」「12.4%」
+        # 这类一问一答的正确答案也判成拒答，代价有三层：
+        #   1. faithfulness 记 None（不适用）→ 答案根本没被校验；
+        #   2. 状态落 `refusal_exhausted` → 前端显示「知识库中未找到」，
+        #      而答案是对的（这条最伤，用户看到的结论是反的）；
+        #   3. 触发无意义的重检索，白烧一次生成。
+        # 而短答案恰恰是最容易出事实错误的形态——只换一个名字、一个数字，
+        # 长答案里占 1/6 的分母，短答案里就是 100%。它比长答案更需要过校验。
+        if len(stripped) <= 20:
+            if _has_content(stripped):
+                return False, ""
             return True, f"答案过短（{len(stripped)} 字）且无实质内容"
 
         return False, ""
