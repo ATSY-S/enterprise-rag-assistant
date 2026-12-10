@@ -24,6 +24,9 @@
 3. 断言里的每个数字都必须出现在被引用片段里，否则 `number_not_in_span`。
    串指标（「营收 500 亿」对「净利润 500 亿」）不靠这一条挡，靠二元组：
    「收5」这种相邻二元组只在数字真的跟在自己名词后面时才存在；
+4. 断言里的机构/部门名必须在片段里出现，且同一位置没被换成别的词，
+   否则 `entity_not_in_span` / `entity_swap`（见 `entity_align`，ADR-054）——
+   覆盖率对「长句里换一个名字」不敏感，27 个二元组错 2 个仍是 0.926；
 5. 那句话里的方向词不能是断言缺的（抄丢了否定），否则 `direction_asymmetry`。
 
 全部通过 → 这些断言判 supported，`method=cite_align`，一次 LLM 都不调。
@@ -127,19 +130,48 @@ def _unbound_numbers(claim: str, span: str) -> list[str]:
     反过来说，数字前面是「为 / 的 / 共」这类连接字时不做绑定检查——
     那是把表格口述成句子时正常会加的连接词（「合同金额为 860 万元」），
     拿它去要求原文一字不差，等于把正确的答案判成错的。
+
+    「原样相连」这一条在表格上会误伤：原文是
+    `### 2.3 某大型制造集团设备运维知识库` + `- 合同金额：215.00 万元`，
+    断言写成「知识库：215.00 万元」，抹平后是「识库21500」——
+    名词和数字在原文里被列名「合同金额」隔开，永远连不上，一条正确的断言被判
+    `number_not_in_span`，然后被打回 NLI（那条路上有 33% 的概率翻成 unsupported，
+    见 ADR-053 的复验）。所以加一档放宽：**数字前面 8 个字以内出现这个名词**也算绑定。
+    窗口不能放到整句——`净利润 500 亿元，营收 480 亿元` 里「营收」和 500 同句，
+    整句匹配等于放过串指标（实测把这条单测直接打红）。
     """
     c = _flat(claim)
     s = _flat(span)
+    sents = [_flat(x) for x in _sentences(span)]
     unbound: list[str] = []
     for m in re.finditer(r"\d+(?:\.\d+)?", c):
         num = m.group(0)
         prefix = c[max(0, m.start() - 2) : m.start()]
         if len(prefix) == 2 and not (set(prefix) & _FUNC_CHARS):
-            if prefix + num not in s:
-                unbound.append(prefix + num)
+            if prefix + num in s:
+                continue
+            if _noun_binds(sents, prefix, num):
+                continue
+            unbound.append(prefix + num)
         elif num not in s:
             unbound.append(num)
     return unbound
+
+
+def _noun_binds(sents: Sequence[str], noun: str, num: str, window: int = 8) -> bool:
+    """
+    数字前面 `window` 个字以内出现过这个名词 → 认为绑在同一指标上。
+
+    解决的是表格排版：`### 2.3 …知识库` 与 `- 合同金额：215.00 万元` 是两行，
+    抹平后名词和数字之间夹着列名「合同金额」，原样相连永远匹配不上。
+    """
+    for sent in sents:
+        start = sent.find(num)
+        while start != -1:
+            if noun in sent[max(0, start - window) : start]:
+                return True
+            start = sent.find(num, start + 1)
+    return False
 
 
 # 功能字：只承担语法连接，不承载「说的是哪件事」。

@@ -1,6 +1,6 @@
 {
  "kb_id": "kb_b83521d4",
- "triggered": 4,
+ "triggered": 6,
  "comparable": 8,
  "rows": [
   {
@@ -29,9 +29,9 @@
    ],
    "align_reasons": null,
    "align_failed": null,
-   "align_ms": 27,
-   "nli_ms": 677,
-   "base_ms": 6284
+   "align_ms": 29,
+   "nli_ms": 1436,
+   "base_ms": 7921
   },
   {
    "question": "公司软件服务收入占比多少？",
@@ -58,9 +58,9 @@
    ],
    "align_reasons": null,
    "align_failed": null,
-   "align_ms": 9,
-   "nli_ms": 711,
-   "base_ms": 1436
+   "align_ms": 11,
+   "nli_ms": 1765,
+   "base_ms": 2869
   },
   {
    "question": "公司目前有多少员工？技术人员占比多少？",
@@ -96,42 +96,80 @@
    ],
    "align_reasons": null,
    "align_failed": null,
-   "align_ms": 9,
-   "nli_ms": 455,
-   "base_ms": 1596
+   "align_ms": 10,
+   "nli_ms": 1455,
+   "base_ms": 3548
   },
   {
    "question": "公司实验室面积和设备数量分别是多少？",
-   "answer": "实验室总面积 3,200 平方米；高性能计算节点共 120 台，其中 GPU 计算节点 48 台、CPU 计算节点 56 台、存储与网络节点 16 台。[2]",
-   "claims": 2,
-   "route": "llm",
-   "method": "llm_nli",
+   "answer": "实验室总面积 3,200 平方米，高性能计算节点共 120 台（GPU 计算节点 48 台、CPU 计算节点 56 台、存储与网络节点 16 台）[2]。",
+   "claims": 1,
+   "route": "cite_align",
+   "method": "cite_align",
    "faithfulness_align": 1.0,
    "faithfulness_nli": 1.0,
    "verdicts_nli": [
-    "supported",
     "supported"
    ],
-   "align": null,
-   "align_reasons": [
-    "no_citation_with_hard_fact"
-   ],
-   "align_failed": [
+   "align": [
     {
-     "claim": "实验室总面积 3,200 平方米；",
-     "reason": "no_citation_with_hard_fact",
-     "missing": [
-      "number"
-     ]
+     "i": 1,
+     "cites": [
+      2
+     ],
+     "tier": "cite",
+     "coverage": 0.897,
+     "evidence": "实验室现有高性能计算节点 120 台，配置如下：| 设备类型 | 数量 | 主要用途 || --- | --- | --- || GPU 计算节点 | 48 台 | 模型训练、微调、推理压测 || CPU 计算节点 | 56 台 | 数据预"
     }
    ],
-   "align_ms": 535,
-   "nli_ms": 1043,
-   "base_ms": 921
+   "align_reasons": null,
+   "align_failed": null,
+   "align_ms": 12,
+   "nli_ms": 1292,
+   "base_ms": 2937
   },
   {
    "question": "公司在哪些城市设有分支机构？",
-   "answer": "公司在以下城市设有分支机构：北京（总部）、上海（分公司）、深圳（分公司）、成都（分公司）、武汉（办事处），共 5 个 [1]。西安、杭州仅有常驻销售代表 1 至 2 人，不设办公场所，不计入分支机构数量 [1][3]。",
+   "answer": "公司在国内共设有 5 个分支机构（含总部）：北京（总部）、上海（分公司）、深圳（分公司）、成都（分公司）、武汉（办事处）[1]。西安、杭州仅有常驻销售代表 1 至 2 人，不设办公场所，不计入分支机构数量[1][3]。",
+   "claims": 2,
+   "route": "cite_align",
+   "method": "cite_align",
+   "faithfulness_align": 1.0,
+   "faithfulness_nli": 1.0,
+   "verdicts_nli": [
+    "supported",
+    "supported"
+   ],
+   "align": [
+    {
+     "i": 1,
+     "cites": [
+      1
+     ],
+     "tier": "cite",
+     "coverage": 1.0,
+     "evidence": "总经理：陈志远分管研发副总经理：李四分管销售副总经理：赵敏分管交付副总经理：周涛财务负责人：孙丽## 二、总部与分支机构公司总部设在北京，截至 2024 年末，公司在全国共设有 5 个分支机构（含总部）：| 序号 | 城市 | 机构性质 |"
+    },
+    {
+     "i": 2,
+     "cites": [
+      1,
+      3
+     ],
+     "tier": "cite",
+     "coverage": 1.0,
+     "evidence": "西安、杭州仅有常驻销售代表 1 至 2 人，不设办公场所，不计入分支机构数量。"
+    }
+   ],
+   "align_reasons": null,
+   "align_failed": null,
+   "align_ms": 35,
+   "nli_ms": 1495,
+   "base_ms": 4628
+  },
+  {
+   "question": "运维部负责人是谁？团队多少人？",
+   "answer": "运维部负责人是王五 [4][5]。运维部编制 18 人 [4]，下设基础设施组（9 人）、SRE 组（6 人）、安全组（3 人） [3]。",
    "claims": 2,
    "route": "llm",
    "method": "llm_nli",
@@ -147,47 +185,16 @@
    ],
    "align_failed": [
     {
-     "claim": "公司在以下城市设有分支机构：北京（总部）、上海（分公司）、深圳（分公司）、成都（分公司）、武汉（办事处），共 5 个 。",
+     "claim": "运维部负责人是王五 。",
      "reason": "low_coverage",
      "missing": [
-      "有分",
-      "部上",
-      "构北"
+      "部负"
      ]
     }
    ],
-   "align_ms": 746,
-   "nli_ms": 532,
-   "base_ms": 1250
-  },
-  {
-   "question": "运维部负责人是谁？团队多少人？",
-   "answer": "运维部负责人是王五，编制18人 [4][5]。",
-   "claims": 1,
-   "route": "llm",
-   "method": "llm_nli",
-   "faithfulness_align": 1.0,
-   "faithfulness_nli": 1.0,
-   "verdicts_nli": [
-    "supported"
-   ],
-   "align": null,
-   "align_reasons": [
-    "low_coverage"
-   ],
-   "align_failed": [
-    {
-     "claim": "运维部负责人是王五，编制18人 。",
-     "reason": "low_coverage",
-     "missing": [
-      "部负",
-      "五编"
-     ]
-    }
-   ],
-   "align_ms": 760,
-   "nli_ms": 410,
-   "base_ms": 1410
+   "align_ms": 1603,
+   "nli_ms": 2166,
+   "base_ms": 3592
   },
   {
    "question": "省级电网项目的合同金额是多少？",
@@ -213,39 +220,48 @@
    ],
    "align_reasons": null,
    "align_failed": null,
-   "align_ms": 6,
-   "nli_ms": 771,
-   "base_ms": 1965
+   "align_ms": 8,
+   "nli_ms": 1896,
+   "base_ms": 3836
   },
   {
    "question": "2024年公司净利润是1.2亿元，对吗？",
-   "answer": "不对。2024年度净利润为1,584.00万元，营业收入为12,000.00万元（即1.2亿元），两者不可混淆[1][4]。",
-   "claims": 1,
+   "answer": "不对。2024年度净利润为 1,584.00 万元，净利率 13.2%；1.2 亿元（12,000.00 万元）是营业收入，两者不可混淆 [1][4]。",
+   "claims": 2,
    "route": "llm",
    "method": "llm_nli",
    "faithfulness_align": 1.0,
    "faithfulness_nli": 1.0,
    "verdicts_nli": [
+    "supported",
     "supported"
    ],
    "align": null,
    "align_reasons": [
-    "low_coverage"
+    "low_coverage",
+    "no_citation_with_hard_fact"
    ],
    "align_failed": [
     {
-     "claim": "2024年度净利润为1,584.00万元，营业收入为12,000.00万元（即1.2亿元），两者不可混淆。",
+     "claim": "2024年度净利润为 1,584.00 万元，净利率 13.2%；",
+     "reason": "no_citation_with_hard_fact",
+     "missing": [
+      "number"
+     ]
+    },
+    {
+     "claim": "1.2 亿元（12,000.00 万元）是营业收入，两者不可混淆 。",
      "reason": "low_coverage",
      "missing": [
       "两者",
-      "可混",
-      "者不"
+      "者不",
+      "不可"
      ]
     }
    ],
-   "align_ms": 798,
-   "nli_ms": 1135,
-   "base_ms": 1395
+   "align_ms": 1619,
+   "nli_ms": 1074,
+   "base_ms": 3017
   }
  ]
 }

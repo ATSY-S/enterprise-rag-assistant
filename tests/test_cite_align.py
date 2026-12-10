@@ -193,6 +193,24 @@ def test_changed_number_is_blocked_by_number_gate_not_coverage():
     assert r["reason"] in ("number_not_in_span", "low_coverage")
 
 
+def test_table_row_number_binding_passes():
+    """
+    表格排版：标题行与「合同金额」行是两行，名词和数字之间夹着列名。
+
+    抹平后「知识库215.00」永远连不起来，第一版判 `number_not_in_span`，
+    把一条正确答案打回 NLI（那条路 33% 会翻成 unsupported，见 ADR-053）。
+    """
+    span = (
+        "### 2.3 某大型制造集团设备运维知识库\n"
+        "- 合同金额：215.00 万元\n"
+        "- 签约时间：2023 年 11 月\n"
+    )
+    chunks = [CHUNKS[0], span]
+    r = align_claim("知识库：215.00 万元", [2], chunks, span)
+    assert r["ok"], r
+    assert r["tier"] == "cite"
+
+
 # ------------------------------------------------------------------ 与校验器集成
 
 
