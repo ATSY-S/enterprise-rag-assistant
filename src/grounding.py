@@ -94,7 +94,11 @@ class GroundingChecker:
         llm_call: LLMCall | None = None,
         use_llm: bool = True,
         max_claims: int = 12,
-        routing_enabled: bool = True,
+        # 默认与生产配置一致（VERIFY_ROUTING_ENABLED=false），**不能默认 True**：
+        # 分流命中时走 `_rule_verify`，那条路不经过引用对齐，也不经过实体比对
+        # （ADR-052 / ADR-054），等于静默把校验强度降一档。忘记传参时应该退回
+        # 最严格的 NLI，而不是悄悄走快校。
+        routing_enabled: bool = False,
         min_coverage: float = DEFAULT_MIN_COVERAGE,
         cite_align_enabled: bool = False,
         cite_min_coverage: float = CITE_MIN_COVERAGE,
@@ -245,9 +249,19 @@ class GroundingChecker:
         # ---- 分流 ----
         # 只有「开了开关 + LLM 可用 + 有上下文」时才谈得上选路。
         # 其余情况本来就走规则，没有可省的东西，不动。
+        #
+        # 还有一条硬约束：引用对齐已经判过「证据不成立」时，不许再用整段快校覆盖它。
+        # 否则同一份输入，cite_align 判 entity_swap（李四→赵敏）、分流判 fast、
+        # `_rule_verify` 按关键词重合判 supported —— 更强的尺子量出来的结论被更弱的推翻。
+        # 只放过 `no_citation_with_hard_fact`：那是「没标引用」，不是「证据不支持」，
+        # 而分流本来就是为无引用的定性答案设计的。
+        align_blocked = any(
+            r != "no_citation_with_hard_fact"
+            for r in (align_failed.get("align_reasons") or [])
+        )
         routing_on = self.routing_enabled if routing is None else bool(routing)
         decision = None
-        if routing_on and self.use_llm and context:
+        if routing_on and self.use_llm and context and not align_blocked:
             decision = route_claims(claims, context, min_coverage=self.min_coverage)
 
         if decision is not None and decision["route"] == "fast":
@@ -288,11 +302,18 @@ class GroundingChecker:
                 **align_failed,
             }
         else:
+            # 没走分流要说清楚是哪一种「没走」，否则线上只看得到「怎么每次都走 LLM」
+            if not self.use_llm:
+                route_reason = "routing_or_llm_off"
+            elif align_blocked:
+                route_reason = "cite_align_blocked"
+            elif not context:
+                route_reason = "no_context"
+            else:
+                route_reason = "routing_off"
             route_extra = {
                 "verification_route": "llm" if self.use_llm else "disabled",
-                "route_reason": (
-                    "no_context" if self.use_llm else "routing_or_llm_off"
-                ),
+                "route_reason": route_reason,
                 **align_failed,
             }
 

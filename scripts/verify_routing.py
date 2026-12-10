@@ -164,7 +164,7 @@ def mechanism_selfcheck(rep: Report) -> None:
             "source": "demo.md",
         }
     ]
-    checker = GroundingChecker(llm_call=fake_llm, use_llm=True)
+    checker = GroundingChecker(llm_call=fake_llm, use_llm=True, routing_enabled=True)
 
     plain = asyncio.run(
         checker.acheck("员工可申请远程办公，需部门负责人在系统中审批通过后执行。", chunk)

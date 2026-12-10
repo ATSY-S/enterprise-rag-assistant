@@ -9,6 +9,8 @@
 
 from __future__ import annotations
 
+import asyncio
+
 import pytest
 
 from src.claim_router import DEFAULT_MIN_COVERAGE, classify_claim, route
@@ -216,7 +218,8 @@ def _check(answer, checker):
 
 def test_checker_takes_fast_route_and_skips_llm():
     llm = Recorder()
-    c = GroundingChecker(llm_call=llm, use_llm=True)
+    # 分流默认已改为关（与生产配置一致），这里要测快校就必须显式打开
+    c = GroundingChecker(llm_call=llm, use_llm=True, routing_enabled=True)
     r = _check(ANSWER_PLAIN, c)
 
     assert r["method"] == "rule_fast"
@@ -230,7 +233,8 @@ def test_checker_goes_to_llm_when_answer_has_numbers():
     llm = Recorder(
         '{"verdicts":[{"i":1,"v":"supported","cite":1,"why":"原文一致"}]}'
     )
-    c = GroundingChecker(llm_call=llm, use_llm=True)
+    # 分流默认已改为关（与生产配置一致），这里要测快校就必须显式打开
+    c = GroundingChecker(llm_call=llm, use_llm=True, routing_enabled=True)
     r = _check(ANSWER_NUMERIC, c)
 
     assert r["method"] == "llm_nli"
@@ -252,7 +256,8 @@ def test_routing_switch_off_restores_old_behaviour():
 
 def test_llm_failure_after_routing_falls_back():
     llm = Recorder(raises=RuntimeError("upstream 502"))
-    c = GroundingChecker(llm_call=llm, use_llm=True)
+    # 分流默认已改为关（与生产配置一致），这里要测快校就必须显式打开
+    c = GroundingChecker(llm_call=llm, use_llm=True, routing_enabled=True)
     r = _check(ANSWER_NUMERIC, c)
 
     assert r["method"] == "rule_fallback"
@@ -264,3 +269,85 @@ def test_refusal_and_no_claim_paths_are_marked_skipped():
     c = GroundingChecker(llm_call=Recorder(), use_llm=True)
     refusal = _check("资料中未找到相关信息。", c)
     assert refusal["is_refusal"] and refusal["details"]["verification_route"] == "skipped"
+
+
+def test_config_matches_module_default():
+    """
+    配置默认值必须与模块默认值一致。
+
+    这一条是给「门禁测的和线上跑的不是一回事」立的桩：脚本直接调 route()
+    吃模块默认值，线上经 settings 装配吃配置默认值，两边曾经差 0.2
+    （0.8 vs 1.0），换到定性语料上就是两个触发率。
+    """
+    from src.claim_router import DEFAULT_MIN_COVERAGE
+    from src.config import Settings
+
+    assert (
+        Settings.model_fields["verify_router_min_coverage"].default == DEFAULT_MIN_COVERAGE
+    ), "config.verify_router_min_coverage 与 claim_router.DEFAULT_MIN_COVERAGE 不一致"
+
+
+def test_routing_is_off_by_default():
+    """
+    分流必须默认关。
+
+    命中分流走 `_rule_verify`，那条路只比数字与关键词重合，不跑引用对齐、
+    不跑实体比对（ADR-052 / ADR-054）。默认开等于让「忘了传参」变成
+    「静默降低校验强度」，方向必须是 fail-safe。
+    """
+    c = GroundingChecker(llm_call=lambda *a, **k: "", use_llm=True)
+
+    assert c.routing_enabled is False
+    # 生产配置也得是关的，否则这条测试只锁住了一半
+    from src.config import Settings
+
+    assert Settings.model_fields["verify_routing_enabled"].default is False
+
+
+def test_fast_route_blocked_when_align_found_evidence_problem():
+    """
+    引用对齐判过「证据不成立」时，分流不许再用更弱的尺子判 supported。
+
+    这是两条路径的交互缺陷：cite_align 判 entity_swap（赵敏→李四），
+    align_failed 只写进 details、不阻断分流，route 因为 cov=0.931≥0.8 判 fast，
+    `_rule_verify` 只看关键词重合，于是同一条错答案被判 1.0 且一次 LLM 都没调。
+    实测过：修复前 method=rule_fast / faith=1.0，修复后 llm_nli / unsupported。
+    """
+    ctx = (
+        "研发部负责人为李四，办公地点在北京总部，全面负责研发体系的日常管理与技术规划工作。"
+        "运维部负责人为王五，办公地点在成都分公司，负责基础设施与线上稳定性。"
+    )
+    claim = "研发部负责人为赵敏，办公地点在北京总部，全面负责研发体系的日常管理与技术规划工作。[1]"
+    llm = Recorder('{"verdicts":[{"claim":"x","verdict":"unsupported"}]}')
+    c = GroundingChecker(
+        llm_call=llm, use_llm=True, cite_align_enabled=True,
+        entity_check_enabled=True, routing_enabled=True, min_coverage=0.8,
+    )
+
+    r = asyncio.run(c.acheck(claim, [{"text": ctx}]))
+
+    assert r["method"] == "llm_nli", "分流吞掉了实体比对结论"
+    assert r["details"]["route_reason"] == "cite_align_blocked"
+    assert llm.calls == 1
+    assert r["verdicts"][0]["verdict"] == "unsupported"
+
+
+def test_fast_route_still_works_when_align_only_lacked_citation():
+    """
+    反过来：只是「没标引用」不该堵死分流。
+
+    那类断言分流本来就会因为带数字/方向词去 LLM，或者真的是纯定性重述；
+    拿它当阻断条件会让分流永不触发，等于开关形同虚设。
+    """
+    llm = Recorder()
+    c = GroundingChecker(
+        llm_call=llm, use_llm=True, cite_align_enabled=True,
+        entity_check_enabled=True, routing_enabled=True, min_coverage=0.8,
+    )
+
+    # 无引用、无硬事实、与原文逐字重合 → cite_align 走 context tier 就能过，
+    # 过不了时失败原因是 no_citation_with_hard_fact，不阻断分流
+    r = asyncio.run(c.acheck("员工可申请远程办公，需部门负责人在系统中审批。", CTX_CHUNK))
+
+    assert r["method"] in ("cite_align", "rule_fast"), r["method"]
+    assert r["details"].get("route_reason") != "cite_align_blocked"

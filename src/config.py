@@ -181,17 +181,24 @@ class Settings(BaseSettings):
         default=False,
         description=(
             "校验分流：整段答案不含数字/标识符/方向词时走规则快校，省掉一次 LLM 调用（~800ms）。"
-            "**默认关闭**——本项目的语料（年报/组织架构/产品）答案几乎都带数字，"
-            "实测 6 题 0 触发，开着只是多一条代码路径（ADR-051）。"
-            "定性描述为主的语料上打开才有收益"
+            "**默认关闭**，两个原因（ADR-051 / ADR-056）："
+            "（1）本语料答案几乎都带数字，实测 10 题 0 触发；"
+            "（2）`_rule_verify` 不经过引用对齐、也不经过实体比对，打开等于把校验强度降一档。"
+            "引用对齐判失败的断言已被阻断回 NLI，但 align 没跑时没有这层保护。"
         ),
     )
     verify_router_min_coverage: float = Field(
-        default=1.0, ge=0.0, le=1.0,
+        # 必须与 src/claim_router.py 的 DEFAULT_MIN_COVERAGE 一致
+        # （tests/test_claim_router.py::test_config_matches_module_default 锁住）。
+        # 曾经这里写 1.0、模块写 0.8：门禁脚本直接调 route() 用 0.8，
+        # 线上经 settings 装配用 1.0 —— 同一个功能两套口径，测的和跑的不是一回事。
+        # 1.0 还等于「逐字覆盖率必须满分才准走快校」，中文重述几乎不可能满足，
+        # 等于把这条路径配成永不触发。
+        default=0.8, ge=0.0, le=1.0,
         description=(
-            "规则快校的关键词覆盖率下限。1.0 表示「断言里每个实词都必须在原文出现」："
-            "删词式的重述（LLM 压缩原文）仍是 1.0，只有插入原文没有的词才会掉下来，"
-            "而插入正是编造的特征。调低可提速，代价见 src/claim_router.py"
+            "规则快校的关键词覆盖率下限（字符二元组）。实测正常重述 0.90~1.00、"
+            "被换掉一个人名 0.71，0.8 落在两者之间。调低会漏判短名词替换"
+            "（这类漏判由实体比对兜底，见 ADR-054），调高会让中文重述全部回 NLI"
         ),
     )
     verify_cite_align_enabled: bool = Field(

@@ -69,7 +69,7 @@
 
 | job | 检查 |
 |---|---|
-| `backend` | `pytest tests/` —— 124 个单测（重依赖全 mock） |
+| `backend` | `pytest tests/` —— 133 个单测（重依赖全 mock） |
 | `frontend` | `npm test`（52 个纯函数单测）→ `npm ci && npm run build`（build 内含 `vue-tsc` 类型检查） |
 | `e2e` | 用 `seed_kb_data/` 起真实服务 → `verify_deploy`（部署形态 11 项）+ `verify_tokens`（度量与空态，无头 Chrome 提供 CDP） |
 | `dockerfile` | `verify_dockerfile` —— 镜像构建上下文离线审计（COPY 源/忽略规则/ENV 键/git+ 依赖） |
@@ -92,7 +92,7 @@ clone 后无需任何 LLM 调用即可拉起一个有内容的库；`kb_data/` �
 ./dev.bat logs               # loguru 日志末 40 行
 ./dev.bat stop               # pid 文件 + 端口兜底两路清理
 
-python -m pytest tests/ -q                      # 124 个单测
+python -m pytest tests/ -q                      # 133 个单测
 python scripts/verify_deploy.py                 # 部署形态 11 项（不需要 LLM）
 python scripts/verify_stream.py                 # SSE 协议与断连
 python scripts/verify_thought_chain.py          # 思考链耗时
@@ -247,7 +247,7 @@ python scripts/compare_rerank.py              # 重排开关：纯 RRF vs RRF+Cr
 #   重排需先把权重放到 models/bge-reranker-base/（1.1GB），否则脚本会明确报错退出
 
 # 6. 回归测试
-python -m pytest tests -q          # 124 个单测
+python -m pytest tests -q          # 133 个单测
 python tests/test_rag_pipeline.py  # 53 条脚本式断言
 python tests/test_kb_metadata.py   # 6 条元数据计数断言
 

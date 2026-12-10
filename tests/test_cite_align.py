@@ -290,3 +290,76 @@ def test_route_reports_failed_claims():
     d = route(items, CHUNKS, CONTEXT)
     assert d["route"] == "llm"
     assert d["failed"] and d["failed"][0]["reason"]
+
+
+# ---------------------------------------------------------------- 无引用分支的实体检查
+
+_ENT_CTX = (
+    "研发部负责人为李四，办公地点在北京总部，全面负责研发体系的日常管理与技术规划工作。"
+    "运维部负责人为王五，办公地点在成都分公司，负责基础设施与线上稳定性。"
+)
+
+
+def test_no_citation_still_checks_entities():
+    """
+    无引用的定性答案也要查主语。
+
+    覆盖率对「长句换一个名字」不敏感：28 个二元组错 2 个仍是 0.93，
+    单靠 low_coverage 这条判据，「李四→赵敏」会被判成 supported。
+    """
+    r = align_claim(
+        "研发部负责人为赵敏，办公地点在北京总部，全面负责研发体系的日常管理与技术规划工作。",
+        [], [_ENT_CTX], _ENT_CTX,
+    )
+
+    assert not r["ok"]
+    assert r["reason"] == "entity_swap"
+    assert "赵敏→李四" in r["missing"]
+
+
+def test_no_citation_city_swap_is_entity_not_in_span():
+    r = align_claim(
+        "研发部负责人为李四，办公地点在上海总部，全面负责研发体系的日常管理与技术规划工作。",
+        [], [_ENT_CTX], _ENT_CTX,
+    )
+
+    assert not r["ok"]
+    assert r["reason"] == "entity_not_in_span"
+
+
+def test_no_citation_rewrite_is_not_punished():
+    """换说法、调语序不是换事实，这类必须放行，否则误报会把命中率打到 0。"""
+    r = align_claim(
+        "研发部由李四负责，办公地点在北京总部，负责研发体系管理与技术规划。",
+        [], [_ENT_CTX], _ENT_CTX,
+    )
+
+    assert r["ok"] is True, r
+
+
+# ---------------------------------------------------------------- 块头污染
+
+def test_block_header_does_not_become_negation():
+    """
+    `format_context` 拼的 `[n] 来源：未知来源` 里的「未」不是否定词。
+
+    切段按逗号走，会把「未知来源\\n员工可申请…」并成一段，方向检测读到「未」
+    就判 direction_asymmetry，一条完全正确的断言被白白打回 NLI。
+    """
+    ctx = "[1] 来源：未知来源\n" + CHUNKS[0]
+    r = align_claim("员工可申请远程办公，需部门负责人在系统中审批。", [1], CHUNKS, ctx)
+
+    assert r["ok"] is True, r
+
+
+def test_strip_block_headers_removes_index_and_source():
+    from src.cite_align import strip_block_headers
+
+    got = strip_block_headers(
+        "[1] 来源：2024年报.md\n公司营业收入 12 亿元。\n[2] 来源：未知来源\n员工 350 人。"
+    )
+
+    assert "来源" not in got
+    assert "2024年报.md" not in got
+    assert "公司营业收入 12 亿元。" in got
+    assert "员工 350 人。" in got

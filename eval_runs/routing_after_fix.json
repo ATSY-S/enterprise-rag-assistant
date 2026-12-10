@@ -1,0 +1,88 @@
+{
+  "kb_id": "kb_b83521d4",
+  "fast_cases": 0,
+  "comparable": 4,
+  "wall_off_ms": 11883,
+  "wall_on_ms": 15170,
+  "rows": [
+    {
+      "question": "公司的产品体系包含哪几条产品线？",
+      "route": "llm",
+      "method": "llm_nli",
+      "off_method": "llm_nli",
+      "faithfulness_on": 1.0,
+      "faithfulness_off": 1.0,
+      "status_on": "ok",
+      "status_off": "ok",
+      "wall_on_ms": 2839,
+      "wall_off_ms": 2036,
+      "cached": false
+    },
+    {
+      "question": "客户案例主要覆盖哪些行业？",
+      "route": "llm",
+      "method": "llm_nli",
+      "off_method": "llm_nli",
+      "faithfulness_on": 0.75,
+      "faithfulness_off": 0.75,
+      "status_on": "ok",
+      "status_off": "ok",
+      "wall_on_ms": 1628,
+      "wall_off_ms": 2852,
+      "cached": false
+    },
+    {
+      "question": "研发部和运维部的汇报关系分别是怎样的？",
+      "route": "cite_align",
+      "method": "cite_align",
+      "off_method": "cite_align",
+      "faithfulness_on": 1.0,
+      "faithfulness_off": 1.0,
+      "status_on": "ok",
+      "status_off": "ok",
+      "wall_on_ms": 1219,
+      "wall_off_ms": 818,
+      "cached": false
+    },
+    {
+      "question": "成都研发分中心的定位是什么？",
+      "route": "llm",
+      "method": "llm_nli",
+      "off_method": "llm_nli",
+      "faithfulness_on": 1.0,
+      "faithfulness_off": 1.0,
+      "status_on": "ok",
+      "status_off": "ok",
+      "wall_on_ms": 2409,
+      "wall_off_ms": 1597,
+      "cached": false
+    },
+    {
+      "question": "公司2024年度营收是多少？同比增长多少？",
+      "route": "cite_align",
+      "method": "cite_align",
+      "off_method": "cite_align",
+      "faithfulness_on": 1.0,
+      "faithfulness_off": 1.0,
+      "status_on": "ok",
+      "status_off": "ok",
+      "wall_on_ms": 611,
+      "wall_off_ms": 835,
+      "cached": false
+    },
+    {
+      "question": "西安和杭州设有办公场所吗？",
+      "route": "llm",
+      "method": "llm_nli",
+      "off_method": "llm_nli",
+      "faithfulness_on": 1.0,
+      "faithfulness_off": 0.333,
+      "status_on": "ok",
+      "status_off": "low_confidence",
+      "wall_on_ms": 8294,
+      "wall_off_ms": 5398,
+      "cached": false
+    }
+  ],
+  "failed": []
+}

@@ -207,6 +207,23 @@ _SEG_SPLIT = re.compile(r"[、，,：:；;，]")
 # 一条完全对齐的压缩式答案会被判不合格
 _SEG_MIN_GRAMS = 1
 
+# `format_context` 给每个片段拼的块头：`[1] 来源：xxx`
+_BLOCK_HEADER = re.compile(r"^[ \t]*\[\d+\][ \t]*来源[:：][^\n]*$", re.M)
+
+
+def strip_block_headers(text: str) -> str:
+    """
+    去掉块头，只留原文。
+
+    块头是给 LLM 看的排版，不属于证据。留着有两个害处：
+    1. 缺 source 时拼出「未知来源」，`_SEG_SPLIT` 按逗号切段后会把
+       「未知来源\\n研发部负责人为李四」并成一段，其中的「未」被方向检测
+       当成否定词 → 正确断言判 `direction_asymmetry` → 白回 NLI；
+    2. 来源文件名（`2024年报.md`）会混进覆盖率比对的分母之外，
+       让「证据 span」在报告里显示成文件名而不是原文。
+    """
+    return _BLOCK_HEADER.sub("", text or "")
+
 
 def _covered(claim: str, span: str, min_coverage: float) -> tuple[bool, float, list[str]]:
     """
@@ -275,6 +292,40 @@ def _direction_gap(claim: str, sents: Sequence[str]) -> str | None:
     return "".join(sorted(merged))
 
 
+def _entity_fail(
+    claim: str,
+    span: str,
+    best_sent: str,
+    best_cov: float,
+    entity_map: dict[str, list[str]] | None,
+) -> dict | None:
+    """
+    实体级比对（ADR-054）：覆盖率量的是「是不是同一件事」，这里量「主语是不是同一个」。
+
+    有引用（span = 被引片段）和无引用（span = 整个上下文）两条路共用。
+    通过返回 None，不通过返回 {reason, missing, evidence}。
+    """
+    ent_gap = missing_entities(claim, span, entity_map)
+    if ent_gap:
+        return {
+            "reason": "entity_not_in_span",
+            "missing": ent_gap,
+            "evidence": best_sent or span,
+        }
+    # 无后缀实体（人名、地名）靠差分：不要求「认出这是人名」，
+    # 只要求「这个位置在原文里是别的东西」。仅在最佳匹配句上做，
+    # 否则表格/列表被压成一句时的排版差异会全算成替换
+    if best_cov >= SLOT_MIN_SIM:
+        swaps = slot_swaps(claim, best_sent, full_span=span)
+        if swaps:
+            return {
+                "reason": "entity_swap",
+                "missing": [f"{s['claim']}→{s['span']}" for s in swaps],
+                "evidence": best_sent,
+            }
+    return None
+
+
 def align_claim(
     claim: str,
     cites: Sequence[int],
@@ -290,6 +341,12 @@ def align_claim(
     返回 {ok, tier, reason, cites, evidence, coverage, missing}
       tier: "cite"（有引用）| "context"（无引用但纯定性）| None（不通过）
     """
+    # 剥掉 `[n] 来源：xxx` 块头。那是 format_context 给 LLM 看的排版，不是原文；
+    # 缺 source 时它会拼出「未知来源」，而这里的切段按逗号走，会把
+    # 「未知来源\n研发部负责人为李四」并成一段，于是「未」被当成否定词
+    # → 正确断言判 direction_asymmetry → 白回 NLI（命中率就是这么被压低的）。
+    full_context = strip_block_headers(full_context)
+
     valid = [c for c in cites if 1 <= c <= len(chunk_texts)]
 
     if not valid:
@@ -316,7 +373,8 @@ def align_claim(
                 "coverage": round(cov, 3),
                 "missing": missing,
             }
-        gap = _direction_gap(claim, _sentences(full_context))
+        sents_ctx = _sentences(full_context)
+        gap = _direction_gap(claim, sents_ctx)
         if gap:
             return {
                 "ok": False,
@@ -327,6 +385,26 @@ def align_claim(
                 "coverage": round(cov, 3),
                 "missing": [],
             }
+        # 无引用不等于不用查主语。覆盖率对「长句换一个名字」不敏感
+        # （27 个二元组错 2 个仍是 0.93），实体检查必须两条路都跑，
+        # 否则「李四→赵敏」在没标引用的定性答案上照样被放过。
+        if entity_check:
+            best_cov, best_sent = 0.0, ""
+            for sent in sents_ctx:
+                c2 = _cov(claim, sent)
+                if c2 > best_cov:
+                    best_cov, best_sent = c2, sent
+            ent = _entity_fail(claim, full_context, best_sent, best_cov, entity_map)
+            if ent:
+                return {
+                    "ok": False,
+                    "tier": None,
+                    "reason": ent["reason"],
+                    "cites": [],
+                    "evidence": ent["evidence"][:120],
+                    "coverage": round(cov, 3),
+                    "missing": ent["missing"],
+                }
         return {
             "ok": True,
             "tier": "context",
@@ -385,32 +463,17 @@ def align_claim(
     # 数字门槛也拦不住——那句话里的数字可能全是原文里的真数字。
     # 这一段量的是另一件事：主语还是不是同一个。
     if entity_check:
-        ent_gap = missing_entities(claim, span, entity_map)
-        if ent_gap:
+        ent = _entity_fail(claim, span, best_sent, best_cov, entity_map)
+        if ent:
             return {
                 "ok": False,
                 "tier": None,
-                "reason": "entity_not_in_span",
+                "reason": ent["reason"],
                 "cites": valid,
-                "evidence": (best_sent or span)[:120],
+                "evidence": ent["evidence"][:120],
                 "coverage": round(span_cov, 3),
-                "missing": ent_gap,
+                "missing": ent["missing"],
             }
-        # 无后缀实体（人名、地名）靠差分：不要求「认出这是人名」，
-        # 只要求「这个位置在原文里是别的东西」。仅在最佳匹配句上做，
-        # 否则表格/列表被压成一句时的排版差异会全算成替换
-        if best_cov >= SLOT_MIN_SIM:
-            swaps = slot_swaps(claim, best_sent, full_span=span)
-            if swaps:
-                return {
-                    "ok": False,
-                    "tier": None,
-                    "reason": "entity_swap",
-                    "cites": valid,
-                    "evidence": best_sent[:120],
-                    "coverage": round(span_cov, 3),
-                    "missing": [f"{s['claim']}→{s['span']}" for s in swaps],
-                }
 
     gap = _direction_gap(claim, sents)
     if gap:
