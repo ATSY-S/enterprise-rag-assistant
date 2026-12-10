@@ -69,7 +69,7 @@
 
 | job | 检查 |
 |---|---|
-| `backend` | `pytest tests/` —— 85 个单测（重依赖全 mock） |
+| `backend` | `pytest tests/` —— 124 个单测（重依赖全 mock） |
 | `frontend` | `npm test`（52 个纯函数单测）→ `npm ci && npm run build`（build 内含 `vue-tsc` 类型检查） |
 | `e2e` | 用 `seed_kb_data/` 起真实服务 → `verify_deploy`（部署形态 11 项）+ `verify_tokens`（度量与空态，无头 Chrome 提供 CDP） |
 | `dockerfile` | `verify_dockerfile` —— 镜像构建上下文离线审计（COPY 源/忽略规则/ENV 键/git+ 依赖） |
@@ -92,7 +92,7 @@ clone 后无需任何 LLM 调用即可拉起一个有内容的库；`kb_data/` �
 ./dev.bat logs               # loguru 日志末 40 行
 ./dev.bat stop               # pid 文件 + 端口兜底两路清理
 
-python -m pytest tests/ -q                      # 85 个单测
+python -m pytest tests/ -q                      # 124 个单测
 python scripts/verify_deploy.py                 # 部署形态 11 项（不需要 LLM）
 python scripts/verify_stream.py                 # SSE 协议与断连
 python scripts/verify_thought_chain.py          # 思考链耗时
@@ -235,8 +235,11 @@ python scripts/verify_precision_ui.py  # 高精度开关：预热提示 / 已重
 python scripts/verify_high_precision.py
 #   8 项检查：不开不重排、开了真重排、耗时被记录、两次排序确实不同、模型只加载一次
 
-# 4. 真实端到端评测（真调 LLM：建图 → 检索 → 生成 → NLI 校验，含 5 道陷阱题）
+# 4. 真实端到端评测（真调 LLM：建图 → 检索 → 生成 → 校验，含 5 道陷阱题）
 python scripts/run_real_eval.py
+#   每题默认跑 3 次取中位数，并固定输入重复校验 3 次量「校验器翻转率」；
+#   跑一次出的分不可复现（分母 2~6 在动 + NLI 自身会翻，见 ADR-053/055）。
+#   赶时间用 --repeat 1 --verify-repeat 1，报告会显示极差 0 但 n=1，一眼看出不可复现。
 
 # 5. 检索层 A/B（纯检索，不花钱）
 python scripts/compare_embeddings.py          # 向量模型：MiniLM vs bge-small-zh
@@ -244,7 +247,7 @@ python scripts/compare_rerank.py              # 重排开关：纯 RRF vs RRF+Cr
 #   重排需先把权重放到 models/bge-reranker-base/（1.1GB），否则脚本会明确报错退出
 
 # 6. 回归测试
-python -m pytest tests -q          # 17 个 pytest 用例
+python -m pytest tests -q          # 124 个单测
 python tests/test_rag_pipeline.py  # 53 条脚本式断言
 python tests/test_kb_metadata.py   # 6 条元数据计数断言
 

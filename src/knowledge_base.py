@@ -23,6 +23,71 @@ from .answer_cache import AnswerCache, kb_fingerprint
 
 
 # ============================================================================
+# 查询管道装配（唯一入口）
+# ============================================================================
+
+def build_pipeline(
+    engine: RAGEngine,
+    settings: Any,
+    *,
+    llm_call: Any = None,
+    cache: Any = None,
+    kb_id: str | None = None,
+    fingerprint_fn: Any = None,
+):
+    """
+    按**生产口径**组装一条查询管道。
+
+    为什么要有这个函数：评测脚本此前自己 new 了一遍 retriever/generator/checker，
+    于是新增的校验开关（分流、引用对齐、实体比对）配在 settings 里却进不了评测——
+    评测量的是三版之前的策略，报告却写着"当前系统"。装配只留一处，
+    加开关就自动同时生效于线上和评测。
+
+    llm_call 可替换（评测要计数），其余参数一律从 settings 取。
+    """
+    from .entity_align import DEFAULT_ALIAS_GROUPS, build_alias_map, load_alias_file
+    from .generation import AnswerGenerator
+    from .grounding import GroundingChecker
+    from .pipeline import VerifiedQueryPipeline
+    from .rag.hybrid import HybridRetriever
+
+    llm = llm_call or engine.acall_llm
+
+    # 别名表是业务知识：内置的只覆盖样例语料，换语料用 ENTITY_ALIAS_FILE 覆盖。
+    # 别名只做放宽（任一写法出现即算命中），所以配置写错也不会把正确断言判死
+    alias_groups = list(DEFAULT_ALIAS_GROUPS) + load_alias_file(
+        getattr(settings, "verify_entity_alias_file", "") or ""
+    )
+
+    retriever = HybridRetriever(engine, engine.bm25, settings=settings)
+    generator = AnswerGenerator(llm, max_context_chars=6000)
+    checker = GroundingChecker(
+        threshold=settings.grounding_threshold,
+        llm_call=llm,
+        use_llm=settings.grounding_use_llm,
+        max_claims=settings.grounding_max_claims,
+        routing_enabled=settings.verify_routing_enabled,
+        min_coverage=settings.verify_router_min_coverage,
+        cite_align_enabled=settings.verify_cite_align_enabled,
+        cite_min_coverage=settings.verify_cite_align_min_coverage,
+        entity_check_enabled=settings.verify_entity_align_enabled,
+        entity_map=build_alias_map(alias_groups),
+    )
+    return VerifiedQueryPipeline(
+        retriever=retriever,
+        generator=generator,
+        checker=checker,
+        llm_call=llm,
+        settings=settings,
+        cache=cache,
+        kb_id=kb_id,
+        # 传函数而不是传值：指纹必须在**每次查询时**现取，
+        # 建管道时取一次的话，之后传了文档也还是老指纹，缓存永远不会失效。
+        fingerprint_fn=fingerprint_fn,
+    )
+
+
+# ============================================================================
 # 知识库元数据管理
 # ============================================================================
 
@@ -431,44 +496,13 @@ class KnowledgeBaseManager:
             return cached
 
         from .config import get_settings
-        from .entity_align import DEFAULT_ALIAS_GROUPS, build_alias_map, load_alias_file
-        from .generation import AnswerGenerator
-        from .grounding import GroundingChecker
-        from .pipeline import VerifiedQueryPipeline
-        from .rag.hybrid import HybridRetriever
 
         settings = get_settings()
-
-        # 别名表是业务知识：内置的只覆盖样例语料，换语料用 ENTITY_ALIAS_FILE 覆盖。
-        # 别名只做放宽（任一写法出现即算命中），所以配置写错也不会把正确断言判死
-        alias_groups = list(DEFAULT_ALIAS_GROUPS) + load_alias_file(
-            settings.verify_entity_alias_file
-        )
-
-        retriever = HybridRetriever(engine, engine.bm25, settings=settings)
-        generator = AnswerGenerator(engine.acall_llm, max_context_chars=6000)
-        checker = GroundingChecker(
-            threshold=settings.grounding_threshold,
-            llm_call=engine.acall_llm,
-            use_llm=settings.grounding_use_llm,
-            max_claims=settings.grounding_max_claims,
-            routing_enabled=settings.verify_routing_enabled,
-            min_coverage=settings.verify_router_min_coverage,
-            cite_align_enabled=settings.verify_cite_align_enabled,
-            cite_min_coverage=settings.verify_cite_align_min_coverage,
-            entity_check_enabled=settings.verify_entity_align_enabled,
-            entity_map=build_alias_map(alias_groups),
-        )
-        pipeline = VerifiedQueryPipeline(
-            retriever=retriever,
-            generator=generator,
-            checker=checker,
-            llm_call=engine.acall_llm,
-            settings=settings,
+        pipeline = build_pipeline(
+            engine,
+            settings,
             cache=self._answer_cache if self._answer_cache_enabled else None,
             kb_id=kb_id,
-            # 传函数而不是传值：指纹必须在**每次查询时**现取，
-            # 建管道时取一次的话，之后传了文档也还是老指纹，缓存永远不会失效。
             fingerprint_fn=lambda: self.cache_fingerprint(kb_id),
         )
 

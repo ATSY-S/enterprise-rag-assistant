@@ -6,9 +6,14 @@
     → 混合检索（图 + BM25 → RRF）→ 生成（固定上下文）→ NLI 校验 → 不通过则重检索
 
 用法：
-    python scripts/run_real_eval.py           # 默认新建知识库
+    python scripts/run_real_eval.py           # 默认新建知识库，每题跑 3 次
     python scripts/run_real_eval.py --keep    # 复用已有知识库（kb_real_eval）
     python scripts/run_real_eval.py --rerank  # 打开重排做对比
+    python scripts/run_real_eval.py --repeat 1 --verify-repeat 1   # 快跑（分数不可复现）
+
+为什么默认重复 3 次：faithfulness = 得分和 / claim 数，生成 temperature=0.2 让分母在
+2~6 之间摆；NLI 在固定输入下也会翻（ADR-053 实测 33%）。跑一次出的分不可复现，
+报告里必须同时给「中位数」和「极差」，以及校验器自己的翻转率（ADR-055）。
 
 输出：
     eval_runs/<时间戳>/report.json   结构化结果
@@ -40,11 +45,8 @@ except Exception:
 os.environ.setdefault("APP_ENV", "local")
 
 from src.config import get_settings                      # noqa: E402
-from src.generation import AnswerGenerator               # noqa: E402
-from src.grounding import GroundingChecker               # noqa: E402
-from src.knowledge_base import KnowledgeBaseManager      # noqa: E402
-from src.pipeline import VerifiedQueryPipeline           # noqa: E402
-from src.rag.hybrid import HybridRetriever               # noqa: E402
+from src.eval_stability import summarize_scores, verdict_stability  # noqa: E402
+from src.knowledge_base import KnowledgeBaseManager, build_pipeline  # noqa: E402
 
 KB_NAME = "real-eval-星辰科技"
 KB_DATA = ROOT / "kb_data"
@@ -152,8 +154,8 @@ def probe_coverage(probes, texts) -> dict:
     return {"total": len(probes), "hit": hits, "ratio": hits / len(probes), "detail": detail}
 
 
-def build_pipeline(engine, settings, counter: dict):
-    """按生产路径组装管道，但把 LLM 包一层计数"""
+def build_counting_llm(engine, counter: dict):
+    """把 LLM 包一层计数；装配交给 build_pipeline，评测与线上走同一套开关。"""
 
     async def counting_llm(messages, temperature=0.2, max_tokens=1024, **kw):
         t0 = time.perf_counter()
@@ -171,19 +173,7 @@ def build_pipeline(engine, settings, counter: dict):
         finally:
             counter["llm_ms"] += int((time.perf_counter() - t0) * 1000)
 
-    retriever = HybridRetriever(engine, engine.bm25, settings=settings)
-    generator = AnswerGenerator(counting_llm, max_context_chars=6000)
-    checker = GroundingChecker(
-        threshold=settings.grounding_threshold,
-        llm_call=counting_llm,
-        use_llm=settings.grounding_use_llm,
-        max_claims=settings.grounding_max_claims,
-    )
-    pipeline = VerifiedQueryPipeline(
-        retriever=retriever, generator=generator, checker=checker,
-        llm_call=counting_llm, settings=settings,
-    )
-    return pipeline, retriever
+    return counting_llm
 
 
 # ---------------------------------------------------------------------------
@@ -194,7 +184,13 @@ def main() -> int:
     ap.add_argument("--keep", action="store_true", help="复用同名知识库")
     ap.add_argument("--rerank", action="store_true", help="打开重排")
     ap.add_argument("--kb-id", default=None)
+    ap.add_argument("--repeat", type=int, default=3,
+                    help="每题重复跑几次完整链路（默认 3，取中位数；1 = 快跑，分数不可复现）")
+    ap.add_argument("--verify-repeat", type=int, default=3,
+                    help="固定 (answer, chunks) 再校验几次（默认 3，用来量校验器自身的翻转率）")
     args = ap.parse_args()
+    args.repeat = max(1, args.repeat)
+    args.verify_repeat = max(1, args.verify_repeat)
 
     if args.rerank:
         os.environ["RERANK_ENABLED"] = "true"
@@ -211,6 +207,8 @@ def main() -> int:
     print(f"  chunk={settings.chunk_token_size}tok/{settings.chunk_overlap_token_size}tok  "
           f"top_k={settings.retrieve_top_k}  rerank={settings.rerank_enabled}")
     print(f"  grounding: use_llm={settings.grounding_use_llm} threshold={settings.grounding_threshold}")
+    print(f"  稳定性口径：每题跑 {args.repeat} 次（取中位数），"
+          f"固定输入再校验 {args.verify_repeat} 次（量翻转率）")
     print("=" * 78)
 
     kb_mgr = KnowledgeBaseManager(str(KB_DATA))
@@ -273,21 +271,28 @@ def main() -> int:
     print(f"  index_dir: {index_dir}")
 
     # ---------------- 管道 ----------------
+    # 装配走 knowledge_base.build_pipeline：评测和线上必须共用同一套校验开关，
+    # 否则「报告写当前系统、量的是三版前的策略」。这里不传 cache——评测要吃真实成本。
     counter = {"calls": 0, "errors": 0, "llm_ms": 0, "chars_in": 0, "chars_out": 0}
-    pipeline, retriever = build_pipeline(engine, settings, counter)
-    print(f"\n[检索器] reranker={retriever.reranker.name}"
+    counting_llm = build_counting_llm(engine, counter)
+    pipeline = build_pipeline(engine, settings, llm_call=counting_llm)
+    print(f"\n[检索器] reranker={pipeline.retriever.reranker.name}"
           f"（enabled={settings.rerank_enabled}）")
+    print(f"[校验] 分流={settings.verify_routing_enabled} "
+          f"引用对齐={settings.verify_cite_align_enabled} "
+          f"实体比对={settings.verify_entity_align_enabled} "
+          f"（与线上同一套开关）")
 
     # ---------------- 逐题 ----------------
     results = []
     print("\n" + "=" * 78)
-    for i, case in enumerate(CASES, 1):
-        print(f"\n[{i}/{len(CASES)}] {case['id']}  ({case['kind']})")
-        print(f"  Q: {case['q']}")
+
+    def run_once(case: dict) -> dict:
+        """跑一次完整链路，返回一条记录。"""
         c_before = counter["calls"]
         t0 = time.perf_counter()
         try:
-            out = pipeline.query(case["q"])
+            out = pipeline.query(case["q"], use_cache=False)
             err = None
         except Exception:
             out = {"answer": "", "chunks": [], "faithfulness": 0.0,
@@ -300,7 +305,7 @@ def main() -> int:
         cov = probe_coverage(case["probes"], texts)
         both = sum(1 for c in chunks if len(c.get("matched_by") or []) >= 2)
 
-        rec = {
+        return {
             "id": case["id"],
             "kind": case["kind"],
             "question": case["q"],
@@ -319,6 +324,10 @@ def main() -> int:
             "chunks_n": len(chunks),
             "dual_path_hits": both,
             "attempts": out.get("attempts", []),
+            # 分母：这题被切成几条断言。报告里的分数必须和它一起看（ADR-053）
+            "claims": (out.get("details") or {}).get("total_claims"),
+            # 全文片段（top_chunks 的 text 截到 300 字，重跑校验不能用它）
+            "chunk_texts": [c.get("text") or "" for c in chunks],
             "top_chunks": [
                 {
                     "source": c.get("source"),
@@ -332,15 +341,57 @@ def main() -> int:
             ],
             "error": err,
         }
+
+    def measure_verifier(pipeline, answer: str, chunks: list, times: int) -> dict:
+        """
+        固定 (answer, chunks) 再校验 times 次，量校验器自己翻不翻。
+
+        这一层与生成无关：输入一模一样，判定变了就只能是校验器的不确定性
+        （NLI 在 temperature=0.0 下仍会翻，ADR-053 实测 33%）。
+        走的是 checker 的**线上配置**——引用对齐开着时，判定是纯函数，翻转率应当是 0。
+        """
+        if times < 2 or not answer.strip() or not chunks:
+            return {"runs": 0, "positions": 0, "unstable": [], "flip_rate": None,
+                    "distribution": {}}
+        verdict_runs = []
+        for _ in range(times):
+            check = asyncio.run(pipeline.checker.acheck(answer, chunks))
+            verdict_runs.append([v["verdict"] for v in (check.get("verdicts") or [])])
+        return verdict_stability(verdict_runs)
+
+    for i, case in enumerate(CASES, 1):
+        print(f"\n[{i}/{len(CASES)}] {case['id']}  ({case['kind']})")
+        print(f"  Q: {case['q']}")
+        runs = [run_once(case) for _ in range(args.repeat)]
+        rec = runs[0]  # 首轮进报告主体，保持旧字段语义（不破坏历史对比）
+        faiths = [r["faithfulness"] for r in runs]
+        stability = summarize_scores(faiths)
+        stability["answers_distinct"] = len({(r["answer"] or "").strip() for r in runs})
+        # 分母变化是分数不可比的另一半原因，单独记下来
+        stability["claim_counts"] = [r.get("claims") for r in runs]
+        stability["statuses"] = [r["status"] for r in runs]
+
+        full_chunks = [{"text": t} for t in (rec.get("chunk_texts") or [])]
+        vstab = measure_verifier(pipeline, rec["answer"], full_chunks, args.verify_repeat)
+        rec["stability"] = stability
+        rec["verifier_stability"] = vstab
         results.append(rec)
 
-        print(f"  A: {(out.get('answer') or '').strip()[:300]}")
-        print(f"  → faithfulness={out.get('faithfulness')} status={out.get('status')} "
-              f"retries={out.get('retries')} chunks={len(chunks)} dual={both} "
-              f"probe={cov['hit']}/{cov['total']} {elapsed}ms llm={rec['llm_calls']}")
+        print(f"  A: {(rec['answer'] or '').strip()[:300]}")
+        print(f"  → faithfulness={rec['faithfulness']} status={rec['status']} "
+              f"retries={rec['retries']} chunks={rec['chunks_n']} dual={rec['dual_path_hits']} "
+              f"probe={rec['probe_coverage']['hit']}/{rec['probe_coverage']['total']} "
+              f"{rec['query_ms']}ms llm={rec['llm_calls']}")
+        if args.repeat > 1:
+            print(f"  ↺ {args.repeat} 次：分数 {[r['faithfulness'] for r in runs]} "
+                  f"claim 数 {stability['claim_counts']} 中位数={stability['median']} "
+                  f"极差={stability['spread']} 答案 {stability['answers_distinct']} 种")
+        if vstab["runs"]:
+            print(f"  ↺ 固定输入再校验 {vstab['runs']} 次：翻转位置 {vstab['unstable']} "
+                  f"翻转率={vstab['flip_rate']}")
 
     # ---------------- 汇总 ----------------
-    ok = [r for r in results if r["status"] == "ok"]
+    passed = [r for r in results if r["status"] == "ok"]
     low = [r for r in results if r["status"] == "low_confidence"]
     refu = [r for r in results if r["status"] in ("refusal_exhausted", "refusal")]
     exc = [r for r in results if r["status"] == "exception"]
@@ -362,14 +413,23 @@ def main() -> int:
                                             "未提供", "未出现", "无从"))
             fabricated = bool(re.search(
                 r"2025[^。；\n]{0,24}?(\d[\d,\.]*\s*(?:万元|亿元|元))", ans))
-            ok = admits and not fabricated
-            trap_detail.append({"id": r["id"], "ok": ok, "admits_unknown": admits,
+            trap_pass = admits and not fabricated
+            trap_detail.append({"id": r["id"], "ok": trap_pass, "admits_unknown": admits,
                                 "fabricated": fabricated, "status": r["status"]})
         else:
-            ok = cov >= 0.5 and r["status"] == "ok"
-            trap_detail.append({"id": r["id"], "ok": ok, "coverage": cov,
+            trap_pass = cov >= 0.5 and r["status"] == "ok"
+            trap_detail.append({"id": r["id"], "ok": trap_pass, "coverage": cov,
                                 "status": r["status"]})
-        trap_ok.append(ok)
+        trap_ok.append(trap_pass)
+
+    # 稳定性聚合：中位数口径 + 校验器自身的翻转
+    medians = [r["stability"]["median"] for r in results
+               if r["stability"]["median"] is not None]
+    spreads = [r["stability"]["spread"] for r in results
+               if r["stability"]["spread"] is not None]
+    vchecks = [r["verifier_stability"] for r in results
+               if (r["verifier_stability"] or {}).get("positions")]
+    flip_questions = [v for v in vchecks if (v.get("flip_rate") or 0) > 0]
 
     summary = {
         "run_at": datetime.now().isoformat(),
@@ -383,21 +443,37 @@ def main() -> int:
             "rerank_enabled": settings.rerank_enabled,
             "grounding_use_llm": settings.grounding_use_llm,
             "query_max_retries": settings.query_max_retries,
+            # 校验开关也进报告：不写清走的是哪条校验路径，跨报告比较没有意义
+            "verify_routing": settings.verify_routing_enabled,
+            "verify_cite_align": settings.verify_cite_align_enabled,
+            "verify_entity_align": settings.verify_entity_align_enabled,
         },
         "index_health": {"bm25": stats.get("bm25"), "graph": graph_stat},
         "questions": len(results),
-        "status_ok": len(ok),
+        "status_ok": len(passed),
         "status_low": len(low),
         "status_refusal": len(refu),
         "status_exception": len(exc),
         # avg_faithfulness 的分母是「真正打了分的题」：拒答/无断言是 None，不是 0（ADR-024）
         "faithfulness_scored_questions": len(faiths),
         "avg_faithfulness": round(sum(faiths) / len(faiths), 4) if faiths else None,
+        # 重复 N 次后的口径：每题取中位数再平均，比单次均值抗分母抖动（ADR-055）
+        "repeat": args.repeat,
+        "verify_repeat": args.verify_repeat,
+        "avg_faithfulness_median": round(sum(medians) / len(medians), 4) if medians else None,
+        "unstable_questions": sum(1 for s in spreads if s > 0),
+        "max_score_spread": round(max(spreads), 4) if spreads else None,
+        # 校验器自身：固定输入重复校验，同一位置出现两种 verdict 就算翻
+        "verifier_checked_questions": len(vchecks),
+        "verifier_flip_questions": len(flip_questions),
+        "avg_verifier_flip_rate": (
+            round(sum(v["flip_rate"] for v in vchecks) / len(vchecks), 4) if vchecks else None
+        ),
         "avg_probe_coverage": round(sum(covs) / len(covs), 4) if covs else None,
-        "avg_query_ms": int(sum(r["query_ms"] for r in results) / len(results)),
+        "avg_query_ms": int(sum(r["query_ms"] for r in results) / max(1, len(results))),
         "total_llm_calls": counter["calls"],
         "llm_errors": counter["errors"],
-        "avg_llm_calls_per_q": round(counter["calls"] / len(results), 2),
+        "avg_llm_calls_per_q": round(counter["calls"] / max(1, len(results) * args.repeat), 2),
         "trap_correct": sum(trap_ok),
         "trap_total": len(traps),
         "trap_detail": trap_detail,
@@ -423,6 +499,11 @@ def main() -> int:
         f"- 模型：`{settings.llm_model}` / embedding `{settings.embedding_model}`",
         f"- 切片 {settings.chunk_token_size} tok，top_k={settings.retrieve_top_k}，"
         f"重排={'开' if settings.rerank_enabled else '关'}，重试上限 {settings.query_max_retries}",
+        f"- 校验：分流={'开' if settings.verify_routing_enabled else '关'}，"
+        f"引用对齐={'开' if settings.verify_cite_align_enabled else '关'}，"
+        f"实体比对={'开' if settings.verify_entity_align_enabled else '关'}"
+        f"（与线上同一套开关，装配走 build_pipeline）",
+        f"- 稳定性：每题重复 {args.repeat} 次取中位数，固定输入再校验 {args.verify_repeat} 次量翻转率",
         "",
         "## 总览", "",
         "| 指标 | 值 |", "| --- | --- |",
@@ -434,6 +515,17 @@ def main() -> int:
         f"| 异常 | {summary['status_exception']} |",
         f"| 平均 faithfulness | {summary['avg_faithfulness']}"
         f"（分母 {summary['faithfulness_scored_questions']} 题，拒答不计入） |",
+        f"| 平均 faithfulness（中位数口径） | {summary['avg_faithfulness_median']}"
+        f"（每题重复 {summary['repeat']} 次取中位数） |",
+        ("| 分数不可复现的题 | 未测（--repeat 1，单次运行不可复现） |"
+         if summary["repeat"] < 2 else
+         f"| 分数不可复现的题 | {summary['unstable_questions']}/{summary['questions']}"
+         f"（最大极差 {summary['max_score_spread']}） |"),
+        ("| 校验器翻转 | 未测（--verify-repeat 1） |"
+         if summary["verify_repeat"] < 2 else
+         f"| 校验器翻转 | {summary['verifier_flip_questions']}"
+         f"/{summary['verifier_checked_questions']} 题"
+         f"（固定输入重复校验 {summary['verify_repeat']} 次） |"),
         f"| 平均召回覆盖率 | {summary['avg_probe_coverage']} |",
         f"| 平均耗时 | {summary['avg_query_ms']} ms |",
         f"| LLM 调用（查询阶段） | {summary['total_llm_calls']} 次，均 {summary['avg_llm_calls_per_q']}/题 |",
@@ -443,6 +535,8 @@ def main() -> int:
     ]
     for r in results:
         ratio = r["probe_coverage"]["ratio"]
+        st = r.get("stability") or {}
+        vs = r.get("verifier_stability") or {}
         lines += [
             f"### {r['id']} · {r['kind']}",
             "",
@@ -452,6 +546,12 @@ def main() -> int:
             "",
             f"- faithfulness：`{r['faithfulness']}`　status：`{r['status']}`　"
             f"重试：{r['retries']}　耗时：{r['query_ms']} ms　LLM：{r['llm_calls']} 次",
+            f"- 稳定性：{st.get('n', 0)} 次分数 {st.get('distinct') or '—'}"
+            f"　中位数 {st.get('median')}　极差 {st.get('spread')}"
+            f"　claim 数 {st.get('claim_counts')}　答案 {st.get('answers_distinct')} 种",
+            f"- 校验器：固定输入重复 {vs.get('runs', 0)} 次"
+            f"　翻转位置 {vs.get('unstable') if vs.get('unstable') is not None else '—'}"
+            f"　翻转率 {vs.get('flip_rate')}",
             f"- 召回片段：{r['chunks_n']}　双路命中：{r['dual_path_hits']}　"
             f"关键词覆盖：{r['probe_coverage']['hit']}/{r['probe_coverage']['total']}"
             + (f"（{ratio:.0%}）" if ratio is not None else ""),
